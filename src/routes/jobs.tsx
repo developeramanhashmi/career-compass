@@ -32,8 +32,8 @@ interface JobsSearch {
 
 export const Route = createFileRoute("/jobs")({
   validateSearch: (search: Record<string, unknown>): JobsSearch => ({
-    q: typeof search.q === "string" ? search.q : "",
-    loc: typeof search.loc === "string" ? search.loc : "",
+    q: typeof search["q"] === "string" ? (search["q"] as string) : "",
+    loc: typeof search["loc"] === "string" ? (search["loc"] as string) : "",
   }),
   head: () => ({
     meta: [

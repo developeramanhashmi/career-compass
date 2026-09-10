@@ -29,7 +29,7 @@ export function Pagination({
       </Button>
       {pages.map((p, i) => (
         <span key={p} className="flex items-center gap-2">
-          {i > 0 && p - pages[i - 1] > 1 && (
+          {i > 0 && p - (pages[i - 1] ?? 0) > 1 && (
             <span className="px-1 text-sm text-muted-foreground">…</span>
           )}
           <Button
