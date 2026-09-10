@@ -140,7 +140,7 @@ function JobsPage() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 max-h-[calc(100vh-8rem)] rounded-2xl border border-border bg-card p-5 shadow-card">
+          <div className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col rounded-2xl border border-border bg-card p-5 shadow-card">
             <h2 className="mb-4 text-sm font-semibold text-foreground">Filters</h2>
             {sidebar}
           </div>
