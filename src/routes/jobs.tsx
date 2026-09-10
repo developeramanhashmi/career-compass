@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { SearchBar } from "@/components/search/SearchBar";
+import {
+  FilterSidebar,
+  emptyFilters,
+  countActiveFilters,
+  type Filters,
+} from "@/components/search/FilterSidebar";
+import { JobCard } from "@/components/jobs/JobCard";
+import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
+import { EmptyState, ErrorState, JobCardSkeletonList } from "@/components/common/states";
+import { Pagination } from "@/components/common/Pagination";
+import { listJobs } from "@/services/jobService";
+import type { Job, JobQuery } from "@/types";
+
+interface JobsSearch {
+  q: string;
+  loc: string;
+}
+
+export const Route = createFileRoute("/jobs")({
+  validateSearch: (search: Record<string, unknown>): JobsSearch => ({
+    q: typeof search.q === "string" ? search.q : "",
+    loc: typeof search.loc === "string" ? search.loc : "",
+  }),
+  head: () => ({
+    meta: [
+      { title: "Search Jobs — JobScope" },
+      {
+        name: "description",
+        content:
+          "Search and filter job openings by skills, experience, location, domain and work mode, collected from official company career pages.",
+      },
+      { property: "og:title", content: "Search Jobs — JobScope" },
+      {
+        property: "og:description",
+        content: "Filter thousands of openings by skill, experience, location and work mode.",
+      },
+    ],
+  }),
+  component: JobsPage,
+});
+
+const PAGE_SIZE = 8;
+
+function JobsPage() {
+  const { q, loc } = Route.useSearch();
+  const navigate = useNavigate({ from: "/jobs" });
+
+  const [keyword, setKeyword] = useState(q);
+  const [location, setLocation] = useState(loc);
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [sort, setSort] = useState<NonNullable<JobQuery["sort"]>>("relevant");
+  const [page, setPage] = useState(1);
+  const [activeJob, setActiveJob] = useState<Job | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    setKeyword(q);
+    setLocation(loc);
+    setPage(1);
+  }, [q, loc]);
+
+  const query = useMemo<JobQuery>(
+    () => ({ keyword: q, location: loc, ...filters, sort, page, pageSize: PAGE_SIZE }),
+    [q, loc, filters, sort, page],
+  );
+
+  const jobsQuery = useQuery({
+    queryKey: ["jobs", query],
+    queryFn: () => listJobs(query),
+    placeholderData: keepPreviousData,
+  });
+
+  const submitSearch = () => {
+    setPage(1);
+    navigate({ search: { q: keyword, loc: location } });
+  };
+
+  const clearAll = () => {
+    setFilters(emptyFilters);
+    setKeyword("");
+    setLocation("");
+    setPage(1);
+    navigate({ search: { q: "", loc: "" } });
+  };
+
+  const activeCount = countActiveFilters(filters);
+  const total = jobsQuery.data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const sidebar = (
+    <FilterSidebar
+      filters={filters}
+      onChange={(next) => {
+        setFilters(next);
+        setPage(1);
+      }}
+      location={location}
+      onLocationChange={setLocation}
+      onApply={() => {
+        setDrawerOpen(false);
+        navigate({ search: { q: keyword, loc: location } });
+      }}
+      onClear={clearAll}
+    />
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Search jobs
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Openings discovered from official company career pages. Demo dataset.
+        </p>
+      </header>
+
+      <SearchBar
+        className="mt-6"
+        keyword={keyword}
+        location={location}
+        onKeywordChange={setKeyword}
+        onLocationChange={setLocation}
+        onSubmit={submitSearch}
+      />
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 max-h-[calc(100vh-8rem)] rounded-2xl border border-border bg-card p-5 shadow-card">
+            <h2 className="mb-4 text-sm font-semibold text-foreground">Filters</h2>
+            {sidebar}
+          </div>
+        </aside>
+
+        <section aria-label="Search results">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
+            <p className="min-w-0 truncate text-sm font-medium text-foreground">
+              {jobsQuery.isLoading ? "Searching…" : `${total.toLocaleString()} jobs found`}
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="sm" className="lg:hidden">
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                    Filters
+                    {activeCount > 0 && (
+                      <span className="ml-1 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                        {activeCount}
+                      </span>
+                    )}
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="flex w-[92vw] max-w-sm flex-col p-5">
+                  <SheetTitle className="mb-4 text-left">Filters</SheetTitle>
+                  {sidebar}
+                </SheetContent>
+              </Sheet>
+
+              <Select
+                value={sort}
+                onValueChange={(v) => {
+                  setSort(v as NonNullable<JobQuery["sort"]>);
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="w-[150px]" aria-label="Sort results">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="relevant">Most Relevant</SelectItem>
+                  <SelectItem value="newest">Newest</SelectItem>
+                  <SelectItem value="oldest">Oldest</SelectItem>
+                  <SelectItem value="closing">Closing Soon</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            {jobsQuery.isLoading && <JobCardSkeletonList count={6} />}
+            {jobsQuery.isError && <ErrorState onRetry={() => jobsQuery.refetch()} />}
+            {jobsQuery.data && jobsQuery.data.items.length === 0 && (
+              <EmptyState
+                title="No jobs found"
+                description="Try changing your keywords or removing some filters."
+                action={
+                  <Button variant="outline" onClick={clearAll}>
+                    Clear Filters
+                  </Button>
+                }
+              />
+            )}
+            {jobsQuery.data && jobsQuery.data.items.length > 0 && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {jobsQuery.data.items.map((job) => (
+                  <JobCard key={job.id} job={job} onViewDetails={setActiveJob} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {jobsQuery.data && total > 0 && (
+            <div className="mt-8">
+              <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
+            </div>
+          )}
+        </section>
+      </div>
+
+      <JobDetailsModal
+        job={activeJob}
+        open={Boolean(activeJob)}
+        onOpenChange={(open) => !open && setActiveJob(null)}
+      />
+    </div>
+  );
+}
