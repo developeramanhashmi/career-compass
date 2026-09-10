@@ -26,8 +26,8 @@ import { listJobs } from "@/services/jobService";
 import type { Job, JobQuery } from "@/types";
 
 interface JobsSearch {
-  q: string;
-  loc: string;
+  q?: string;
+  loc?: string;
 }
 
 export const Route = createFileRoute("/jobs")({
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/jobs")({
 const PAGE_SIZE = 8;
 
 function JobsPage() {
-  const { q, loc } = Route.useSearch();
+  const { q = "", loc = "" } = Route.useSearch();
   const navigate = useNavigate({ from: "/jobs" });
 
   const [keyword, setKeyword] = useState(q);
