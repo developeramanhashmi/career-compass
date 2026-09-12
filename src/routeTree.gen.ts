@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as JobsRouteImport } from './routes/jobs'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
 import { Route as CompaniesIndexRouteImport } from './routes/companies.index'
 import { Route as CompaniesCompanyRouteImport } from './routes/companies.$company'
@@ -37,6 +38,11 @@ const JobsRoute = JobsRouteImport.update({
   path: '/jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SavedJobsRoute = SavedJobsRouteImport.update({
   id: '/saved-jobs',
   path: '/saved-jobs',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/how-it-works': typeof HowItWorksRoute
   '/jobs': typeof JobsRoute
+  '/profile': typeof ProfileRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/companies/': typeof CompaniesIndexRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/how-it-works': typeof HowItWorksRoute
   '/jobs': typeof JobsRoute
+  '/profile': typeof ProfileRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/companies': typeof CompaniesIndexRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/how-it-works': typeof HowItWorksRoute
   '/jobs': typeof JobsRoute
+  '/profile': typeof ProfileRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/companies/': typeof CompaniesIndexRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/how-it-works'
     | '/jobs'
+    | '/profile'
     | '/saved-jobs'
     | '/companies/$company'
     | '/companies/'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/how-it-works'
     | '/jobs'
+    | '/profile'
     | '/saved-jobs'
     | '/companies/$company'
     | '/companies'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/how-it-works'
     | '/jobs'
+    | '/profile'
     | '/saved-jobs'
     | '/companies/$company'
     | '/companies/'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   HowItWorksRoute: typeof HowItWorksRoute
   JobsRoute: typeof JobsRoute
+  ProfileRoute: typeof ProfileRoute
   SavedJobsRoute: typeof SavedJobsRoute
   CompaniesCompanyRoute: typeof CompaniesCompanyRoute
   CompaniesIndexRoute: typeof CompaniesIndexRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/saved-jobs': {
       id: '/saved-jobs'
       path: '/saved-jobs'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   HowItWorksRoute: HowItWorksRoute,
   JobsRoute: JobsRoute,
+  ProfileRoute: ProfileRoute,
   SavedJobsRoute: SavedJobsRoute,
   CompaniesCompanyRoute: CompaniesCompanyRoute,
   CompaniesIndexRoute: CompaniesIndexRoute,
