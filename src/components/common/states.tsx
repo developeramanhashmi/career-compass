@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { AlertCircle, SearchX, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,24 +27,92 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({ onRetry }: { onRetry: () => void }) {
+/**
+ * Reusable error state. Ready for real API failures: pass a message and a
+ * retry handler, plus optional secondary navigation.
+ */
+export function ErrorState({
+  onRetry,
+  title = "Something went wrong",
+  description = "We couldn't load this right now. Please try again.",
+  icon,
+  action,
+  retryLabel = "Try Again",
+}: {
+  onRetry?: () => void;
+  title?: string;
+  description?: string;
+  icon?: ReactNode;
+  action?: ReactNode;
+  retryLabel?: string;
+}) {
   return (
     <div
       role="alert"
       className="flex flex-col items-center justify-center rounded-2xl border border-destructive/25 bg-destructive/5 px-6 py-16 text-center"
     >
       <span className="grid h-12 w-12 place-items-center rounded-full bg-background text-destructive shadow-card">
-        <AlertCircle className="h-5 w-5" aria-hidden="true" />
+        {icon ?? <AlertCircle className="h-5 w-5" aria-hidden="true" />}
       </span>
-      <h3 className="mt-4 text-base font-semibold text-foreground">Something went wrong</h3>
-      <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
-        Unable to load jobs right now. Please try again.
-      </p>
-      <Button className="mt-6" onClick={onRetry}>
-        <RefreshCw className="h-4 w-4" aria-hidden="true" />
-        Try Again
-      </Button>
+      <h3 className="mt-4 text-base font-semibold text-foreground">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{description}</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        {onRetry && (
+          <Button onClick={onRetry}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {retryLabel}
+          </Button>
+        )}
+        {action}
+      </div>
     </div>
+  );
+}
+
+export function JobsErrorState({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <ErrorState
+      onRetry={onRetry}
+      title="We couldn't load jobs right now"
+      description="The job listings didn't load. Check your connection and try again."
+      action={
+        <Button asChild variant="outline">
+          <Link to="/companies">Browse companies</Link>
+        </Button>
+      }
+    />
+  );
+}
+
+export function JobErrorState({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <ErrorState
+      onRetry={onRetry}
+      title="Couldn't load this job"
+      description="This opportunity couldn't be opened. It may have been removed from the company's career page."
+      action={
+        <Button asChild variant="outline">
+          <Link to="/jobs" search={{ q: "", loc: "" }}>
+            Back to jobs
+          </Link>
+        </Button>
+      }
+    />
+  );
+}
+
+export function CompanyErrorState({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <ErrorState
+      onRetry={onRetry}
+      title="Company information couldn't be loaded"
+      description="We couldn't fetch this company's details. Please try again in a moment."
+      action={
+        <Button asChild variant="outline">
+          <Link to="/companies">All companies</Link>
+        </Button>
+      }
+    />
   );
 }
 

@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Home, Search } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -19,21 +20,76 @@ import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <p className="text-sm font-semibold text-primary">404</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
-          This page doesn't exist
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          The page you're looking for may have moved. Try searching for jobs instead.
+    <div className="relative flex min-h-[72vh] items-center justify-center overflow-hidden px-4 py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_28rem_at_50%_-10%,var(--color-accent),transparent)]"
+      />
+      <div className="relative mx-auto w-full max-w-lg text-center">
+        <svg
+          viewBox="0 0 200 120"
+          role="img"
+          aria-label="An empty job card drifting away"
+          className="mx-auto h-28 w-full max-w-[15rem] text-primary sm:h-32"
+        >
+          <rect
+            x="42"
+            y="24"
+            width="116"
+            height="72"
+            rx="12"
+            className="fill-card stroke-border"
+            strokeWidth="2"
+          />
+          <rect x="58" y="44" width="34" height="6" rx="3" className="fill-border" />
+          <rect x="58" y="58" width="62" height="6" rx="3" className="fill-border" />
+          <rect x="58" y="72" width="46" height="6" rx="3" className="fill-border" />
+          <circle
+            cx="150"
+            cy="30"
+            r="16"
+            className="fill-none stroke-current opacity-30"
+            strokeWidth="2"
+            strokeDasharray="4 6"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="rotate"
+              from="0 150 30"
+              to="360 150 30"
+              dur="18s"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <path
+            d="M143 34L148 26L156 21L151 29L143 34Z"
+            className="fill-current"
+            strokeLinejoin="round"
+          />
+        </svg>
+
+        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          404
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button asChild>
-            <Link to="/jobs">Search Jobs</Link>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          Oops, this opportunity disappeared.
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
+          The page you're looking for may have been removed, expired, or moved. Plenty of
+          fresh listings are still waiting.
+        </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button asChild size="lg">
+            <Link to="/jobs" search={{ q: "", loc: "" }}>
+              <Search className="h-4 w-4" aria-hidden="true" />
+              Back to Jobs
+            </Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link to="/">Go home</Link>
+          <Button asChild size="lg" variant="outline">
+            <Link to="/">
+              <Home className="h-4 w-4" aria-hidden="true" />
+              Go Home
+            </Link>
           </Button>
         </div>
       </div>
