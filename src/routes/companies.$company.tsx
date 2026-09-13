@@ -9,7 +9,7 @@ import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import {
   DetailsSkeleton,
   EmptyState,
-  ErrorState,
+  CompanyErrorState,
   JobCardSkeletonList,
 } from "@/components/common/states";
 import { getCompany } from "@/services/jobService";
@@ -57,7 +57,7 @@ function CompanyDetailsPage() {
   if (detail.isError) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <ErrorState onRetry={() => detail.refetch()} />
+        <CompanyErrorState onRetry={() => detail.refetch()} />
       </div>
     );
   }

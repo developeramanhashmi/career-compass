@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CompanyCard } from "@/components/companies/CompanyCard";
-import { CompanyCardSkeleton, EmptyState, ErrorState } from "@/components/common/states";
+import { CompanyCardSkeleton, EmptyState, CompanyErrorState } from "@/components/common/states";
 import { listCompanies } from "@/services/jobService";
 
 export const Route = createFileRoute("/companies/")({
@@ -66,7 +66,7 @@ function CompaniesPage() {
             ))}
           </div>
         )}
-        {companiesQuery.isError && <ErrorState onRetry={() => companiesQuery.refetch()} />}
+        {companiesQuery.isError && <CompanyErrorState onRetry={() => companiesQuery.refetch()} />}
         {companiesQuery.data?.length === 0 && (
           <EmptyState
             title="No companies found"
