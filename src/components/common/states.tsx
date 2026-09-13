@@ -39,7 +39,7 @@ export function ErrorState({
   action,
   retryLabel = "Try Again",
 }: {
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
   title?: string;
   description?: string;
   icon?: ReactNode;

@@ -20,7 +20,7 @@ import {
 } from "@/components/search/FilterSidebar";
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
-import { EmptyState, ErrorState, JobCardSkeletonList } from "@/components/common/states";
+import { EmptyState, JobsErrorState, JobCardSkeletonList } from "@/components/common/states";
 import { Pagination } from "@/components/common/Pagination";
 import { listJobs } from "@/services/jobService";
 import type { Job, JobQuery } from "@/types";
@@ -192,7 +192,7 @@ function JobsPage() {
 
           <div className="mt-5">
             {jobsQuery.isLoading && <JobCardSkeletonList count={6} />}
-            {jobsQuery.isError && <ErrorState onRetry={() => jobsQuery.refetch()} />}
+            {jobsQuery.isError && <JobsErrorState onRetry={() => jobsQuery.refetch()} />}
             {jobsQuery.data && jobsQuery.data.items.length === 0 && (
               <EmptyState
                 title="No jobs found"
