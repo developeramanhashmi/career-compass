@@ -128,6 +128,14 @@ export async function listFeaturedJobs(limit = 6): Promise<Job[]> {
   return delay(filterJobs(mockJobs, { sort: "newest" }).slice(0, limit));
 }
 
+/** Keeps the card counter in sync with the jobs actually visible in search. */
+const withLiveJobCount = (company: Company): Company => ({
+  ...company,
+  activeJobsCount: mockJobs.filter(
+    (j) => j.companyId === company.id && VISIBLE_STATUSES.has(j.status),
+  ).length,
+});
+
 export async function listCompanies(search = ""): Promise<Company[]> {
   const term = search.trim().toLowerCase();
   const result = term
@@ -136,7 +144,7 @@ export async function listCompanies(search = ""): Promise<Company[]> {
           c.name.toLowerCase().includes(term) || c.industry.toLowerCase().includes(term),
       )
     : mockCompanies;
-  return delay(result);
+  return delay(result.map(withLiveJobCount));
 }
 
 export async function getCompany(
@@ -147,7 +155,7 @@ export async function getCompany(
   const companyJobs = filterJobs(mockJobs, { sort: "newest" }).filter(
     (j) => j.companyId === id,
   );
-  return delay({ company, jobs: companyJobs });
+  return delay({ company: withLiveJobCount(company), jobs: companyJobs });
 }
 
 export async function getPlatformStats() {
