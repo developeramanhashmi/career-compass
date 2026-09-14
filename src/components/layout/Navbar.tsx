@@ -5,6 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+
+/** Accounts are a planned feature; searching never requires signing in. */
+const announceAccounts = () =>
+  toast("Accounts are coming soon", {
+    description: "Job search, filters and saved jobs work without an account.",
+  });
 
 const links = [
   { to: "/jobs", label: "Jobs" },
@@ -150,7 +157,12 @@ export function Navbar() {
                 ))}
               </ul>
               <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6">
-                <Button variant="outline" size="lg" className="w-full">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                  onClick={announceAccounts}
+                >
                   Sign In
                 </Button>
                 <Button asChild size="lg" className="w-full">
