@@ -105,7 +105,12 @@ export function Navbar() {
               )}
             </Link>
           </Button>
-          <Button variant="ghost" size="sm" className="hidden rounded-full lg:inline-flex">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hidden rounded-full lg:inline-flex"
+            onClick={announceAccounts}
+          >
             Sign In
           </Button>
           <Button asChild size="sm" className="hidden rounded-full px-4 sm:inline-flex">
