@@ -34,6 +34,7 @@ const columns: Column[] = [
     items: [
       { label: "Contact", to: "/about" },
       { label: "About", to: "/about" },
+      { label: "Profile", to: "/profile" },
     ],
   },
 ];

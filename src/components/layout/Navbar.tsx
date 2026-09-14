@@ -143,7 +143,11 @@ export function Navbar() {
                 JobScope
               </SheetTitle>
               <ul className="flex flex-col gap-1">
-                {[...links, { to: "/saved-jobs", label: "Saved Jobs" } as const].map((l) => (
+                {[
+                  ...links,
+                  { to: "/saved-jobs", label: "Saved Jobs" } as const,
+                  { to: "/profile", label: "Profile" } as const,
+                ].map((l) => (
                   <li key={l.to}>
                     <Link
                       to={l.to}
