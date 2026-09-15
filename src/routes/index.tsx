@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -11,11 +11,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/search/SearchBar";
 import { JobCard } from "@/components/jobs/JobCard";
-import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { JobCardSkeletonList, JobsErrorState } from "@/components/common/states";
+import { AnimatedStat } from "@/components/common/AnimatedStat";
 import { CompanyAvatar } from "@/components/jobs/badges";
 import { getPlatformStats, listCompanies, listFeaturedJobs } from "@/services/jobService";
 import type { Job } from "@/types";
+
+const JobDetailsModal = lazy(() =>
+  import("@/components/jobs/JobDetailsModal").then((module) => ({
+    default: module.JobDetailsModal,
+  })),
+);
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -84,6 +90,10 @@ const JOBSCOPE = [
   "Official application links",
 ];
 
+const formatCompanies = (value: number) => `${value.toLocaleString()}+`;
+const formatJobs = (value: number) => `${Math.round(value / 1000)}K+`;
+const formatSkills = (value: number) => `${value}+`;
+
 function Home() {
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState("");
@@ -97,7 +107,7 @@ function Home() {
   const search = (q: string, loc = "") => navigate({ to: "/jobs", search: { q, loc } });
 
   return (
-    <>
+    <div className="home-page">
       {/* HERO */}
       <section className="relative overflow-hidden">
         <div
@@ -137,28 +147,28 @@ function Home() {
             </p>
           </div>
 
-          <div className="relative mx-auto mt-11 max-w-4xl">
+          <div className="relative mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))]">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -left-6 -top-7 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
+              className="pointer-events-none absolute left-[clamp(-1.5rem,-2vw,-0.5rem)] top-[-1.75rem] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
             >
               Data Analyst
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -right-4 -top-9 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
+              className="pointer-events-none absolute right-[clamp(-1rem,-1.5vw,-0.25rem)] top-[-2.25rem] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
             >
               Python
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-8 left-10 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
+              className="pointer-events-none absolute bottom-[-2rem] left-[clamp(1.5rem,6%,3rem)] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
             >
               Hyderabad
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-9 right-8 hidden items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-success shadow-card lg:inline-flex"
+              className="pointer-events-none absolute bottom-[-2.25rem] right-[clamp(1.25rem,5%,2.5rem)] hidden items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-success shadow-card lg:inline-flex"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
               Posted today
@@ -196,15 +206,13 @@ function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <dl className="grid grid-cols-2 divide-border sm:divide-x lg:grid-cols-4">
             {[
-              { label: "Companies", value: stats.data?.companies ?? "—" },
-              { label: "Job Opportunities", value: "10K+" },
-              { label: "Skills", value: stats.data?.skills ?? "—" },
-              { label: "Updates", value: stats.data?.freshness ?? "—" },
+              { label: "Companies", target: 1600, format: formatCompanies },
+              { label: "Job Opportunities", target: 10000, format: formatJobs },
+              { label: "Skills", target: 100, format: formatSkills },
+              { label: "Updates", text: stats.data?.freshness ?? "Daily" },
             ].map((s) => (
               <div key={s.label} className="px-2 py-8 text-center sm:px-6 sm:py-10">
-                <dd className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                  {s.value}
-                </dd>
+                <AnimatedStat target={s.target} format={s.format} text={s.text} />
                 <dt className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   {s.label}
                 </dt>
@@ -407,11 +415,15 @@ function Home() {
         </div>
       </section>
 
-      <JobDetailsModal
-        job={activeJob}
-        open={Boolean(activeJob)}
-        onOpenChange={(open) => !open && setActiveJob(null)}
-      />
-    </>
+      {activeJob && (
+        <Suspense fallback={null}>
+          <JobDetailsModal
+            job={activeJob}
+            open
+            onOpenChange={(open) => !open && setActiveJob(null)}
+          />
+        </Suspense>
+      )}
+    </div>
   );
 }
