@@ -3,12 +3,12 @@ import { cn } from "@/lib/utils";
 
 type JobScopeLogoProps = {
   variant?: "full" | "compact";
-  className?: string;
-  markClassName?: string;
+  className?: string | undefined;
+  markClassName?: string | undefined;
   linked?: boolean;
 };
 
-function ScopeMark({ className }: { className?: string }) {
+function ScopeMark({ className }: { className?: string | undefined }) {
   return (
     <span
       aria-hidden="true"

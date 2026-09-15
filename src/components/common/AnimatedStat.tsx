@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 type AnimatedStatProps = {
-  target?: number;
-  format?: (value: number) => string;
-  text?: string;
-  className?: string;
+  target?: number | undefined;
+  format?: ((value: number) => string) | undefined;
+  text?: string | undefined;
+  className?: string | undefined;
 };
 
 export function AnimatedStat({ target, format, text, className }: AnimatedStatProps) {
