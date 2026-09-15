@@ -147,28 +147,28 @@ function Home() {
             </p>
           </div>
 
-          <div className="relative mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))]">
+          <div className="relative mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-11 xl:py-0">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-[clamp(-1.5rem,-2vw,-0.5rem)] top-[-1.75rem] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
+              className="pointer-events-none absolute left-[clamp(1rem,4%,2.5rem)] top-0 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:left-[clamp(-1.5rem,-2vw,-0.5rem)] xl:top-[-1.75rem]"
             >
               Data Analyst
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-[clamp(-1rem,-1.5vw,-0.25rem)] top-[-2.25rem] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
+              className="pointer-events-none absolute right-[clamp(1rem,4%,2.5rem)] top-0 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:right-[clamp(-1rem,-1.5vw,-0.25rem)] xl:top-[-2.25rem]"
             >
               Python
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-[-2rem] left-[clamp(1.5rem,6%,3rem)] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block"
+              className="pointer-events-none absolute bottom-0 left-[clamp(1.5rem,6%,3rem)] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:bottom-[-2rem]"
             >
               Hyderabad
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-[-2.25rem] right-[clamp(1.25rem,5%,2.5rem)] hidden items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-success shadow-card lg:inline-flex"
+              className="pointer-events-none absolute bottom-0 right-[clamp(1.25rem,5%,2.5rem)] hidden items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-success shadow-card lg:inline-flex xl:bottom-[-2.25rem]"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
               Posted today
