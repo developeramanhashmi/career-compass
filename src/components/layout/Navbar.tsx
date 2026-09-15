@@ -34,7 +34,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-transparent px-3 pt-4 sm:px-4 sm:pt-5">
+    <header className="sticky top-0 z-40 bg-transparent px-3 pt-6 sm:px-4 sm:pt-5">
       <nav
         aria-label="Main"
         className={cn(
@@ -61,12 +61,7 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="hidden rounded-full sm:inline-flex"
-          >
+          <Button asChild variant="ghost" size="sm" className="hidden rounded-full sm:inline-flex">
             <Link to="/saved-jobs">
               <Bookmark className="h-4 w-4" aria-hidden="true" />
               Saved
@@ -77,12 +72,7 @@ export function Navbar() {
               )}
             </Link>
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="hidden rounded-full lg:inline-flex"
-            onClick={announceAccounts}
-          >
+          <Button variant="ghost" size="sm" className="hidden rounded-full lg:inline-flex" onClick={announceAccounts}>
             Sign In
           </Button>
           <Button asChild size="sm" className="hidden rounded-full px-4 sm:inline-flex">
@@ -93,12 +83,7 @@ export function Navbar() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="rounded-full md:hidden"
-                aria-label="Open menu"
-              >
+              <Button variant="outline" size="icon" className="rounded-full md:hidden" aria-label="Open menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -125,12 +110,7 @@ export function Navbar() {
                 ))}
               </ul>
               <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full"
-                  onClick={announceAccounts}
-                >
+                <Button variant="outline" size="lg" className="w-full" onClick={announceAccounts}>
                   Sign In
                 </Button>
                 <Button asChild size="lg" className="w-full">
