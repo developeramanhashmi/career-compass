@@ -1,13 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  Check,
-  ExternalLink,
-  Minus,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Check, ExternalLink, Minus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/search/SearchBar";
 import { JobCard } from "@/components/jobs/JobCard";
@@ -35,8 +29,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "JobScope — Find the right job from the right company" },
       {
         property: "og:description",
-        content:
-          "One search across many company career pages. Fresh listings, official applications.",
+        content: "One search across many company career pages. Fresh listings, official applications.",
       },
     ],
   }),
@@ -110,10 +103,7 @@ function Home() {
     <div className="home-page">
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-surface"
-        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-surface" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 opacity-[0.55]"
@@ -142,12 +132,12 @@ function Home() {
               <span className="text-muted-foreground">From the Right Company.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Discover fresh opportunities from company career pages, all in one place. Search
-              by skills, role, experience, location and domain.
+              Discover fresh opportunities from company career pages, all in one place. Search by skills, role,
+              experience, location and domain.
             </p>
           </div>
 
-          <div className="relative mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-11 xl:py-0">
+          <div className="relative z-10 mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-14 xl:py-0">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-[clamp(1rem,4%,2.5rem)] top-0 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:left-[clamp(-1.5rem,-2vw,-0.5rem)] xl:top-[-2rem]"
@@ -174,7 +164,7 @@ function Home() {
               Posted today
             </span>
 
-            <SearchBar
+            {/* <SearchBar
               size="lg"
               withLabels
               keyword={keyword}
@@ -182,7 +172,18 @@ function Home() {
               onKeywordChange={setKeyword}
               onLocationChange={setLocation}
               onSubmit={() => search(keyword, location)}
-            />
+            /> */}
+            <div className="relative z-20">
+              <SearchBar
+                size="lg"
+                withLabels
+                keyword={keyword}
+                location={location}
+                onKeywordChange={setKeyword}
+                onLocationChange={setLocation}
+                onSubmit={() => search(keyword, location)}
+              />
+            </div>
           </div>
 
           <div className="mx-auto mt-14 flex max-w-4xl flex-wrap items-center justify-center gap-2">
@@ -228,12 +229,10 @@ function Home() {
       {/* HOW IT WORKS */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            How JobScope Works
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">How JobScope Works</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            A discovery layer over official career pages — from finding a listing to applying
-            on the employer's own website.
+            A discovery layer over official career pages — from finding a listing to applying on the employer's own
+            website.
           </p>
         </div>
 
@@ -259,9 +258,7 @@ function Home() {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                Fresh Opportunities
-              </h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Fresh Opportunities</h2>
               <p className="mt-3 text-sm text-muted-foreground">
                 Recently discovered opportunities from company career pages.
               </p>
@@ -292,9 +289,7 @@ function Home() {
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Explore Companies
-            </h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Explore Companies</h2>
             <p className="mt-3 text-sm text-muted-foreground">
               Opportunities discovered from career pages across well-known employers.
             </p>
@@ -317,12 +312,8 @@ function Home() {
             >
               <CompanyAvatar label={c.logo} />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold text-foreground">
-                  {c.name}
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {c.activeJobsCount} open roles
-                </span>
+                <span className="block truncate text-sm font-semibold text-foreground">{c.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">{c.activeJobsCount} open roles</span>
               </span>
             </Link>
           ))}
@@ -337,8 +328,8 @@ function Home() {
               Stop Checking Hundreds of Career Pages.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Instead of visiting company career pages one by one, discover opportunities from
-              multiple companies through one search.
+              Instead of visiting company career pages one by one, discover opportunities from multiple companies
+              through one search.
             </p>
           </div>
 
@@ -380,8 +371,8 @@ function Home() {
               Apply Directly. No Middleman.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              JobScope helps you discover opportunities. When you're ready to apply, you're
-              taken directly to the company's official career or application page.
+              JobScope helps you discover opportunities. When you're ready to apply, you're taken directly to the
+              company's official career or application page.
             </p>
           </div>
         </div>
@@ -395,8 +386,7 @@ function Home() {
             <br className="hidden sm:block" /> Could Be One Search Away.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Search opportunities across multiple companies based on your skills, experience,
-            location and goals.
+            Search opportunities across multiple companies based on your skills, experience, location and goals.
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
@@ -417,11 +407,7 @@ function Home() {
 
       {activeJob && (
         <Suspense fallback={null}>
-          <JobDetailsModal
-            job={activeJob}
-            open
-            onOpenChange={(open) => !open && setActiveJob(null)}
-          />
+          <JobDetailsModal job={activeJob} open onOpenChange={(open) => !open && setActiveJob(null)} />
         </Suspense>
       )}
     </div>
