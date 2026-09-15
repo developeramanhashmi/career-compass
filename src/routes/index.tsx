@@ -137,8 +137,8 @@ function Home() {
             </p>
           </div>
 
-          {/* <div className="relative z-10 mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-14 xl:py-0">
-            <span
+          <div className="relative z-10 mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-14 xl:py-0">
+            {/* <span
               aria-hidden="true"
               className="pointer-events-none absolute left-[clamp(1rem,4%,2.5rem)] top-0 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:left-[clamp(-1.5rem,-2vw,-0.5rem)] xl:top-[-2rem]"
             >
