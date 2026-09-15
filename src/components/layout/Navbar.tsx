@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 
 /** Accounts are a planned feature; searching never requires signing in. */
 const announceAccounts = () =>
@@ -20,42 +21,6 @@ const links = [
   { to: "/about", label: "About" },
 ] as const;
 
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "grid h-8 w-8 shrink-0 place-items-center rounded-[0.7rem] bg-primary text-primary-foreground",
-        className,
-      )}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none">
-        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" opacity="0.5" />
-        <path
-          d="M8 16L11 11L16 8L13 13L8 16Z"
-          fill="currentColor"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-  );
-}
-
-export function Logo({ className }: { className?: string }) {
-  return (
-    <Link
-      to="/"
-      className={cn("flex shrink-0 items-center gap-2.5", className)}
-      aria-label="JobScope home"
-    >
-      <LogoMark />
-      <span className="text-[17px] font-semibold tracking-tight">JobScope</span>
-    </Link>
-  );
-}
-
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -69,17 +34,17 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-4">
+    <header className="sticky top-0 z-40 bg-transparent px-3 pt-3 sm:px-4 sm:pt-4">
       <nav
         aria-label="Main"
         className={cn(
           "mx-auto flex h-14 w-full max-w-[1200px] items-center gap-3 rounded-full border px-3 transition-all duration-300 sm:h-16 sm:px-5",
           scrolled
-            ? "border-border bg-background/85 shadow-card-hover backdrop-blur-xl"
-            : "border-border/60 bg-background/60 shadow-card backdrop-blur-md",
+            ? "border-border bg-background/82 shadow-card-hover backdrop-blur-xl"
+            : "border-border/60 bg-background/58 shadow-card backdrop-blur-lg",
         )}
       >
-        <Logo className="pl-1" />
+        <JobScopeLogo className="pl-1" />
 
         <ul className="ml-4 hidden items-center gap-0.5 md:flex">
           {links.map((l) => (
@@ -138,9 +103,8 @@ export function Navbar() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[88vw] max-w-sm p-6">
-              <SheetTitle className="mb-6 flex items-center gap-2.5 text-left">
-                <LogoMark />
-                JobScope
+              <SheetTitle className="mb-6 text-left">
+                <JobScopeLogo linked={false} />
               </SheetTitle>
               <ul className="flex flex-col gap-1">
                 {[

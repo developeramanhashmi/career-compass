@@ -1,6 +1,7 @@
 import { MapPin, Pencil, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 
 export interface UserProfile {
   name: string;
@@ -48,9 +49,12 @@ export function UserProfileCard({
         className,
       )}
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        Profile
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          Profile
+        </p>
+        <JobScopeLogo variant="compact" linked={false} markClassName="h-6 w-6" />
+      </div>
 
       <div className="mt-4 flex items-start gap-4">
         <span

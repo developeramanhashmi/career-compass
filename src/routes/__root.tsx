@@ -17,6 +17,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SavedJobsProvider } from "@/hooks/useSavedJobs";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
+import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 
 function NotFoundComponent() {
   return (
@@ -26,11 +27,12 @@ function NotFoundComponent() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_28rem_at_50%_-10%,var(--color-accent),transparent)]"
       />
       <div className="relative mx-auto w-full max-w-lg text-center">
+        <JobScopeLogo variant="compact" linked={false} markClassName="mx-auto h-10 w-10" />
         <svg
           viewBox="0 0 200 120"
           role="img"
           aria-label="An empty job card drifting away"
-          className="mx-auto h-28 w-full max-w-[15rem] text-primary sm:h-32"
+          className="mx-auto mt-4 h-28 w-full max-w-[15rem] text-primary sm:h-32"
         >
           <rect
             x="42"
@@ -159,7 +161,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
@@ -188,7 +190,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SavedJobsProvider>
-        <div className="flex min-h-screen flex-col">
+        <div className="app-shell flex min-h-screen flex-col">
           <Navbar />
           <main className="flex-1">
             {/* Required: nested routes render here. */}

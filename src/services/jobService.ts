@@ -15,9 +15,8 @@ import type { Company, Job, JobQuery, Paged } from "@/types";
  * later requires no component changes.
  */
 
-const LATENCY = 350;
-const delay = <T>(value: T): Promise<T> =>
-  new Promise((resolve) => setTimeout(() => resolve(value), LATENCY));
+// Keep the async contract used by future API calls without slowing in-memory demo data.
+const resolveData = <T>(value: T): Promise<T> => Promise.resolve(value);
 
 const VISIBLE_STATUSES = new Set(["active", "closing-soon"]);
 
@@ -112,7 +111,7 @@ export async function listJobs(query: JobQuery = {}): Promise<Paged<Job>> {
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 8;
   const start = (page - 1) * pageSize;
-  return delay({
+  return resolveData({
     items: filtered.slice(start, start + pageSize),
     total: filtered.length,
     page,
@@ -121,11 +120,11 @@ export async function listJobs(query: JobQuery = {}): Promise<Paged<Job>> {
 }
 
 export async function getJob(id: string): Promise<Job | null> {
-  return delay(mockJobs.find((j) => j.id === id) ?? null);
+  return resolveData(mockJobs.find((j) => j.id === id) ?? null);
 }
 
 export async function listFeaturedJobs(limit = 6): Promise<Job[]> {
-  return delay(filterJobs(mockJobs, { sort: "newest" }).slice(0, limit));
+  return resolveData(filterJobs(mockJobs, { sort: "newest" }).slice(0, limit));
 }
 
 /** Keeps the card counter in sync with the jobs actually visible in search. */
@@ -144,22 +143,22 @@ export async function listCompanies(search = ""): Promise<Company[]> {
           c.name.toLowerCase().includes(term) || c.industry.toLowerCase().includes(term),
       )
     : mockCompanies;
-  return delay(result.map(withLiveJobCount));
+  return resolveData(result.map(withLiveJobCount));
 }
 
 export async function getCompany(
   id: string,
 ): Promise<{ company: Company; jobs: Job[] } | null> {
   const company = mockCompanies.find((c) => c.id === id);
-  if (!company) return delay(null);
+  if (!company) return resolveData(null);
   const companyJobs = filterJobs(mockJobs, { sort: "newest" }).filter(
     (j) => j.companyId === id,
   );
-  return delay({ company: withLiveJobCount(company), jobs: companyJobs });
+  return resolveData({ company: withLiveJobCount(company), jobs: companyJobs });
 }
 
 export async function getPlatformStats() {
-  return delay({
+  return resolveData({
     companies: "1,600+",
     jobs: "10,000+",
     skills: "100+",
