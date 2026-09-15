@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JobCard } from "@/components/jobs/JobCard";
-import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { EmptyState, JobCardSkeletonList } from "@/components/common/states";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { jobs as allJobs } from "@/data/jobs";
 import type { Job } from "@/types";
+
+const JobDetailsModal = lazy(() =>
+  import("@/components/jobs/JobDetailsModal").then((module) => ({
+    default: module.JobDetailsModal,
+  })),
+);
 
 export const Route = createFileRoute("/saved-jobs")({
   head: () => ({
@@ -28,9 +33,13 @@ function SavedJobsPage() {
   const { savedIds, hydrated } = useSavedJobs();
   const [activeJob, setActiveJob] = useState<Job | null>(null);
 
-  const saved = savedIds
-    .map((id) => allJobs.find((j) => j.id === id))
-    .filter((j): j is Job => Boolean(j));
+  const saved = useMemo(
+    () =>
+      savedIds
+        .map((id) => allJobs.find((job) => job.id === id))
+        .filter((job): job is Job => Boolean(job)),
+    [savedIds],
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -68,11 +77,15 @@ function SavedJobsPage() {
         )}
       </div>
 
-      <JobDetailsModal
-        job={activeJob}
-        open={Boolean(activeJob)}
-        onOpenChange={(open) => !open && setActiveJob(null)}
-      />
+      {activeJob && (
+        <Suspense fallback={null}>
+          <JobDetailsModal
+            job={activeJob}
+            open
+            onOpenChange={(open) => !open && setActiveJob(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

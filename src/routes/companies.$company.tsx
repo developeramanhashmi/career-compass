@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Globe, Linkedin, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CompanyAvatar } from "@/components/jobs/badges";
 import { JobCard } from "@/components/jobs/JobCard";
-import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import {
   DetailsSkeleton,
   EmptyState,
@@ -14,6 +13,12 @@ import {
 } from "@/components/common/states";
 import { getCompany } from "@/services/jobService";
 import type { Job } from "@/types";
+
+const JobDetailsModal = lazy(() =>
+  import("@/components/jobs/JobDetailsModal").then((module) => ({
+    default: module.JobDetailsModal,
+  })),
+);
 
 export const Route = createFileRoute("/companies/$company")({
   head: ({ params }) => {
@@ -166,11 +171,15 @@ function CompanyDetailsPage() {
         </div>
       </section>
 
-      <JobDetailsModal
-        job={activeJob}
-        open={Boolean(activeJob)}
-        onOpenChange={(open) => !open && setActiveJob(null)}
-      />
+      {activeJob && (
+        <Suspense fallback={null}>
+          <JobDetailsModal
+            job={activeJob}
+            open
+            onOpenChange={(open) => !open && setActiveJob(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

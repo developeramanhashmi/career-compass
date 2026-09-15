@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
@@ -19,11 +19,16 @@ import {
   type Filters,
 } from "@/components/search/FilterSidebar";
 import { JobCard } from "@/components/jobs/JobCard";
-import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { EmptyState, JobsErrorState, JobCardSkeletonList } from "@/components/common/states";
 import { Pagination } from "@/components/common/Pagination";
 import { listJobs } from "@/services/jobService";
 import type { Job, JobQuery } from "@/types";
+
+const JobDetailsModal = lazy(() =>
+  import("@/components/jobs/JobDetailsModal").then((module) => ({
+    default: module.JobDetailsModal,
+  })),
+);
 
 interface JobsSearch {
   q?: string;
@@ -221,11 +226,15 @@ function JobsPage() {
         </section>
       </div>
 
-      <JobDetailsModal
-        job={activeJob}
-        open={Boolean(activeJob)}
-        onOpenChange={(open) => !open && setActiveJob(null)}
-      />
+      {activeJob && (
+        <Suspense fallback={null}>
+          <JobDetailsModal
+            job={activeJob}
+            open
+            onOpenChange={(open) => !open && setActiveJob(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
