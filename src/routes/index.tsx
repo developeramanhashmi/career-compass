@@ -137,7 +137,7 @@ function Home() {
             </p>
           </div>
 
-          <div className="relative z-10 mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-14 xl:py-0">
+          {/* <div className="relative z-10 mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-14 xl:py-0">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-[clamp(1rem,4%,2.5rem)] top-0 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:left-[clamp(-1.5rem,-2vw,-0.5rem)] xl:top-[-2rem]"
@@ -162,9 +162,9 @@ function Home() {
             >
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
               Posted today
-            </span>
+            </span> */}
 
-            {/* <SearchBar
+            <SearchBar
               size="lg"
               withLabels
               keyword={keyword}
@@ -172,8 +172,8 @@ function Home() {
               onKeywordChange={setKeyword}
               onLocationChange={setLocation}
               onSubmit={() => search(keyword, location)}
-            /> */}
-            <div className="relative z-20">
+            />
+            {/* <div className="relative z-20">
               <SearchBar
                 size="lg"
                 withLabels
@@ -183,7 +183,7 @@ function Home() {
                 onLocationChange={setLocation}
                 onSubmit={() => search(keyword, location)}
               />
-            </div>
+            </div> */}
           </div>
 
           <div className="mx-auto mt-14 flex max-w-4xl flex-wrap items-center justify-center gap-2">
