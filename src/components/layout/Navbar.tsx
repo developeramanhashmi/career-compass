@@ -34,7 +34,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-transparent px-3 pt-3 sm:px-4 sm:pt-4">
+    <header className="sticky top-0 z-40 bg-transparent px-3 pt-4 sm:px-4 sm:pt-5">
       <nav
         aria-label="Main"
         className={cn(
