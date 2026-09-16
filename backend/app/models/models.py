@@ -87,6 +87,16 @@ class CareerSource(TimestampMixin, Base):
         Index("ix_career_sources_company_id", "company_id"),
         Index("ix_career_sources_ats_provider", "ats_provider"),
         Index("ix_career_sources_is_active", "is_active"),
+        Index(
+            "uq_career_sources_primary_per_company",
+            "company_id",
+            unique=True,
+            postgresql_where=text("is_primary"),
+        ),
+        CheckConstraint(
+            "NOT (source_type = 'linkedin' AND is_primary)",
+            name="linkedin_not_primary",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -123,6 +133,7 @@ class Job(TimestampMixin, Base):
         ),
         CheckConstraint("salary_min IS NULL OR salary_min >= 0", name="salary_min_nonnegative"),
         CheckConstraint("salary_max IS NULL OR salary_max >= 0", name="salary_max_nonnegative"),
+        UniqueConstraint("id", "source_id", name="uq_jobs_id_source_id"),
         Index("ix_jobs_company_id", "company_id"),
         Index("ix_jobs_source_id", "source_id"),
         Index("ix_jobs_status", "status"),
@@ -258,6 +269,12 @@ class CrawlRun(Base):
 class CrawlLog(Base):
     __tablename__ = "crawl_logs"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["company_id", "source_id"],
+            ["career_sources.company_id", "career_sources.id"],
+            name="fk_crawl_logs_company_id_source_id_career_sources",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint(
             "jobs_found >= 0 AND jobs_added >= 0 AND jobs_updated >= 0 "
             "AND jobs_removed >= 0 AND retry_count >= 0",
@@ -272,7 +289,7 @@ class CrawlLog(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     crawl_run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("crawl_runs.id", ondelete="CASCADE"), nullable=False)
     company_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("companies.id", ondelete="RESTRICT"), nullable=False)
-    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("career_sources.id", ondelete="RESTRICT"), nullable=False)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[CrawlStatus] = mapped_column(enum_type(CrawlStatus, "crawl_status"), nullable=False)
@@ -294,13 +311,19 @@ class CrawlLog(Base):
 class JobSourceSnapshot(Base):
     __tablename__ = "job_source_snapshots"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["job_id", "source_id"],
+            ["jobs.id", "jobs.source_id"],
+            name="fk_job_source_snapshots_job_id_source_id_jobs",
+            ondelete="CASCADE",
+        ),
         Index("ix_job_source_snapshots_job_id", "job_id"),
         Index("ix_job_source_snapshots_source_id", "source_id"),
         Index("ix_job_source_snapshots_source_crawled_at", "source_id", text("crawled_at DESC")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("career_sources.id", ondelete="RESTRICT"), nullable=False)
     crawled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     source_hash: Mapped[str] = mapped_column(String(128), nullable=False)
