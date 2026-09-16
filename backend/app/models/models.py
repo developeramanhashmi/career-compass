@@ -57,7 +57,10 @@ class Company(TimestampMixin, Base):
         Index("ix_companies_name", "name"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     slug: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     website_url: Mapped[str] = mapped_column(Text, nullable=False)
@@ -99,7 +102,10 @@ class CareerSource(TimestampMixin, Base):
         ),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     company_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("companies.id", ondelete="RESTRICT"), nullable=False
     )
@@ -133,6 +139,7 @@ class Job(TimestampMixin, Base):
         ),
         CheckConstraint("salary_min IS NULL OR salary_min >= 0", name="salary_min_nonnegative"),
         CheckConstraint("salary_max IS NULL OR salary_max >= 0", name="salary_max_nonnegative"),
+        CheckConstraint("last_seen_at >= first_seen_at", name="seen_at_order"),
         UniqueConstraint("id", "source_id", name="uq_jobs_id_source_id"),
         Index("ix_jobs_company_id", "company_id"),
         Index("ix_jobs_source_id", "source_id"),
@@ -162,7 +169,10 @@ class Job(TimestampMixin, Base):
         ),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     company_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("companies.id", ondelete="RESTRICT"), nullable=False
     )
@@ -176,9 +186,18 @@ class Job(TimestampMixin, Base):
     country: Mapped[str | None] = mapped_column(String(100))
     city: Mapped[str | None] = mapped_column(String(150))
     state: Mapped[str | None] = mapped_column(String(150))
-    work_mode: Mapped[WorkMode | None] = mapped_column(enum_type(WorkMode, "work_mode"), server_default=WorkMode.NOT_SPECIFIED.value)
-    employment_type: Mapped[EmploymentType | None] = mapped_column(enum_type(EmploymentType, "employment_type"), server_default=EmploymentType.NOT_SPECIFIED.value)
-    experience_level: Mapped[ExperienceLevel | None] = mapped_column(enum_type(ExperienceLevel, "experience_level"), server_default=ExperienceLevel.NOT_SPECIFIED.value)
+    work_mode: Mapped[WorkMode] = mapped_column(
+        enum_type(WorkMode, "work_mode"), nullable=False,
+        default=WorkMode.NOT_SPECIFIED, server_default=WorkMode.NOT_SPECIFIED.value,
+    )
+    employment_type: Mapped[EmploymentType] = mapped_column(
+        enum_type(EmploymentType, "employment_type"), nullable=False,
+        default=EmploymentType.NOT_SPECIFIED, server_default=EmploymentType.NOT_SPECIFIED.value,
+    )
+    experience_level: Mapped[ExperienceLevel] = mapped_column(
+        enum_type(ExperienceLevel, "experience_level"), nullable=False,
+        default=ExperienceLevel.NOT_SPECIFIED, server_default=ExperienceLevel.NOT_SPECIFIED.value,
+    )
     domain: Mapped[str | None] = mapped_column(String(255))
     salary_min: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     salary_max: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
@@ -201,7 +220,10 @@ class Job(TimestampMixin, Base):
 class Skill(Base):
     __tablename__ = "skills"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     slug: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
@@ -227,7 +249,10 @@ class Location(Base):
         Index("ix_locations_country_city", "country", "city"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     city: Mapped[str | None] = mapped_column(String(150))
     state: Mapped[str | None] = mapped_column(String(150))
     country: Mapped[str | None] = mapped_column(String(100))
@@ -246,10 +271,14 @@ class CrawlRun(Base):
             "AND jobs_removed >= 0 AND error_count >= 0",
             name="counts_nonnegative",
         ),
+        CheckConstraint("finished_at IS NULL OR finished_at >= started_at", name="finished_at_order"),
         Index("ix_crawl_runs_status_started_at", "status", text("started_at DESC")),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[CrawlStatus] = mapped_column(enum_type(CrawlStatus, "crawl_status"), nullable=False)
@@ -280,13 +309,17 @@ class CrawlLog(Base):
             "AND jobs_removed >= 0 AND retry_count >= 0",
             name="counts_nonnegative",
         ),
+        CheckConstraint("finished_at IS NULL OR finished_at >= started_at", name="finished_at_order"),
         Index("ix_crawl_logs_crawl_run_id", "crawl_run_id"),
         Index("ix_crawl_logs_company_id", "company_id"),
         Index("ix_crawl_logs_source_id", "source_id"),
         Index("ix_crawl_logs_status", "status"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     crawl_run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("crawl_runs.id", ondelete="CASCADE"), nullable=False)
     company_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("companies.id", ondelete="RESTRICT"), nullable=False)
     source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
