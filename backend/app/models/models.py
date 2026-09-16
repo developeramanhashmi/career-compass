@@ -78,8 +78,10 @@ class Company(TimestampMixin, Base):
     )
 
     career_sources: Mapped[list[CareerSource]] = relationship(back_populates="company")
-    jobs: Mapped[list[Job]] = relationship(back_populates="company")
-    crawl_logs: Mapped[list[CrawlLog]] = relationship(back_populates="company")
+    jobs: Mapped[list[Job]] = relationship(back_populates="company", overlaps="source,jobs")
+    crawl_logs: Mapped[list[CrawlLog]] = relationship(
+        back_populates="company", overlaps="source,crawl_logs"
+    )
 
 
 class CareerSource(TimestampMixin, Base):
@@ -120,8 +122,10 @@ class CareerSource(TimestampMixin, Base):
     last_error: Mapped[str | None] = mapped_column(Text)
 
     company: Mapped[Company] = relationship(back_populates="career_sources")
-    jobs: Mapped[list[Job]] = relationship(back_populates="source")
-    crawl_logs: Mapped[list[CrawlLog]] = relationship(back_populates="source")
+    jobs: Mapped[list[Job]] = relationship(back_populates="source", overlaps="company,jobs")
+    crawl_logs: Mapped[list[CrawlLog]] = relationship(
+        back_populates="source", overlaps="company,crawl_logs"
+    )
 
 
 class Job(TimestampMixin, Base):
@@ -211,8 +215,12 @@ class Job(TimestampMixin, Base):
     last_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[JobStatus] = mapped_column(enum_type(JobStatus, "job_status"), nullable=False)
 
-    company: Mapped[Company] = relationship(back_populates="jobs", foreign_keys=[company_id])
-    source: Mapped[CareerSource] = relationship(back_populates="jobs", foreign_keys=[company_id, source_id])
+    company: Mapped[Company] = relationship(
+        back_populates="jobs", foreign_keys=[company_id], overlaps="source,jobs"
+    )
+    source: Mapped[CareerSource] = relationship(
+        back_populates="jobs", foreign_keys=[company_id, source_id], overlaps="company,jobs"
+    )
     job_skills: Mapped[list[JobSkill]] = relationship(back_populates="job", cascade="all, delete-orphan")
     snapshots: Mapped[list[JobSourceSnapshot]] = relationship(back_populates="job", cascade="all, delete-orphan")
 
@@ -337,8 +345,12 @@ class CrawlLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
     crawl_run: Mapped[CrawlRun] = relationship(back_populates="logs")
-    company: Mapped[Company] = relationship(back_populates="crawl_logs")
-    source: Mapped[CareerSource] = relationship(back_populates="crawl_logs")
+    company: Mapped[Company] = relationship(
+        back_populates="crawl_logs", overlaps="source,crawl_logs"
+    )
+    source: Mapped[CareerSource] = relationship(
+        back_populates="crawl_logs", overlaps="company,crawl_logs"
+    )
 
 
 class JobSourceSnapshot(Base):
@@ -355,7 +367,10 @@ class JobSourceSnapshot(Base):
         Index("ix_job_source_snapshots_source_crawled_at", "source_id", text("crawled_at DESC")),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
     job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("career_sources.id", ondelete="RESTRICT"), nullable=False)
     crawled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -366,4 +381,4 @@ class JobSourceSnapshot(Base):
     content_hash: Mapped[str | None] = mapped_column(String(128))
 
     job: Mapped[Job] = relationship(back_populates="snapshots")
-    source: Mapped[CareerSource] = relationship()
+    source: Mapped[CareerSource] = relationship(overlaps="job,snapshots")
