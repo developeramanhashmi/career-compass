@@ -15,6 +15,14 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["httpx==0.28.1", "pytest==8.4.2"]
 
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = ["alembic*"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
