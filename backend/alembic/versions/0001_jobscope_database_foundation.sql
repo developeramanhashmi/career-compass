@@ -27,6 +27,10 @@ CREATE TABLE companies (
 	CONSTRAINT pk_companies PRIMARY KEY (id), 
 	CONSTRAINT uq_companies_slug UNIQUE (slug)
 );
+GRANT ALL ON TABLE companies TO service_role;
+ALTER TABLE companies ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages companies" ON companies
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE INDEX ix_companies_name ON companies (name);
 CREATE INDEX ix_companies_status ON companies (status);
 CREATE TABLE skills (
@@ -37,6 +41,10 @@ CREATE TABLE skills (
 	CONSTRAINT pk_skills PRIMARY KEY (id), 
 	CONSTRAINT uq_skills_slug UNIQUE (slug)
 );
+GRANT ALL ON TABLE skills TO service_role;
+ALTER TABLE skills ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages skills" ON skills
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE TABLE locations (
 	id UUID DEFAULT gen_random_uuid() NOT NULL, 
 	city VARCHAR(150), 
@@ -50,6 +58,10 @@ CREATE TABLE locations (
 	CONSTRAINT ck_locations_latitude_range CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90), 
 	CONSTRAINT ck_locations_longitude_range CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180)
 );
+GRANT ALL ON TABLE locations TO service_role;
+ALTER TABLE locations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages locations" ON locations
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE INDEX ix_locations_country_city ON locations (country, city);
 CREATE TABLE crawl_runs (
 	id UUID DEFAULT gen_random_uuid() NOT NULL, 
@@ -69,6 +81,10 @@ CREATE TABLE crawl_runs (
 	CONSTRAINT ck_crawl_runs_counts_nonnegative CHECK (companies_targeted >= 0 AND companies_successful >= 0 AND companies_failed >= 0 AND jobs_found >= 0 AND jobs_added >= 0 AND jobs_updated >= 0 AND jobs_removed >= 0 AND error_count >= 0), 
 	CONSTRAINT ck_crawl_runs_finished_at_order CHECK (finished_at IS NULL OR finished_at >= started_at)
 );
+GRANT ALL ON TABLE crawl_runs TO service_role;
+ALTER TABLE crawl_runs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages crawl_runs" ON crawl_runs
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE INDEX ix_crawl_runs_status_started_at ON crawl_runs (status, started_at DESC);
 CREATE TABLE career_sources (
 	id UUID DEFAULT gen_random_uuid() NOT NULL, 
@@ -90,6 +106,10 @@ CREATE TABLE career_sources (
 	CONSTRAINT ck_career_sources_linkedin_not_primary CHECK (NOT (source_type = 'linkedin' AND is_primary)), 
 	CONSTRAINT fk_career_sources_company_id_companies FOREIGN KEY(company_id) REFERENCES companies (id) ON DELETE RESTRICT
 );
+GRANT ALL ON TABLE career_sources TO service_role;
+ALTER TABLE career_sources ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages career_sources" ON career_sources
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE INDEX ix_career_sources_ats_provider ON career_sources (ats_provider);
 CREATE UNIQUE INDEX uq_career_sources_primary_per_company ON career_sources (company_id) WHERE is_primary;
 CREATE INDEX ix_career_sources_is_active ON career_sources (is_active);
@@ -133,6 +153,10 @@ CREATE TABLE jobs (
 	CONSTRAINT uq_jobs_id_source_id UNIQUE (id, source_id), 
 	CONSTRAINT fk_jobs_company_id_companies FOREIGN KEY(company_id) REFERENCES companies (id) ON DELETE RESTRICT
 );
+GRANT ALL ON TABLE jobs TO service_role;
+ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages jobs" ON jobs
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE INDEX ix_jobs_application_deadline ON jobs (application_deadline);
 CREATE INDEX ix_jobs_status_last_seen_at ON jobs (status, last_seen_at DESC);
 CREATE INDEX ix_jobs_work_mode ON jobs (work_mode);
@@ -173,6 +197,10 @@ CREATE TABLE crawl_logs (
 	CONSTRAINT fk_crawl_logs_crawl_run_id_crawl_runs FOREIGN KEY(crawl_run_id) REFERENCES crawl_runs (id) ON DELETE CASCADE, 
 	CONSTRAINT fk_crawl_logs_company_id_companies FOREIGN KEY(company_id) REFERENCES companies (id) ON DELETE RESTRICT
 );
+GRANT ALL ON TABLE crawl_logs TO service_role;
+ALTER TABLE crawl_logs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages crawl_logs" ON crawl_logs
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE INDEX ix_crawl_logs_crawl_run_id ON crawl_logs (crawl_run_id);
 CREATE INDEX ix_crawl_logs_company_id ON crawl_logs (company_id);
 CREATE INDEX ix_crawl_logs_source_id ON crawl_logs (source_id);
@@ -184,6 +212,10 @@ CREATE TABLE job_skills (
 	CONSTRAINT fk_job_skills_job_id_jobs FOREIGN KEY(job_id) REFERENCES jobs (id) ON DELETE CASCADE, 
 	CONSTRAINT fk_job_skills_skill_id_skills FOREIGN KEY(skill_id) REFERENCES skills (id) ON DELETE CASCADE
 );
+GRANT ALL ON TABLE job_skills TO service_role;
+ALTER TABLE job_skills ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages job_skills" ON job_skills
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE TABLE job_source_snapshots (
 	id UUID DEFAULT gen_random_uuid() NOT NULL, 
 	job_id UUID NOT NULL, 
@@ -198,37 +230,13 @@ CREATE TABLE job_source_snapshots (
 	CONSTRAINT fk_job_source_snapshots_job_id_source_id_jobs FOREIGN KEY(job_id, source_id) REFERENCES jobs (id, source_id) ON DELETE CASCADE, 
 	CONSTRAINT fk_job_source_snapshots_source_id_career_sources FOREIGN KEY(source_id) REFERENCES career_sources (id) ON DELETE RESTRICT
 );
+GRANT ALL ON TABLE job_source_snapshots TO service_role;
+ALTER TABLE job_source_snapshots ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Service role manages job_source_snapshots" ON job_source_snapshots
+FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE INDEX ix_job_source_snapshots_source_id ON job_source_snapshots (source_id);
 CREATE INDEX ix_job_source_snapshots_source_crawled_at ON job_source_snapshots (source_id, crawled_at DESC);
 CREATE INDEX ix_job_source_snapshots_job_id ON job_source_snapshots (job_id);
-
-GRANT ALL ON TABLE companies TO service_role;
-ALTER TABLE companies ENABLE ROW LEVEL SECURITY;
-ALTER TABLE companies FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE career_sources TO service_role;
-ALTER TABLE career_sources ENABLE ROW LEVEL SECURITY;
-ALTER TABLE career_sources FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE jobs TO service_role;
-ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE jobs FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE skills TO service_role;
-ALTER TABLE skills ENABLE ROW LEVEL SECURITY;
-ALTER TABLE skills FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE job_skills TO service_role;
-ALTER TABLE job_skills ENABLE ROW LEVEL SECURITY;
-ALTER TABLE job_skills FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE locations TO service_role;
-ALTER TABLE locations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE locations FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE crawl_runs TO service_role;
-ALTER TABLE crawl_runs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE crawl_runs FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE crawl_logs TO service_role;
-ALTER TABLE crawl_logs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE crawl_logs FORCE ROW LEVEL SECURITY;
-GRANT ALL ON TABLE job_source_snapshots TO service_role;
-ALTER TABLE job_source_snapshots ENABLE ROW LEVEL SECURITY;
-ALTER TABLE job_source_snapshots FORCE ROW LEVEL SECURITY;
 
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS trigger
