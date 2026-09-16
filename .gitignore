@@ -32,6 +32,10 @@ dist-ssr
 *.sw?
 
 # Python backend
+.env
+.env.*
+!.env.example
+!backend/.env.example
 backend/.env
 backend/.venv/
 backend/**/__pycache__/
