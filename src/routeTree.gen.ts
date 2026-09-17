@@ -15,6 +15,7 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CompaniesIndexRouteImport } from './routes/companies.index'
 import { Route as CompaniesCompanyRouteImport } from './routes/companies.$company'
 
@@ -48,6 +49,11 @@ const SavedJobsRoute = SavedJobsRouteImport.update({
   path: '/saved-jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompaniesIndexRoute = CompaniesIndexRouteImport.update({
   id: '/companies/',
   path: '/companies/',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof JobsRoute
   '/profile': typeof ProfileRoute
   '/saved-jobs': typeof SavedJobsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/companies/': typeof CompaniesIndexRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsRoute
   '/profile': typeof ProfileRoute
   '/saved-jobs': typeof SavedJobsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/companies': typeof CompaniesIndexRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/jobs': typeof JobsRoute
   '/profile': typeof ProfileRoute
   '/saved-jobs': typeof SavedJobsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/companies/': typeof CompaniesIndexRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/profile'
     | '/saved-jobs'
+    | '/sitemap.xml'
     | '/companies/$company'
     | '/companies/'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/profile'
     | '/saved-jobs'
+    | '/sitemap.xml'
     | '/companies/$company'
     | '/companies'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/profile'
     | '/saved-jobs'
+    | '/sitemap.xml'
     | '/companies/$company'
     | '/companies/'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   JobsRoute: typeof JobsRoute
   ProfileRoute: typeof ProfileRoute
   SavedJobsRoute: typeof SavedJobsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CompaniesCompanyRoute: typeof CompaniesCompanyRoute
   CompaniesIndexRoute: typeof CompaniesIndexRoute
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedJobsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/companies/': {
       id: '/companies/'
       path: '/companies'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsRoute: JobsRoute,
   ProfileRoute: ProfileRoute,
   SavedJobsRoute: SavedJobsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   CompaniesCompanyRoute: CompaniesCompanyRoute,
   CompaniesIndexRoute: CompaniesIndexRoute,
 }
