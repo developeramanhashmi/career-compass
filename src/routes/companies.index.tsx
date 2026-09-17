@@ -8,6 +8,7 @@ import { CompanyCardSkeleton, EmptyState, CompanyErrorState } from "@/components
 import { listCompanies } from "@/services/jobService";
 
 export const Route = createFileRoute("/companies/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Companies — JobScope" },

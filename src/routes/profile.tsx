@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { UserProfileCard, demoProfile } from "@/components/profile/UserProfileCard";
 
 export const Route = createFileRoute("/profile")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Your profile — JobScope" },

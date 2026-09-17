@@ -15,6 +15,7 @@ const JobDetailsModal = lazy(() =>
 );
 
 export const Route = createFileRoute("/saved-jobs")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Saved Jobs — JobScope" },
