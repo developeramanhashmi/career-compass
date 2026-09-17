@@ -3,6 +3,7 @@ import { Radar, Layers, RefreshCw, Search, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/how-it-works")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "How JobScope Works — from career page to your search" },

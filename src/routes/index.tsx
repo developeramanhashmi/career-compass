@@ -18,6 +18,7 @@ const JobDetailsModal = lazy(() =>
 );
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "JobScope — Find the right job from the right company" },

@@ -36,6 +36,7 @@ interface JobsSearch {
 }
 
 export const Route = createFileRoute("/jobs")({
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): JobsSearch => ({
     q: typeof search["q"] === "string" ? (search["q"] as string) : "",
     loc: typeof search["loc"] === "string" ? (search["loc"] as string) : "",

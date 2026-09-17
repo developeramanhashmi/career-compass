@@ -21,6 +21,7 @@ const JobDetailsModal = lazy(() =>
 );
 
 export const Route = createFileRoute("/companies/$company")({
+  staticData: { sitemap: true },
   head: ({ params }) => {
     const name = params.company.charAt(0).toUpperCase() + params.company.slice(1);
     return {
