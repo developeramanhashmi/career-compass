@@ -26,3 +26,18 @@ Checks:
 
 - `GET /health` verifies the API process.
 - `GET /health/database` executes a read-only database connectivity probe.
+
+## Vercel deployment
+
+Create the Vercel project with `backend` as its Root Directory. Vercel reads
+the pinned production packages from `requirements.txt` and loads the FastAPI
+application from `app.main:app`, as configured in `pyproject.toml`.
+
+Configure these environment variables in Vercel before deploying:
+
+- `DATABASE_URL`: PostgreSQL connection URL
+- `SECRET_KEY`: private application signing key
+
+Database migrations remain an explicit release step and are not run during a
+Vercel function build or startup. Run `alembic upgrade head` against the target
+database before deploying schema-dependent application changes.
