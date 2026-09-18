@@ -23,6 +23,9 @@ build-backend = "setuptools.build_meta"
 include = ["app*"]
 exclude = ["alembic*"]
 
+[tool.vercel]
+entrypoint = "app.main:app"
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
