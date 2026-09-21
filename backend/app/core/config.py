@@ -11,6 +11,12 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("DATABASE_URL", "SUPABASE_DB_URL")
     )
     secret_key: str = Field(validation_alias="SECRET_KEY")
+    crawler_user_agent: str = "JobScopeBot/1.0 (+https://jobsscope.dev/about)"
+    crawler_connect_timeout_seconds: float = 5.0
+    crawler_read_timeout_seconds: float = 15.0
+    crawler_max_redirects: int = 5
+    crawler_max_retries: int = 2
+    crawler_max_response_bytes: int = 5_000_000
 
     model_config = SettingsConfigDict(
         env_file=".env",
