@@ -94,8 +94,9 @@ class CrawlOrchestrator:
         repository = JobRepository(self.session)
         for raw in raw_jobs:
             try:
-                normalized = normalize_job(raw, company_id=source.company_id, source_id=source.id, now=observed_at)
-                outcome, _ = repository.persist(normalized, crawled_at=observed_at)
+                with self.session.begin_nested():
+                    normalized = normalize_job(raw, company_id=source.company_id, source_id=source.id, now=observed_at)
+                    outcome, _ = repository.persist(normalized, crawled_at=observed_at)
                 if outcome is PersistResult.ADDED:
                     result.added += 1
                 elif outcome is PersistResult.UPDATED:
