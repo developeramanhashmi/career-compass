@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.crawler.adapters import AdapterRegistry
-from app.crawler.detector import classify_source
+from app.crawler.discovery import discover_source
 from app.crawler.domain import PersistResult, SourceCrawlResult
 from app.crawler.errors import CrawlerError
 from app.crawler.http import CrawlerHttpClient
@@ -86,7 +86,7 @@ class CrawlOrchestrator:
         return run
 
     async def _crawl_source(self, source: CareerSource, client: CrawlerHttpClient, observed_at: datetime) -> SourceCrawlResult:
-        detection = classify_source(source.url)
+        detection = await discover_source(source.url, client)
         source.ats_provider = _DB_PROVIDER.get(detection.provider.value, AtsProvider.UNKNOWN)
         adapter = self.registry.get(detection.provider)
         raw_jobs = await adapter.discover_jobs(str(detection.canonical_url), client)
