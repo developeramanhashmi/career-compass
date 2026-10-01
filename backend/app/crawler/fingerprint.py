@@ -13,6 +13,14 @@ def source_fingerprint(*, title: str, location_text: str | None, source_url: str
     return hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
 
 
+def source_identity_key(*, external_job_id: str | None, fingerprint: str | None) -> tuple[str, str]:
+    if external_job_id and external_job_id.strip():
+        return ("external_job_id", external_job_id.strip())
+    if fingerprint and fingerprint.strip():
+        return ("source_fingerprint", fingerprint.strip())
+    raise ValueError("external job ID or source fingerprint is required")
+
+
 def content_hash(value: Any) -> str:
     encoded = json.dumps(value, sort_keys=True, default=str, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()

@@ -1,6 +1,8 @@
 # JobScope backend foundation
 
-Python/FastAPI foundation for PostgreSQL schema management and connectivity checks. It does not contain crawler, ATS, authentication, queue, or job-search API logic.
+Python/FastAPI foundation for PostgreSQL schema management, connectivity checks,
+and internal crawler services. Crawler execution is not exposed through a public
+API and no scheduler, authentication, queue, or job-search API is included.
 
 ## Configuration
 
@@ -26,6 +28,21 @@ Checks:
 
 - `GET /health` verifies the API process.
 - `GET /health/database` executes a read-only database connectivity probe.
+
+## Crawler foundation
+
+`app/crawler` contains internal-only source detection, conservative HTTP and
+robots.txt handling, isolated ATS adapters, normalization, validation,
+source-scoped deduplication, persistence, snapshots, and crawl accounting.
+Greenhouse, Lever, Ashby, Workday, and standards-based generic pages have
+adapters. SmartRecruiters, iCIMS, and LinkedIn fallback are explicit extension
+points and intentionally do not scrape unsupported or restricted sources.
+
+Automated tests use mocked responses and never crawl real companies:
+
+```bash
+pytest
+```
 
 ## Vercel deployment
 

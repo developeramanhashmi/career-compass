@@ -1,4 +1,6 @@
-from app.crawler.fingerprint import source_fingerprint
+import pytest
+
+from app.crawler.fingerprint import source_fingerprint, source_identity_key
 
 
 def test_fingerprint_is_deterministic_and_source_scoped():
@@ -8,3 +10,10 @@ def test_fingerprint_is_deterministic_and_source_scoped():
     assert first == second
     assert first != other
     assert len(first) == 64
+
+
+def test_dedup_identity_prioritizes_external_id_then_fingerprint():
+    assert source_identity_key(external_job_id=" ext-7 ", fingerprint="fallback") == ("external_job_id", "ext-7")
+    assert source_identity_key(external_job_id=None, fingerprint="hash") == ("source_fingerprint", "hash")
+    with pytest.raises(ValueError):
+        source_identity_key(external_job_id=None, fingerprint=None)

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.crawler.domain import NormalizedJob, PersistResult
 from app.crawler.fingerprint import content_hash
+from app.crawler.fingerprint import source_identity_key
 from app.models.models import Job, JobSourceSnapshot
 
 
@@ -23,10 +24,14 @@ class JobRepository:
 
     def find_existing(self, job: NormalizedJob) -> Job | None:
         query = select(Job).where(Job.company_id == job.company_id, Job.source_id == job.source_id)
-        if job.external_job_id:
-            query = query.where(Job.external_job_id == job.external_job_id)
+        identity_type, identity_value = source_identity_key(
+            external_job_id=job.external_job_id,
+            fingerprint=job.source_fingerprint,
+        )
+        if identity_type == "external_job_id":
+            query = query.where(Job.external_job_id == identity_value)
         else:
-            query = query.where(Job.external_job_id.is_(None), Job.source_fingerprint == job.source_fingerprint)
+            query = query.where(Job.external_job_id.is_(None), Job.source_fingerprint == identity_value)
         return self.session.scalar(query)
 
     def persist(self, normalized: NormalizedJob, *, crawled_at: datetime) -> tuple[PersistResult, Job]:
