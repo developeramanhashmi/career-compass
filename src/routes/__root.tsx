@@ -175,6 +175,11 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.addEventListener("vite:preloadError",function(event){var key="jobscope.chunk-reload";if(sessionStorage.getItem(key)!=="1"){event.preventDefault();sessionStorage.setItem(key,"1");window.location.reload();}});`,
+          }}
+        />
         <HeadContent />
       </head>
       <body>
@@ -187,6 +192,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    sessionStorage.removeItem("jobscope.chunk-reload");
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
