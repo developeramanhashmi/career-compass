@@ -178,7 +178,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var key="jobscope.chunk-reload";function recover(event){var reason=event&&("reason" in event?event.reason:event.error);var message=String(reason&&reason.message||reason||"");if(event.type!=="vite:preloadError"&&!/dynamically imported module|importing a module script failed|failed to fetch module/i.test(message))return;if(sessionStorage.getItem(key)==="1")return;if(event.preventDefault)event.preventDefault();sessionStorage.setItem(key,"1");var url=new URL(window.location.href);url.searchParams.set("__js_reload",Date.now().toString());window.location.replace(url.toString());}window.addEventListener("vite:preloadError",recover);window.addEventListener("unhandledrejection",recover);window.addEventListener("error",recover);})();`,
+            __html: `(function(){var key="jobscope.chunk-reload";function recover(event){var reason=event&&("reason" in event?event.reason:event.error);var message=String(reason&&reason.message||reason||"");if(event.type!=="vite:preloadError"&&!/dynamically imported module|importing a module script failed|failed to fetch module/i.test(message))return;var now=Date.now();var previous=Number(sessionStorage.getItem(key)||0);if(now-previous<10000)return;if(event.preventDefault)event.preventDefault();sessionStorage.setItem(key,String(now));var url=new URL(window.location.href);url.searchParams.set("__js_reload",String(now));window.location.replace(url.toString());}window.addEventListener("vite:preloadError",recover);window.addEventListener("unhandledrejection",recover);window.addEventListener("error",recover);})();`,
           }}
         />
         <HeadContent />
@@ -195,7 +195,6 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
-    sessionStorage.removeItem("jobscope.chunk-reload");
     const url = new URL(window.location.href);
     if (url.searchParams.has("__js_reload")) {
       url.searchParams.delete("__js_reload");
