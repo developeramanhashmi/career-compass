@@ -178,7 +178,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.addEventListener("vite:preloadError",function(event){var key="jobscope.chunk-reload";if(sessionStorage.getItem(key)!=="1"){event.preventDefault();sessionStorage.setItem(key,"1");window.location.reload();}});`,
+            __html: `(function(){var key="jobscope.chunk-reload";function recover(event){var reason=event&&("reason" in event?event.reason:event.error);var message=String(reason&&reason.message||reason||"");if(event.type!=="vite:preloadError"&&!/dynamically imported module|importing a module script failed|failed to fetch module/i.test(message))return;if(sessionStorage.getItem(key)==="1")return;if(event.preventDefault)event.preventDefault();sessionStorage.setItem(key,"1");var url=new URL(window.location.href);url.searchParams.set("__js_reload",Date.now().toString());window.location.replace(url.toString());}window.addEventListener("vite:preloadError",recover);window.addEventListener("unhandledrejection",recover);window.addEventListener("error",recover);})();`,
           }}
         />
         <HeadContent />
@@ -196,6 +196,11 @@ function RootComponent() {
 
   useEffect(() => {
     sessionStorage.removeItem("jobscope.chunk-reload");
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("__js_reload")) {
+      url.searchParams.delete("__js_reload");
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
   }, []);
 
   return (
