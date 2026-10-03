@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Home, Search } from "lucide-react";
@@ -100,7 +101,7 @@ function NotFoundComponent() {
 }
 
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -175,6 +176,11 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var key="jobscope.chunk-reload";function recover(event){var reason=event&&("reason" in event?event.reason:event.error);var message=String(reason&&reason.message||reason||"");if(event.type!=="vite:preloadError"&&!/dynamically imported module|importing a module script failed|failed to fetch module/i.test(message))return;var now=Date.now();var previous=Number(sessionStorage.getItem(key)||0);if(now-previous<10000)return;if(event.preventDefault)event.preventDefault();sessionStorage.setItem(key,String(now));var url=new URL(window.location.href);url.searchParams.set("__js_reload",String(now));window.location.replace(url.toString());}window.addEventListener("vite:preloadError",recover);window.addEventListener("unhandledrejection",recover);window.addEventListener("error",recover);})();`,
+          }}
+        />
         <HeadContent />
       </head>
       <body>
@@ -187,6 +193,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("__js_reload")) {
+      url.searchParams.delete("__js_reload");
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
