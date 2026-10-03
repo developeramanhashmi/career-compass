@@ -8,6 +8,7 @@ app/core/__init__.py
 app/core/config.py
 app/crawler/__init__.py
 app/crawler/detector.py
+app/crawler/discovery.py
 app/crawler/domain.py
 app/crawler/errors.py
 app/crawler/fingerprint.py
