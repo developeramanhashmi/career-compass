@@ -76,5 +76,5 @@ def database_health(db: Session = Depends(get_db)) -> DatabaseHealthResponse:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database connection unavailable",
-        ) from exc
+        ) from None
     return DatabaseHealthResponse()
