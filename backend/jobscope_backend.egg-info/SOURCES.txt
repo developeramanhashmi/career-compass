@@ -40,5 +40,6 @@ jobscope_backend.egg-info/top_level.txt
 tests/test_adapters.py
 tests/test_detector.py
 tests/test_fingerprint.py
+tests/test_health.py
 tests/test_http.py
 tests/test_normalization.py
