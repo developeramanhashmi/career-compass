@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Handle Vite preload failures once in the root shell by reloading with a session guard, because deployments can invalidate cached hashed chunks.
+- Pilot-source adapter tests use mocked HTTP transport and forbid real network requests; they never persist fixtures, keeping preparation separate from production crawling.
