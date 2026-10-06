@@ -11,7 +11,8 @@ class GreenhouseAdapter(BaseAdapter):
 
     async def discover_jobs(self, source_url: str, client: CrawlerHttpClient) -> list[RawJob]:
         parts = [part for part in urlparse(self.normalize_url(source_url)).path.split("/") if part]
-        token = parts[-1] if parts else ""
+        # Hosted board and job-detail URLs both begin with the board token.
+        token = parts[0] if parts else ""
         if not token:
             raise CrawlerError(CrawlerErrorCode.INVALID_RESPONSE, "Greenhouse board token is missing")
         endpoint = f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
