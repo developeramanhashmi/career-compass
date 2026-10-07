@@ -15,7 +15,7 @@ class GreenhouseAdapter(BaseAdapter):
         token = parts[0] if parts else ""
         if not token:
             raise CrawlerError(CrawlerErrorCode.INVALID_RESPONSE, "Greenhouse board token is missing")
-        endpoint = f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
+        endpoint = f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs"  # listing only; omit full descriptions to stay well under the response limit
         payload = (await client.get(endpoint)).json()
         if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list):
             raise CrawlerError(CrawlerErrorCode.INVALID_RESPONSE, "Unexpected Greenhouse response")
@@ -27,7 +27,7 @@ class GreenhouseAdapter(BaseAdapter):
             jobs.append(RawJob(
                 title=str(item["title"]), external_job_id=str(item.get("id")) if item.get("id") is not None else None,
                 source_url=str(item["absolute_url"]), apply_url=str(item["absolute_url"]),
-                description=item.get("content"), location_text=location.get("name"),
+                description=None, location_text=location.get("name"),
                 last_updated_at=item.get("updated_at"), raw_metadata={"provider": self.provider.value},
             ))
         return jobs

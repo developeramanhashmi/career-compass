@@ -32,7 +32,8 @@ class RobotsPolicy:
         self.user_agent = user_agent
         self._cache: dict[str, RobotFileParser] = {}
 
-    async def allowed(self, url: str, client: httpx.AsyncClient) -> bool:
+    async def check(self, url: str, client: httpx.AsyncClient) -> str:
+        """Return "allowed", "disallowed", or "unavailable" (fail-closed)."""
         parsed = urlparse(url)
         origin = f"{parsed.scheme}://{parsed.netloc}"
         parser = self._cache.get(origin)
@@ -42,13 +43,16 @@ class RobotsPolicy:
             try:
                 response = await client.get(robots_url)
             except httpx.HTTPError:
-                return False
+                return "unavailable"
             if response.status_code in {401, 403} or response.status_code >= 500:
-                return False
+                return "unavailable"
             parser.set_url(robots_url)
             parser.parse(response.text.splitlines() if response.status_code == 200 else [])
             self._cache[origin] = parser
-        return parser.can_fetch(self.user_agent, url)
+        return "allowed" if parser.can_fetch(self.user_agent, url) else "disallowed"
+
+    async def allowed(self, url: str, client: httpx.AsyncClient) -> bool:
+        return await self.check(url, client) == "allowed"
 
 
 class CrawlerHttpClient:
@@ -78,8 +82,12 @@ class CrawlerHttpClient:
         await self._client.aclose()
 
     async def get(self, url: str, *, respect_robots: bool = True) -> FetchResult:
-        if respect_robots and not await self.robots.allowed(url, self._client):
-            raise CrawlerError(CrawlerErrorCode.ROBOTS_DENIED, f"robots.txt disallows {url}")
+        if respect_robots:
+            verdict = await self.robots.check(url, self._client)
+            if verdict == "disallowed":
+                raise CrawlerError(CrawlerErrorCode.ROBOTS_DENIED, f"robots.txt disallows {url}")
+            if verdict == "unavailable":
+                raise CrawlerError(CrawlerErrorCode.ROBOTS_UNAVAILABLE, "robots.txt could not be retrieved; failing closed", True)
         last_error: Exception | None = None
         for attempt in range(self.settings.crawler_max_retries + 1):
             try:

@@ -36,7 +36,7 @@ def settings():
     ),
     (
         "https://boards.greenhouse.io/stripe", DetectedProvider.GREENHOUSE,
-        "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true",
+        "https://boards-api.greenhouse.io/v1/boards/stripe/jobs",
         {"jobs": [{"id": "fixture-1", "title": "Fixture Engineer",
                    "location": {"name": "Original fixture location"},
                    "absolute_url": "https://boards.greenhouse.io/stripe/jobs/fixture-1"}]},
@@ -90,7 +90,7 @@ async def test_greenhouse_board_and_detail_urls_resolve_to_stripe(source_url):
     def handler(request):
         if request.url.path == "/robots.txt":
             return httpx.Response(200, text="User-agent: *\nAllow: /")
-        assert str(request.url) == "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true"
+        assert str(request.url) == "https://boards-api.greenhouse.io/v1/boards/stripe/jobs"
         return httpx.Response(200, json={"jobs": []})
 
     detection = classify_source(source_url)
@@ -108,3 +108,64 @@ async def test_greenhouse_missing_board_is_rejected_without_request():
         with pytest.raises(CrawlerError) as caught:
             await AdapterRegistry().get(DetectedProvider.GREENHOUSE).discover_jobs("https://boards.greenhouse.io/", client)
     assert caught.value.code is CrawlerErrorCode.INVALID_RESPONSE
+
+@pytest.mark.asyncio
+async def test_greenhouse_listing_omits_descriptions_and_keeps_size_limit():
+    seen = []
+
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /")
+        seen.append(request.url)
+        return httpx.Response(200, json={"jobs": [{"id": 1, "title": "Fixture Engineer",
+            "absolute_url": "https://boards.greenhouse.io/stripe/jobs/1"}]})
+
+    async with CrawlerHttpClient(settings(), transport=httpx.MockTransport(handler)) as client:
+        jobs = await AdapterRegistry().get(DetectedProvider.GREENHOUSE).discover_jobs(
+            "https://boards.greenhouse.io/stripe/jobs/6555633", client)
+    assert [str(u) for u in seen] == ["https://boards-api.greenhouse.io/v1/boards/stripe/jobs"]
+    assert "content" not in seen[0].params
+    assert jobs[0].description is None
+
+    big = Settings(DATABASE_URL="postgresql://localhost/test", SECRET_KEY="test", crawler_max_retries=0,
+                   crawler_max_response_bytes=100)
+    def huge(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /")
+        return httpx.Response(200, json={"jobs": [], "pad": "x" * 500})
+    async with CrawlerHttpClient(big, transport=httpx.MockTransport(huge)) as client:
+        with pytest.raises(CrawlerError) as caught:
+            await AdapterRegistry().get(DetectedProvider.GREENHOUSE).discover_jobs("https://boards.greenhouse.io/stripe", client)
+    assert caught.value.code is CrawlerErrorCode.RESPONSE_TOO_LARGE
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("robots", "code"), [
+    (lambda r: httpx.Response(200, text="User-agent: *\nDisallow: /"), CrawlerErrorCode.ROBOTS_DENIED),
+    (lambda r: httpx.Response(503), CrawlerErrorCode.ROBOTS_UNAVAILABLE),
+    (lambda r: httpx.Response(403), CrawlerErrorCode.ROBOTS_UNAVAILABLE),
+])
+async def test_ashby_robots_fails_closed_with_distinct_diagnostic(robots, code):
+    fetched = []
+
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return robots(request)
+        fetched.append(request.url)
+        return httpx.Response(200, json={"jobs": []})
+
+    async with CrawlerHttpClient(settings(), transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(CrawlerError) as caught:
+            await AdapterRegistry().get(DetectedProvider.ASHBY).discover_jobs("https://jobs.ashbyhq.com/notion", client)
+    assert caught.value.code is code
+    assert fetched == []
+
+
+@pytest.mark.asyncio
+async def test_robots_network_failure_is_unavailable():
+    def handler(request):
+        raise httpx.ConnectError("offline fixture")
+    async with CrawlerHttpClient(settings(), transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(CrawlerError) as caught:
+            await client.get("https://api.ashbyhq.com/posting-api/job-board/notion")
+    assert caught.value.code is CrawlerErrorCode.ROBOTS_UNAVAILABLE
