@@ -9,6 +9,7 @@ class CrawlerErrorCode(str, Enum):
     TIMEOUT = "timeout"
     RATE_LIMITED = "rate_limited"
     ROBOTS_DENIED = "robots_denied"
+    ROBOTS_UNAVAILABLE = "robots_unavailable"
     RESPONSE_TOO_LARGE = "response_too_large"
     INVALID_RESPONSE = "invalid_response"
     PARSING = "parsing_error"
