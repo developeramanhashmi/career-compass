@@ -66,7 +66,7 @@ export function Footer() {
           <div className="max-w-xs">
             <JobScopeLogo />
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Discover opportunities from company career pages in one place.
+              Jobs that match you, from verified companies that actually reply.
             </p>
           </div>
           {columns.map((col) => (
@@ -121,14 +121,13 @@ export function Footer() {
         </div>
 
         <p className="mt-14 rounded-xl border border-border bg-background p-4 text-xs leading-relaxed text-muted-foreground">
-          Job information is aggregated from company career pages. Please verify details on
-          the employer's official website before applying. Listings shown in this demo are
-          sample data.
+          Jobs on JobsScope are posted directly by verified employers. JobsScope never charges
+          job seekers, and no genuine employer will ask you to pay for a job offer.
         </p>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 JobScope. All rights reserved.</p>
-          <p>A job discovery platform, not an employer.</p>
+          <p>© 2026 JobsScope. All rights reserved.</p>
+          <p>A hiring platform connecting job seekers with verified employers.</p>
         </div>
       </div>
     </footer>
