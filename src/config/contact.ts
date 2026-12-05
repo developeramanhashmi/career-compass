@@ -1,5 +1,5 @@
 export const CONTACT = {
-  email: "hello@jobscope.com",
+  email: "career@jobsscope.in",
   // Pre-launch placeholders: replace these centralized URLs before publishing.
   socials: {
     linkedin: "https://www.linkedin.com/",
