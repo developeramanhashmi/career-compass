@@ -13,22 +13,15 @@ function ScopeMark({ className }: { className?: string | undefined }) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative grid h-8 w-8 shrink-0 place-items-center text-primary transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none",
+        "relative grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transform-none",
         className,
       )}
     >
-      <span className="absolute inset-0 rotate-45 rounded-[0.62rem] border-2 border-primary/20" />
-      <span className="absolute inset-[4px] rounded-[0.48rem] border-2 border-primary" />
-      <svg viewBox="0 0 24 24" className="relative h-4 w-4" fill="none">
-        <path
-          d="M7.5 16.5 16.5 7.5M16.5 7.5h-6.25M16.5 7.5v6.25"
-          stroke="currentColor"
-          strokeWidth="2.35"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+      <svg viewBox="0 0 32 32" className="h-[78%] w-[78%]" fill="none">
+        <circle cx="14" cy="14" r="7.5" stroke="currentColor" strokeWidth="2.6" />
+        <path d="M19.6 19.6 25 25" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="14" cy="14" r="2.8" className="fill-highlight" />
       </svg>
-      <span className="absolute right-[1px] top-[1px] h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-background" />
     </span>
   );
 }
@@ -43,8 +36,8 @@ export function JobScopeLogo({
     <>
       <ScopeMark className={markClassName} />
       {variant === "full" && (
-        <span className="text-[17px] font-semibold tracking-tight text-foreground">
-          Job<span className="text-primary">Scope</span>
+        <span className="text-[17px] font-bold tracking-tight text-foreground">
+          Jobs<span className="text-highlight">Scope</span>
         </span>
       )}
     </>
@@ -57,7 +50,7 @@ export function JobScopeLogo({
   }
 
   return (
-    <Link to="/" className={classes} aria-label="JobScope home">
+    <Link to="/" className={classes} aria-label="JobsScope home">
       {content}
     </Link>
   );
