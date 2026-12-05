@@ -1,14 +1,27 @@
 import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check, ExternalLink, Minus, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  Building2,
+  Check,
+  Clock,
+  IndianRupee,
+  Languages,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/search/SearchBar";
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobCardSkeletonList, JobsErrorState } from "@/components/common/states";
-import { AnimatedStat } from "@/components/common/AnimatedStat";
 import { CompanyAvatar } from "@/components/jobs/badges";
-import { getPlatformStats, listCompanies, listFeaturedJobs } from "@/services/jobService";
+import { listCompanies, listFeaturedJobs } from "@/services/jobService";
+import { CONTACT } from "@/config/contact";
+import { cn } from "@/lib/utils";
 import type { Job } from "@/types";
 
 const JobDetailsModal = lazy(() =>
@@ -21,17 +34,18 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "JobScope — Find the right job from the right company" },
+      { title: "JobsScope | Jobs from verified employers, matched to you" },
       {
         name: "description",
         content:
-          "Discover fresh opportunities from company career pages, all in one place. Search by skills, role, experience, location and domain.",
+          "JobsScope connects job seekers with verified employers. Clear salaries, fresh listings that expire on time, and direct applications.",
       },
-      { property: "og:title", content: "JobScope — Find the right job from the right company" },
+      { property: "og:title", content: "JobsScope | Jobs from verified employers, matched to you" },
       {
         property: "og:description",
-        content: "One search across many company career pages. Fresh listings, official applications.",
+        content: "Verified employers, clear salaries, fresh listings. Find your next job on JobsScope.",
       },
+      { property: "og:url", content: "https://jobsscope.in/" },
     ],
   }),
   component: Home,
@@ -46,56 +60,64 @@ const POPULAR = [
   { label: "Remote", q: "", loc: "Remote" },
 ] as const;
 
-const STEPS = [
+type Audience = "seekers" | "employers";
+
+const STEPS: Record<Audience, { title: string; body: string }[]> = {
+  seekers: [
+    { title: "Create your profile", body: "Add your skills, experience and the kind of role you want." },
+    { title: "See matched jobs", body: "Get roles that fit you, with a short note on why each one matches." },
+    { title: "Apply in one click", body: "Apply directly to verified employers. No middlemen, no spam." },
+    { title: "Track every application", body: "See when your application is viewed, shortlisted or closed." },
+  ],
+  employers: [
+    { title: "Verify your company", body: "A quick check so candidates know your listings are genuine." },
+    { title: "Post a job", body: "Add the role, salary range and deadline in a few minutes." },
+    { title: "Review candidates", body: "Shortlist, reject or move people forward from one simple pipeline." },
+    { title: "Hire faster", body: "Responsive employers rank higher, so good candidates find you first." },
+  ],
+};
+
+const PROMISES = [
   {
-    no: "01",
-    title: "Discover",
-    body: "We check company career pages.",
+    icon: BadgeCheck,
+    title: "Verified employers only",
+    body: "Every company is checked before it can post. No fake listings, no consultancies posing as employers.",
   },
   {
-    no: "02",
-    title: "Collect",
-    body: "Important job information is structured and organized.",
+    icon: Clock,
+    title: "No stale jobs",
+    body: "Listings close on their deadline, or automatically after 30 days. What you see is actually open.",
   },
   {
-    no: "03",
-    title: "Refresh",
-    body: "Listings are regularly checked for changes and closed positions.",
+    icon: IndianRupee,
+    title: "Salary upfront",
+    body: "Employers share a salary range with every job, so you know before you apply.",
   },
   {
-    no: "04",
-    title: "Apply",
-    body: "You apply directly through the company's official website.",
+    icon: Sparkles,
+    title: "Why this match",
+    body: "Each recommended job explains which of your skills and preferences it fits.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Responsive recruiters",
+    body: "Employers who reply on time get a responsiveness badge. Ghosting is visible.",
+  },
+  {
+    icon: Languages,
+    title: "Hindi and English",
+    body: "Built for India, with support for Hindi and Hinglish on the way.",
   },
 ];
-
-const TRADITIONAL = [
-  "Check companies individually",
-  "Search career pages manually",
-  "Miss newly posted jobs",
-  "Repeat the same process",
-];
-
-const JOBSCOPE = [
-  "One search",
-  "Multiple companies",
-  "Skill-based discovery",
-  "Fresh listings",
-  "Official application links",
-];
-
-const formatCompanies = (value: number) => `${value.toLocaleString()}+`;
-const formatJobs = (value: number) => `${Math.round(value / 1000)}K+`;
-const formatSkills = (value: number) => `${value}+`;
 
 function Home() {
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState("");
   const [location, setLocation] = useState("");
   const [activeJob, setActiveJob] = useState<Job | null>(null);
+  const [audience, setAudience] = useState<Audience>("seekers");
 
   const featured = useQuery({ queryKey: ["featured-jobs"], queryFn: () => listFeaturedJobs(6) });
-  const stats = useQuery({ queryKey: ["platform-stats"], queryFn: getPlatformStats });
   const companies = useQuery({ queryKey: ["companies", ""], queryFn: () => listCompanies("") });
 
   const search = (q: string, loc = "") => navigate({ to: "/jobs", search: { q, loc } });
@@ -107,7 +129,7 @@ function Home() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-surface" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.55]"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-50"
           style={{
             backgroundImage:
               "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
@@ -124,47 +146,21 @@ function Home() {
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              Company career pages → one search → fresh opportunities → official apply
+              <BadgeCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              Verified employers · Clear salaries · Fresh listings
             </span>
-            <h1 className="mt-7 text-4xl font-semibold leading-[1.06] tracking-tight text-foreground sm:text-5xl lg:text-[3.75rem]">
-              Find the Right Job.
+            <h1 className="mt-7 text-4xl font-bold leading-[1.06] tracking-tight text-foreground sm:text-5xl lg:text-[3.75rem]">
+              Your next job,
               <br />
-              <span className="text-muted-foreground">From the Right Company.</span>
+              <span className="text-primary">matched to you.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Discover fresh opportunities from company career pages, all in one place. Search by skills, role,
-              experience, location and domain.
+              JobsScope connects job seekers with verified employers across India. Search by skill, role or city and
+              apply directly, without the spam.
             </p>
           </div>
 
-          <div className="relative z-10 mx-auto mt-11 w-full max-w-4xl px-0 lg:w-[min(56rem,calc(100vw-12rem))] lg:py-14 xl:py-0">
-            {/* <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[clamp(1rem,4%,2.5rem)] top-0 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:left-[clamp(-1.5rem,-2vw,-0.5rem)] xl:top-[-2rem]"
-            >
-              Data Analyst
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-[clamp(1rem,4%,2.5rem)] top-0 hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:right-[clamp(-1rem,-1.5vw,-0.25rem)] xl:top-[-2.5rem]"
-            >
-              Python
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-[clamp(1.5rem,6%,3rem)] hidden rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card lg:block xl:bottom-[-2.5rem]"
-            >
-              Hyderabad
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 right-[clamp(1.25rem,5%,2.5rem)] hidden items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-success shadow-card lg:inline-flex xl:bottom-[-2.75rem]"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-success" />
-              Posted today
-            </span> */}
-
+          <div className="relative z-10 mx-auto mt-11 w-full max-w-4xl">
             <SearchBar
               size="lg"
               withLabels
@@ -174,20 +170,9 @@ function Home() {
               onLocationChange={setLocation}
               onSubmit={() => search(keyword, location)}
             />
-            {/* <div className="relative z-20">
-              <SearchBar
-                size="lg"
-                withLabels
-                keyword={keyword}
-                location={location}
-                onKeywordChange={setKeyword}
-                onLocationChange={setLocation}
-                onSubmit={() => search(keyword, location)}
-              />
-            </div> */}
           </div>
 
-          <div className="mx-auto mt-14 flex max-w-4xl flex-wrap items-center justify-center gap-2">
+          <div className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">Popular searches</span>
             {POPULAR.map((p) => (
               <button
@@ -200,69 +185,94 @@ function Home() {
               </button>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* STATS */}
-      <section aria-label="Platform statistics" className="border-y border-border bg-background">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <dl className="grid grid-cols-2 divide-border sm:divide-x lg:grid-cols-4">
-            {[
-              { label: "Companies", target: 1600, format: formatCompanies },
-              { label: "Job Opportunities", target: 10000, format: formatJobs },
-              { label: "Skills", target: 100, format: formatSkills },
-              { label: "Updates", text: stats.data?.freshness ?? "Daily" },
-            ].map((s) => (
-              <div key={s.label} className="px-2 py-8 text-center sm:px-6 sm:py-10">
-                <AnimatedStat target={s.target} format={s.format} text={s.text} />
-                <dt className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                  {s.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
-          <p className="pb-6 text-center text-xs text-muted-foreground">
-            Sample values for this demo — these figures will come from the platform API.
-          </p>
+          <div className="mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-2">
+            <Link
+              to="/jobs"
+              search={{ q: "", loc: "" }}
+              className="group flex items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
+                <Briefcase className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-foreground">I'm looking for a job</span>
+                <span className="block text-xs text-muted-foreground">Browse open roles from verified companies</span>
+              </span>
+              <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+            <a
+              href="#employers"
+              className="group flex items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-foreground">I'm hiring</span>
+                <span className="block text-xs text-muted-foreground">Post jobs and reach the right candidates</span>
+              </span>
+              <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">How JobScope Works</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            A discovery layer over official career pages — from finding a listing to applying on the employer's own
-            website.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">How JobsScope works</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Simple for job seekers, simple for employers.
+            </p>
+          </div>
+          <div role="tablist" aria-label="Choose audience" className="inline-flex rounded-full border border-border bg-surface p-1">
+            {(
+              [
+                { id: "seekers", label: "For job seekers" },
+                { id: "employers", label: "For employers" },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={audience === tab.id}
+                onClick={() => setAudience(tab.id)}
+                className={cn(
+                  "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                  audience === tab.id
+                    ? "bg-background text-foreground shadow-card"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <ol className="relative mt-12 grid gap-8 md:grid-cols-4 md:gap-6">
-          <span
-            aria-hidden="true"
-            className="absolute left-[1.1rem] top-2 hidden h-[calc(100%-1rem)] w-px bg-border sm:block md:left-0 md:top-[1.15rem] md:h-px md:w-full"
-          />
-          {STEPS.map((s) => (
-            <li key={s.no} className="relative pl-12 sm:pl-14 md:pl-0">
-              <span className="absolute left-0 top-0 grid h-9 w-9 place-items-center rounded-full border border-border bg-background text-xs font-semibold text-primary shadow-card md:relative md:mb-5">
-                {s.no}
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS[audience].map((s, i) => (
+            <li key={s.title} className="rounded-2xl border border-border bg-card p-6 shadow-card">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
+                {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="text-base font-semibold text-foreground md:mt-0">{s.title}</h3>
+              <h3 className="mt-5 text-base font-semibold text-foreground">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* FRESH OPPORTUNITIES */}
+      {/* FRESH JOBS */}
       <section className="border-y border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Fresh Opportunities</h2>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Recently discovered opportunities from company career pages.
-              </p>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Fresh jobs</h2>
+              <p className="mt-3 text-sm text-muted-foreground">Recently posted roles. Every listing has an expiry date.</p>
             </div>
             <Button asChild variant="outline">
               <Link to="/jobs" search={{ q: "", loc: "" }}>
@@ -286,119 +296,124 @@ function Home() {
         </div>
       </section>
 
-      {/* COMPANIES */}
+      {/* WHY JOBSSCOPE */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Explore Companies</h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Opportunities discovered from career pages across well-known employers.
-            </p>
-          </div>
-          <Button asChild variant="ghost">
-            <Link to="/companies">
-              View All Companies
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </Button>
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
+            Job search, without the usual frustrations.
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            Fake listings, hidden salaries and recruiters who never reply. We built JobsScope to fix exactly that.
+          </p>
         </div>
-
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {(companies.data ?? []).slice(0, 8).map((c) => (
-            <Link
-              key={c.id}
-              to="/companies/$company"
-              params={{ company: c.id }}
-              className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
-            >
-              <CompanyAvatar label={c.logo} />
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold text-foreground">{c.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{c.activeJobsCount} open roles</span>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PROMISES.map(({ icon: Icon, title, body }) => (
+            <div key={title} className="rounded-2xl border border-border bg-card p-6 shadow-card">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-foreground">
+                <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-            </Link>
+              <h3 className="mt-5 text-base font-semibold text-foreground">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* DIFFERENTIATION */}
+      {/* COMPANIES */}
       <section className="border-y border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
-              Stop Checking Hundreds of Career Pages.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Instead of visiting company career pages one by one, discover opportunities from multiple companies
-              through one search.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Companies hiring</h2>
+              <p className="mt-3 text-sm text-muted-foreground">Explore employers and their open roles.</p>
+            </div>
+            <Button asChild variant="ghost">
+              <Link to="/companies">
+                View all companies
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
 
-          <div className="mt-10 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-background p-6">
-              <h3 className="text-sm font-semibold text-muted-foreground">Traditional search</h3>
-              <ul className="mt-5 space-y-3">
-                {TRADITIONAL.map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-sm text-muted-foreground">
-                    <Minus className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-primary/25 bg-card p-6 shadow-card">
-              <h3 className="text-sm font-semibold text-foreground">JobScope</h3>
-              <ul className="mt-5 space-y-3">
-                {JOBSCOPE.map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-sm text-foreground">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(companies.data ?? []).slice(0, 8).map((c) => (
+              <Link
+                key={c.id}
+                to="/companies/$company"
+                params={{ company: c.id }}
+                className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
+              >
+                <CompanyAvatar label={c.logo} />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-foreground">{c.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{c.activeJobsCount} open roles</span>
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* OFFICIAL APPLY */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 rounded-3xl border border-border bg-card px-6 py-12 shadow-card sm:px-12 lg:grid-cols-[auto_minmax(0,1fr)]">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
-            <ExternalLink className="h-6 w-6" aria-hidden="true" />
-          </span>
+      {/* FOR EMPLOYERS */}
+      <section id="employers" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-20 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-10 overflow-hidden rounded-3xl bg-primary px-6 py-12 text-primary-foreground sm:px-12 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
-              Apply Directly. No Middleman.
+            <span className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-1 text-xs font-medium">
+              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+              For employers
+            </span>
+            <h2 className="mt-5 text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
+              Hire from candidates who actually want the role.
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              JobScope helps you discover opportunities. When you're ready to apply, you're taken directly to the
-              company's official career or application page.
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-primary-foreground/80">
+              Post verified jobs, review applicants in one simple pipeline, and build a reputation as a responsive
+              employer. Early employers get free job posts during launch.
             </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg" variant="secondary">
+                <a href={`mailto:${CONTACT.email}?subject=Hiring%20on%20JobsScope`}>
+                  Talk to us about hiring
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </Button>
+            </div>
           </div>
+          <ul className="space-y-3">
+            {[
+              "Verified company badge on every listing",
+              "Salary range and deadline on each job",
+              "Shortlist, reject or move candidates forward",
+              "Responsiveness badge for employers who reply",
+              "Free job posts for early employers",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3 rounded-xl bg-primary-foreground/10 px-4 py-3 text-sm">
+                <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* FINAL CTA */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-border bg-surface px-6 py-16 text-center sm:px-12">
-          <h2 className="mx-auto max-w-2xl text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
-            Your Next Opportunity
-            <br className="hidden sm:block" /> Could Be One Search Away.
+          <h2 className="mx-auto max-w-2xl text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
+            Your next opportunity is one search away.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Search opportunities across multiple companies based on your skills, experience, location and goals.
+            Search by skill, experience, city and work mode. Apply to verified employers in minutes.
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
               <Link to="/jobs" search={{ q: "", loc: "" }}>
-                Explore Jobs
+                Explore jobs
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/companies">
-                Explore Companies
+                Explore companies
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
