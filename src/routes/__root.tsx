@@ -100,7 +100,6 @@ function NotFoundComponent() {
   );
 }
 
-
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
@@ -145,13 +144,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "JobScope — Job discovery across company career pages" },
+      { title: "JobsScope — Jobs that match you, from companies that reply" },
       {
         name: "description",
         content:
-          "Search fresh job openings collected from hundreds of official company career pages, then apply directly on the employer's website.",
+          "JobsScope matches you with verified companies hiring now. Build your profile once, see only relevant jobs, and track every application.",
       },
-      { property: "og:site_name", content: "JobScope" },
+      { property: "og:site_name", content: "JobsScope" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -161,7 +160,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
@@ -218,4 +217,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
