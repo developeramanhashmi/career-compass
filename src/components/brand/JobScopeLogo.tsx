@@ -6,6 +6,8 @@ type JobScopeLogoProps = {
   className?: string | undefined;
   markClassName?: string | undefined;
   linked?: boolean;
+  /** Use "light" on dark backgrounds. */
+  tone?: "default" | "light";
 };
 
 function ScopeMark({ className }: { className?: string | undefined }) {
@@ -31,12 +33,13 @@ export function JobScopeLogo({
   className,
   markClassName,
   linked = true,
+  tone = "default",
 }: JobScopeLogoProps) {
   const content = (
     <>
-      <ScopeMark className={markClassName} />
+      <ScopeMark className={cn(tone === "light" && "bg-white text-primary", markClassName)} />
       {variant === "full" && (
-        <span className="text-[17px] font-bold tracking-tight text-foreground">
+        <span className={cn("text-[17px] font-bold tracking-tight transition-colors", tone === "light" ? "text-white" : "text-foreground")}>
           Jobs<span className="text-highlight">Scope</span>
         </span>
       )}

@@ -8,7 +8,6 @@ import {
   Briefcase,
   Building2,
   Check,
-  ChevronLeft,
   ChevronRight,
   Clock,
   Code2,
@@ -19,7 +18,6 @@ import {
   Megaphone,
   MapPin,
   Palette,
-  Rocket,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -35,6 +33,7 @@ import { CompanyAvatar } from "@/components/jobs/badges";
 import { listCompanies, listFeaturedJobs, listJobs } from "@/services/jobService";
 import { CONTACT } from "@/config/contact";
 import { cn } from "@/lib/utils";
+import { relativeTime } from "@/lib/job-utils";
 import type { Company, Job } from "@/types";
 
 const JobDetailsModal = lazy(() =>
@@ -74,105 +73,8 @@ const POPULAR = [
   { label: "Remote", q: "", loc: "Remote" },
 ] as const;
 
-const SEARCH_MODES = [
-  { id: "all", label: "All jobs", icon: Briefcase, q: "", loc: "" },
-  { id: "intern", label: "Internships", icon: GraduationCap, q: "Intern", loc: "" },
-  { id: "remote", label: "Remote", icon: MapPin, q: "", loc: "Remote" },
-  { id: "tech", label: "Tech", icon: Code2, q: "Developer", loc: "" },
-] as const;
-
-type SearchModeId = (typeof SEARCH_MODES)[number]["id"];
-
-type Slide = {
-  id: string;
-  eyebrow: string;
-  title: string;
-  highlight: string;
-  subtitle: string;
-  theme: { bg: string; accent: string; chip: string };
-  points: { icon: typeof BadgeCheck; title: string; body: string }[];
-  cta: { label: string; kind: "jobs" | "employers"; q?: string };
-  notice: string;
-};
-
-const SLIDES: Slide[] = [
-  {
-    id: "verified",
-    eyebrow: "Welcome to JobsScope",
-    title: "Jobs from",
-    highlight: "Verified Employers",
-    subtitle: "Search once. Apply directly to the company.",
-    theme: {
-      bg: "from-[oklch(0.3_0.1_258)] to-[oklch(0.22_0.07_260)]",
-      accent: "text-[oklch(0.82_0.12_188)]",
-      chip: "bg-[oklch(0.82_0.12_188)] text-[oklch(0.22_0.07_260)]",
-    },
-    points: [
-      { icon: BadgeCheck, title: "Every company verified", body: "We check each employer before they can post." },
-      { icon: IndianRupee, title: "Salary shown upfront", body: "Know the pay range before you apply." },
-      { icon: Clock, title: "No stale listings", body: "Jobs close on their deadline or after 30 days." },
-    ],
-    cta: { label: "Explore jobs", kind: "jobs" },
-    notice: "Fresh jobs are added every day.",
-  },
-  {
-    id: "free",
-    eyebrow: "Important notice",
-    title: "JobsScope is",
-    highlight: "FREE for Job Seekers",
-    subtitle: "We never charge you for applying or getting a job.",
-    theme: {
-      bg: "from-[oklch(0.45_0.13_45)] to-[oklch(0.32_0.1_35)]",
-      accent: "text-[oklch(0.9_0.12_85)]",
-      chip: "bg-[oklch(0.9_0.12_85)] text-[oklch(0.3_0.1_35)]",
-    },
-    points: [
-      { icon: Gift, title: "Zero fees, always", body: "Searching and applying is completely free." },
-      { icon: Users, title: "No agents involved", body: "You deal directly with the hiring company." },
-      { icon: ShieldAlert, title: "Beware of fraud", body: "Never pay anyone who promises a job in our name." },
-    ],
-    cta: { label: "Start searching", kind: "jobs" },
-    notice: "JobsScope will never ask you for money.",
-  },
-  {
-    id: "freshers",
-    eyebrow: "Freshers & interns",
-    title: "Your first job",
-    highlight: "starts here",
-    subtitle: "Internships and entry-level roles from real companies.",
-    theme: {
-      bg: "from-[oklch(0.42_0.1_190)] to-[oklch(0.28_0.07_210)]",
-      accent: "text-[oklch(0.9_0.1_150)]",
-      chip: "bg-[oklch(0.9_0.1_150)] text-[oklch(0.28_0.07_210)]",
-    },
-    points: [
-      { icon: GraduationCap, title: "Fresher-friendly roles", body: "Filter jobs that need 0–1 years of experience." },
-      { icon: Sparkles, title: "Skill-based search", body: "Search by Python, SQL, Excel, design and more." },
-      { icon: MapPin, title: "Remote or near you", body: "Find roles in your city or work from home." },
-    ],
-    cta: { label: "See fresher jobs", kind: "jobs", q: "Fresher" },
-    notice: "No experience? No problem.",
-  },
-  {
-    id: "employers",
-    eyebrow: "For employers",
-    title: "Hiring? Post jobs",
-    highlight: "free during launch",
-    subtitle: "Reach job seekers who actually want the role.",
-    theme: {
-      bg: "from-[oklch(0.38_0.14_290)] to-[oklch(0.25_0.09_280)]",
-      accent: "text-[oklch(0.85_0.1_320)]",
-      chip: "bg-[oklch(0.85_0.1_320)] text-[oklch(0.25_0.09_280)]",
-    },
-    points: [
-      { icon: Building2, title: "Verified company badge", body: "Stand out as a genuine employer." },
-      { icon: Rocket, title: "Simple hiring pipeline", body: "Shortlist and move candidates forward easily." },
-      { icon: ShieldCheck, title: "Responsiveness badge", body: "Reply on time and rank higher." },
-    ],
-    cta: { label: "Talk to us", kind: "employers" },
-    notice: "Early employers get free job posts.",
-  },
-];
+const ROLES = ["Developer", "Data Analyst", "Designer", "Marketing", "Internship", "Remote"];
+const ROLE_MS = 2400;
 
 const CATEGORIES = [
   { label: "Software & IT", q: "Developer", icon: Code2, tint: "bg-[oklch(0.95_0.04_255)] text-[oklch(0.4_0.13_255)]" },
@@ -221,78 +123,23 @@ const CSS = `
 .js-marquee { animation: js-marquee 35s linear infinite; }
 .js-marquee-wrap:hover .js-marquee { animation-play-state: paused; }
 .js-spin { animation: js-spin 40s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .js-in, .js-progress, .js-marquee, .js-spin, .js-ping { animation: none !important; } }
+@keyframes js-word { from { opacity: 0; transform: translateY(70%); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes js-feed { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes js-drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(60px,40px) scale(1.1); } }
+@keyframes js-drift-b { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,60px) scale(1.15); } }
+@keyframes js-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.js-word { animation: js-word .55s cubic-bezier(.2,.8,.2,1) both; }
+.js-feed { animation: js-feed 38s linear infinite; }
+.js-feed-wrap:hover .js-feed { animation-play-state: paused; }
+.js-aurora-a { animation: js-drift-a 18s ease-in-out infinite; }
+.js-aurora-b { animation: js-drift-b 22s ease-in-out infinite; }
+.js-float { animation: js-float 5s ease-in-out infinite; }
+.js-float-b { animation: js-float 6s ease-in-out infinite .8s; }
+@media (prefers-reduced-motion: reduce) { .js-in, .js-progress, .js-marquee, .js-spin, .js-ping, .js-word, .js-feed, .js-aurora-a, .js-aurora-b, .js-float, .js-float-b { animation: none !important; } }
 `;
 
-const SLIDE_MS = 6000;
 
 /* ------------------------------- components ------------------------------- */
-
-function SlideCard({ slide, onCta }: { slide: Slide; onCta: (s: Slide) => void }) {
-  return (
-    <div
-      key={slide.id}
-      className={cn(
-        "relative h-full min-h-[340px] overflow-hidden rounded-3xl bg-gradient-to-br p-6 pb-12 text-white sm:min-h-[440px] shadow-2xl shadow-black/20 sm:p-10",
-        slide.theme.bg,
-      )}
-    >
-      {/* decoration */}
-      <div aria-hidden="true" className="js-spin pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[28px] border-white/10" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-6 top-6 h-16 w-24 opacity-40"
-        style={{ backgroundImage: "radial-gradient(white 1.5px, transparent 1.5px)", backgroundSize: "12px 12px" }}
-      />
-
-      <div className="relative grid h-full gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-        <div className="js-in">
-          <span className={cn("inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider", slide.theme.chip)}>
-            {slide.eyebrow}
-          </span>
-          <h2 className="mt-5 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl xl:text-5xl">
-            {slide.title}
-            <br />
-            <span className={slide.theme.accent}>{slide.highlight}</span>
-          </h2>
-          <span aria-hidden="true" className="mt-5 block h-1 w-16 rounded-full bg-white/70" />
-          <p className="mt-4 max-w-md text-base text-white/80 sm:text-lg">{slide.subtitle}</p>
-          <button
-            type="button"
-            onClick={() => onCta(slide)}
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.25_0.07_260)] shadow-lg transition-transform hover:scale-[1.03]"
-          >
-            {slide.cta.label}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="hidden space-y-3 sm:block">
-          {slide.points.map((p, i) => (
-            <div
-              key={p.title}
-              className="js-in flex items-start gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur"
-              style={{ animationDelay: `${0.12 * (i + 1)}s` }}
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[oklch(0.3_0.1_258)]">
-                <p.icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block text-base font-bold">{p.title}</span>
-                <span className="block text-sm text-white/75">{p.body}</span>
-              </span>
-            </div>
-          ))}
-          <div className="js-in flex items-center gap-3 rounded-2xl bg-black/25 px-4 py-3 text-sm" style={{ animationDelay: ".5s" }}>
-            <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-            {slide.notice}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* --------------------------- company auto rail --------------------------- */
 
@@ -398,7 +245,7 @@ function AutoRail({
         <CompanyJobsCard
           key={`${item.company.id}-${i}`}
           item={item}
-          theme={RAIL_THEMES[(i % items.length) % RAIL_THEMES.length]}
+          theme={RAIL_THEMES[(i % items.length) % RAIL_THEMES.length] ?? ""}
           onOpenJob={onOpenJob}
           hidden={i >= items.length}
         />
@@ -493,14 +340,12 @@ function Home() {
   const [location, setLocation] = useState("");
   const [activeJob, setActiveJob] = useState<Job | null>(null);
   const [audience, setAudience] = useState<Audience>("seekers");
-  const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [roleIdx, setRoleIdx] = useState(0);
 
   const featured = useQuery({ queryKey: ["featured-jobs"], queryFn: () => listFeaturedJobs(6) });
   const companies = useQuery({ queryKey: ["companies", ""], queryFn: () => listCompanies("") });
   const allJobs = useQuery({ queryKey: ["jobs-count"], queryFn: () => listJobs({ pageSize: 1 }) });
   const railJobs = useQuery({ queryKey: ["rail-jobs"], queryFn: () => listJobs({ pageSize: 500, sort: "newest" }) });
-  const [mode, setMode] = useState<SearchModeId>("all");
 
   const companyRail = useMemo<RailItem[]>(() => {
     const list = companies.data ?? [];
@@ -511,26 +356,14 @@ function Home() {
       .slice(0, 12);
   }, [companies.data, railJobs.data]);
 
-  useEffect(() => {
-    if (paused) return;
-    const id = window.setTimeout(() => setSlide((s) => (s + 1) % SLIDES.length), SLIDE_MS);
-    return () => window.clearTimeout(id);
-  }, [slide, paused]);
+  const feedJobs = useMemo(() => (railJobs.data?.items ?? []).slice(0, 10), [railJobs.data]);
 
-  const runSearch = () => {
-    const m = SEARCH_MODES.find((x) => x.id === mode) ?? SEARCH_MODES[0];
-    const q = [keyword.trim(), m.q].filter(Boolean).join(" ");
-    search(q, location.trim() || m.loc);
-  };
-  const go = (dir: number) => setSlide((s) => (s + dir + SLIDES.length) % SLIDES.length);
+  useEffect(() => {
+    const id = window.setInterval(() => setRoleIdx((i) => (i + 1) % ROLES.length), ROLE_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
   const search = (q: string, loc = "") => navigate({ to: "/jobs", search: { q, loc } });
-  const onCta = (s: Slide) => {
-    if (s.cta.kind === "employers") {
-      document.getElementById("employers")?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      search(s.cta.q ?? "");
-    }
-  };
 
   const stats = [
     { icon: Briefcase, value: allJobs.data ? String(allJobs.data.total) : "–", label: "Open jobs right now" },
@@ -544,200 +377,249 @@ function Home() {
       <style>{CSS}</style>
 
       {/* =============================== HERO =============================== */}
-      <section className="relative overflow-hidden bg-[oklch(0.97_0.015_250)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            backgroundImage:
-              "radial-gradient(40rem 20rem at 10% 10%, oklch(0.9 0.06 255 / .6), transparent), radial-gradient(35rem 20rem at 90% 30%, oklch(0.92 0.06 188 / .6), transparent)",
-          }}
-        />
-
-        <div className="relative mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+      <section className="relative -mt-16 overflow-hidden bg-[oklch(0.17_0.05_262)] pt-16 text-white">
+        {/* aurora background */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="js-aurora-a absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[oklch(0.5_0.17_258)] opacity-50 blur-[110px]" />
+          <div className="js-aurora-b absolute -right-32 top-10 h-[30rem] w-[30rem] rounded-full bg-[oklch(0.62_0.13_188)] opacity-40 blur-[110px]" />
+          <div className="js-aurora-a absolute bottom-[-12rem] left-1/3 h-[26rem] w-[26rem] rounded-full bg-[oklch(0.5_0.18_300)] opacity-30 blur-[120px]" />
           <div
-            className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
-            {/* main banner */}
-            <div className="relative min-h-[340px] sm:min-h-[440px]" aria-roledescription="carousel" aria-label="Highlights">
-              <SlideCard key={SLIDES[slide].id} slide={SLIDES[slide]} onCta={onCta} />
-              {/* progress */}
-              <div className="absolute inset-x-6 bottom-4 flex gap-1.5 sm:inset-x-10">
-                {SLIDES.map((s, i) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-label={`Go to slide ${i + 1}`}
-                    onClick={() => setSlide(i)}
-                    className="h-1 flex-1 overflow-hidden rounded-full bg-white/25"
-                  >
-                    {i === slide && (
-                      <span
-                        key={`${slide}-${paused}`}
-                        className={cn("block h-full w-full rounded-full bg-white", !paused && "js-progress")}
-                      />
-                    )}
-                    {i < slide && <span className="block h-full w-full rounded-full bg-white/70" />}
-                  </button>
-                ))}
-              </div>
-            </div>
+            className="absolute inset-0 opacity-[0.14] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
+            style={{
+              backgroundImage:
+                "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
+              backgroundSize: "56px 56px",
+            }}
+          />
+        </div>
 
-            {/* thumbnails */}
-            <div className="hidden flex-col gap-3 lg:flex">
-              {SLIDES.map((s, i) => (
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12 lg:px-8 lg:pb-14 lg:pt-20">
+          {/* ---------- left: copy + search ---------- */}
+          <div className="js-in min-w-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-semibold text-white/85 backdrop-blur sm:text-xs">
+              <span className="relative flex h-2 w-2">
+                <span className="js-ping absolute inline-flex h-full w-full rounded-full bg-[oklch(0.75_0.17_150)]" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[oklch(0.72_0.17_150)]" />
+              </span>
+              Verified employers only · 100% free for job seekers
+            </span>
+
+            <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+              Find your next
+              <span className="relative block h-[1.18em] overflow-hidden">
+                <span key={roleIdx} className="js-word absolute left-0 top-0 whitespace-nowrap bg-gradient-to-r from-[oklch(0.85_0.13_188)] via-[oklch(0.82_0.1_220)] to-[oklch(0.8_0.12_290)] bg-clip-text pr-2 text-transparent">
+                  {ROLES[roleIdx]}
+                </span>
+              </span>
+              <span className="block">job, the right way.</span>
+            </h1>
+
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/70 sm:text-lg">
+              Real openings from companies we've checked. Salary shown upfront, no stale listings, and you apply
+              directly to the employer.
+            </p>
+
+            {/* search */}
+            <form
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                search(keyword.trim(), location.trim());
+              }}
+              className="mt-7 rounded-[22px] border border-white/15 bg-white/[0.08] p-2 shadow-[0_30px_80px_-30px_oklch(0.1_0.05_262)] backdrop-blur-xl"
+            >
+              <div className="grid gap-2 rounded-2xl bg-white p-1.5 text-foreground sm:grid-cols-[1.3fr_1fr_auto]">
+                <label className="flex h-12 items-center gap-3 rounded-xl px-3 transition-colors focus-within:bg-secondary sm:h-14">
+                  <Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  <input
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                    placeholder="Role, skill or company"
+                    aria-label="Job title, skill or company"
+                    className="w-full bg-transparent text-[15px] font-medium placeholder:font-normal placeholder:text-muted-foreground focus:outline-none"
+                  />
+                </label>
+                <label className="flex h-12 items-center gap-3 rounded-xl border-t border-border px-3 transition-colors focus-within:bg-secondary sm:h-14 sm:border-l sm:border-t-0">
+                  <MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  <input
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="City or Remote"
+                    aria-label="Location"
+                    className="w-full bg-transparent text-[15px] font-medium placeholder:font-normal placeholder:text-muted-foreground focus:outline-none"
+                  />
+                </label>
                 <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSlide(i)}
-                  className={cn(
-                    "group relative flex-1 overflow-hidden rounded-2xl bg-gradient-to-br p-3 text-left text-white transition-all",
-                    s.theme.bg,
-                    i === slide ? "ring-4 ring-[oklch(0.64_0.12_188)] ring-offset-2" : "opacity-70 hover:opacity-100",
-                  )}
+                  type="submit"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] px-7 text-sm font-bold text-white shadow-lg shadow-primary/30 transition-transform hover:scale-[1.02] active:scale-[0.98] sm:h-14"
                 >
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-white/70">{s.eyebrow}</span>
-                  <span className="mt-1 block text-sm font-bold leading-tight">
-                    {s.title} <span className={s.theme.accent}>{s.highlight}</span>
-                  </span>
+                  Search jobs
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-white/60">
+                <Flame className="h-3.5 w-3.5 text-[oklch(0.78_0.16_55)]" aria-hidden="true" /> Popular:
+              </span>
+              {POPULAR.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => search(p.q, p.loc)}
+                  className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white/80 transition-colors hover:border-white/40 hover:bg-white/15 hover:text-white"
+                >
+                  {p.label}
                 </button>
               ))}
-              <div className="flex items-center justify-center gap-3 pt-1">
-                <button type="button" onClick={() => go(-1)} aria-label="Previous slide" className="grid h-9 w-9 place-items-center rounded-full border border-border bg-background shadow-card hover:bg-secondary">
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <span className="text-sm font-semibold text-muted-foreground">
-                  {slide + 1} / {SLIDES.length}
+            </div>
+
+            {/* trust row */}
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex -space-x-2.5">
+                  {(companies.data ?? []).slice(0, 4).map((c) => (
+                    <span
+                      key={c.id}
+                      className="grid h-9 w-9 place-items-center rounded-full border-2 border-[oklch(0.17_0.05_262)] bg-white text-[9px] font-bold text-[oklch(0.3_0.1_258)]"
+                    >
+                      {c.logo}
+                    </span>
+                  ))}
+                </div>
+                <span className="text-sm text-white/70">
+                  <span className="font-bold text-white">{companies.data?.length ?? "–"} companies</span> hiring now
                 </span>
-                <button type="button" onClick={() => go(1)} aria-label="Next slide" className="grid h-9 w-9 place-items-center rounded-full border border-border bg-background shadow-card hover:bg-secondary">
-                  <ChevronRight className="h-4 w-4" />
-                </button>
               </div>
+              <span className="hidden h-5 w-px bg-white/15 sm:block" />
+              <span className="inline-flex items-center gap-1.5 text-sm text-white/70">
+                <BadgeCheck className="h-4 w-4 text-[oklch(0.8_0.12_188)]" aria-hidden="true" /> Every employer verified
+              </span>
             </div>
           </div>
 
-          {/* ======================= SEARCH DOCK (premium) ======================= */}
-          <div className="relative z-10 mx-auto mt-5 max-w-5xl sm:mt-6">
-            <div className="rounded-[28px] bg-gradient-to-r from-primary via-[oklch(0.64_0.12_188)] to-[oklch(0.55_0.16_290)] p-[1.5px] shadow-[0_24px_60px_-20px_oklch(0.3_0.1_258/0.45)]">
-              <div className="rounded-[26px] bg-background/95 p-3 backdrop-blur-xl sm:p-4">
-                {/* mode tabs */}
-                <div role="tablist" aria-label="Search type" className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {SEARCH_MODES.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={mode === m.id}
-                      onClick={() => setMode(m.id)}
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm",
-                        mode === m.id
-                          ? "bg-[oklch(0.25_0.08_260)] text-white shadow-md"
-                          : "bg-secondary text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      <m.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-
-                <form
-                  role="search"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    runSearch();
-                  }}
-                  className="grid gap-2 sm:grid-cols-[1.4fr_1fr_auto]"
-                >
-                  <label className="group flex h-14 items-center gap-3 rounded-2xl border border-transparent bg-secondary/70 px-4 transition-colors focus-within:border-primary/40 focus-within:bg-background">
-                    <Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">What</span>
-                      <input
-                        value={keyword}
-                        onChange={(e) => setKeyword(e.target.value)}
-                        placeholder="Role, skill or company"
-                        aria-label="Job title, skill or company"
-                        className="w-full bg-transparent text-sm font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground focus:outline-none"
-                      />
-                    </span>
-                  </label>
-                  <label className="group flex h-14 items-center gap-3 rounded-2xl border border-transparent bg-secondary/70 px-4 transition-colors focus-within:border-primary/40 focus-within:bg-background">
-                    <MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Where</span>
-                      <input
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                        placeholder="City or Remote"
-                        aria-label="Location"
-                        className="w-full bg-transparent text-sm font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground focus:outline-none"
-                      />
-                    </span>
-                  </label>
-                  <button
-                    type="submit"
-                    className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-[oklch(0.5_0.12_200)] px-8 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    <Search className="h-4 w-4" aria-hidden="true" />
-                    Search jobs
-                  </button>
-                </form>
-
-                {/* trending */}
-                <div className="mt-3 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[oklch(0.6_0.17_40)]">
-                    <Flame className="h-3.5 w-3.5" aria-hidden="true" /> Trending
+          {/* ---------- right: live job feed ---------- */}
+          <div className="js-in relative min-w-0" style={{ animationDelay: ".15s" }}>
+            <div aria-hidden="true" className="absolute -inset-4 rounded-[36px] bg-gradient-to-br from-[oklch(0.62_0.13_188)/0.35] to-[oklch(0.5_0.17_290)/0.25] blur-2xl" />
+            <div className="relative overflow-hidden rounded-[28px] border border-white/15 bg-white/[0.07] shadow-2xl backdrop-blur-xl">
+              <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10">
+                    <Sparkles className="h-4 w-4 text-[oklch(0.85_0.13_188)]" aria-hidden="true" />
                   </span>
-                  {POPULAR.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => search(p.q, p.loc)}
-                      className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
+                  <div>
+                    <p className="text-sm font-bold">Fresh on JobsScope</p>
+                    <p className="text-[11px] text-white/55">Latest openings, updated daily</p>
+                  </div>
                 </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[oklch(0.72_0.17_150)/0.15] px-2.5 py-1 text-[11px] font-bold text-[oklch(0.82_0.15_150)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[oklch(0.75_0.17_150)]" /> Live
+                </span>
               </div>
+
+              <div className="js-feed-wrap relative h-[300px] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_88%,transparent)] sm:h-[380px]">
+                {feedJobs.length > 0 ? (
+                  <ul className="js-feed space-y-2.5 p-4">
+                    {[...feedJobs, ...feedJobs].map((job, i) => (
+                      <li key={`${job.id}-${i}`} aria-hidden={i >= feedJobs.length || undefined}>
+                        <button
+                          type="button"
+                          tabIndex={i >= feedJobs.length ? -1 : undefined}
+                          onClick={() => setActiveJob(job)}
+                          className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3 text-left transition-colors hover:border-white/25 hover:bg-white/[0.12]"
+                        >
+                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-xs font-bold text-[oklch(0.3_0.1_258)]">
+                            {job.companyLogo}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-bold text-white">{job.title}</span>
+                            <span className="block truncate text-xs text-white/60">
+                              {job.companyName} · {job.location}
+                            </span>
+                          </span>
+                          <span className="hidden shrink-0 text-right sm:block">
+                            <span className="block text-[11px] font-semibold text-[oklch(0.85_0.13_188)]">
+                              {job.workMode ?? job.jobType}
+                            </span>
+                            <span className="block text-[10px] text-white/45">{relativeTime(job.postedDate)}</span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="space-y-2.5 p-4">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <div key={i} className="h-[66px] animate-pulse rounded-2xl bg-white/[0.06]" />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Link
+                to="/jobs"
+                search={{ q: "", loc: "" }}
+                className="flex items-center justify-center gap-1.5 border-t border-white/10 py-3.5 text-sm font-bold text-white/85 transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                See all {allJobs.data?.total ?? ""} jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* floating badges (desktop) */}
+            <div className="js-float absolute -left-8 top-16 hidden items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-foreground shadow-xl xl:flex">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[oklch(0.95_0.05_150)] text-[oklch(0.45_0.12_155)]">
+                <IndianRupee className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="text-xs font-bold leading-tight">
+                Salary shown
+                <br />
+                <span className="font-medium text-muted-foreground">before you apply</span>
+              </span>
+            </div>
+            <div className="js-float-b absolute -right-6 bottom-20 hidden items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-foreground shadow-xl xl:flex">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[oklch(0.95_0.04_255)] text-[oklch(0.4_0.13_255)]">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="text-xs font-bold leading-tight">
+                No fake jobs
+                <br />
+                <span className="font-medium text-muted-foreground">every company checked</span>
+              </span>
             </div>
           </div>
+        </div>
 
-          {/* ============================ STATS BAR ============================ */}
-          <dl className="relative mt-6 grid grid-cols-2 overflow-hidden rounded-3xl bg-gradient-to-br from-[oklch(0.27_0.09_259)] to-[oklch(0.2_0.06_262)] text-white shadow-xl sm:grid-cols-4">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-30"
-              style={{ backgroundImage: "radial-gradient(28rem 10rem at 85% 0%, oklch(0.64 0.12 188 / .6), transparent)" }}
-            />
+        {/* stats strip */}
+        <div className="relative mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+          <dl className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05] backdrop-blur sm:grid-cols-4">
             {stats.map((s, i) => (
               <div
                 key={s.label}
                 className={cn(
-                  "relative flex items-center gap-3 p-4 sm:p-6",
+                  "flex items-center gap-3 p-4 sm:p-5",
                   i % 2 === 0 && "border-r border-white/10",
                   i < 2 && "border-b border-white/10 sm:border-b-0",
                   i === 1 && "sm:border-r",
                 )}
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 sm:h-12 sm:w-12">
-                  <s.icon className="h-5 w-5 text-[oklch(0.82_0.12_188)]" aria-hidden="true" />
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10">
+                  <s.icon className="h-5 w-5 text-[oklch(0.85_0.13_188)]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <dd className="bg-gradient-to-r from-white to-[oklch(0.85_0.1_188)] bg-clip-text text-xl font-extrabold tracking-tight text-transparent sm:text-3xl">
-                    {s.value}
-                  </dd>
-                  <dt className="truncate text-[11px] font-semibold text-white/65 sm:text-sm">{s.label}</dt>
+                  <dd className="text-xl font-extrabold tracking-tight sm:text-2xl">{s.value}</dd>
+                  <dt className="text-[11px] font-medium leading-tight text-white/60 sm:text-xs">{s.label}</dt>
                 </div>
               </div>
             ))}
           </dl>
         </div>
 
+        {/* curved edge into the light page */}
+        <div aria-hidden="true" className="relative h-8 rounded-t-[32px] bg-background sm:h-10 sm:rounded-t-[48px]" />
+      </section>
+
+      <section className="relative">
         {/* ===================== COMPANIES HIRING (auto-scroll) ===================== */}
         <div className="relative pb-14 pt-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
