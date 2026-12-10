@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
-import { companies } from "@/data/companies";
+import { listCompanies } from "@/services/jobService";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -9,7 +9,7 @@ import {
   type SitemapEntry,
 } from "@/lib/sitemap";
 
-const BASE_URL = "https://jobsscope.dev";
+const BASE_URL = "https://jobsscope.in";
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const companyRoute = router.routesById["/companies/$company"];
 
         if (isSitemapRouteIncluded(companyRoute)) {
+          const companies = await listCompanies().catch(() => []);
           for (const company of companies) {
             const location = router.buildLocation({
               to: "/companies/$company",

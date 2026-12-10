@@ -1,22 +1,29 @@
 import { jobs as mockJobs, DOMAINS } from "@/data/jobs";
 import { companies as mockCompanies } from "@/data/companies";
+import { fetchLiveCompanies, fetchLiveJobs, isLiveDataEnabled } from "@/services/liveData";
 import type { Company, Job, JobQuery, Paged } from "@/types";
 
 /**
- * API abstraction layer.
+ * Data layer used by every page.
  *
- * Every function here mirrors a future REST endpoint:
- *   listJobs      -> GET /api/jobs, GET /api/search
- *   getJob        -> GET /api/jobs/:id
- *   listCompanies -> GET /api/companies
- *   getCompany    -> GET /api/companies/:id
+ * - When the JobsScope Supabase keys are set (VITE_JOBSSCOPE_DB_URL and
+ *   VITE_JOBSSCOPE_DB_KEY), jobs and companies come from the database.
+ * - Without them, the site keeps showing the built-in demo data.
  *
- * The UI only talks to this module, so swapping mock data for fetch() calls
- * later requires no component changes.
+ * The UI only talks to this module, so pages never need to know the source.
  */
 
-// Keep the async contract used by future API calls without slowing in-memory demo data.
 const resolveData = <T>(value: T): Promise<T> => Promise.resolve(value);
+
+async function loadJobs(): Promise<Job[]> {
+  return isLiveDataEnabled() ? fetchLiveJobs() : mockJobs;
+}
+
+async function loadCompanies(): Promise<Company[]> {
+  return isLiveDataEnabled() ? fetchLiveCompanies() : mockCompanies;
+}
+
+export const dataSource = (): "database" | "demo" => (isLiveDataEnabled() ? "database" : "demo");
 
 const VISIBLE_STATUSES = new Set(["active", "closing-soon"]);
 
@@ -107,54 +114,62 @@ export function filterJobs(all: Job[], query: JobQuery): Job[] {
 }
 
 export async function listJobs(query: JobQuery = {}): Promise<Paged<Job>> {
-  const filtered = filterJobs(mockJobs, query);
+  const filtered = filterJobs(await loadJobs(), query);
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 8;
   const start = (page - 1) * pageSize;
-  return resolveData({
+  return {
     items: filtered.slice(start, start + pageSize),
     total: filtered.length,
     page,
     pageSize,
-  });
+  };
 }
 
 export async function getJob(id: string): Promise<Job | null> {
-  return resolveData(mockJobs.find((j) => j.id === id) ?? null);
+  const all = await loadJobs();
+  return all.find((j) => j.id === id) ?? null;
+}
+
+/** Saved jobs page: returns the still-live jobs for the given ids, in the same order. */
+export async function getJobsByIds(ids: string[]): Promise<Job[]> {
+  if (!ids.length) return [];
+  const byId = new Map((await loadJobs()).map((j) => [j.id, j]));
+  return ids.map((id) => byId.get(id)).filter((j): j is Job => Boolean(j));
 }
 
 export async function listFeaturedJobs(limit = 6): Promise<Job[]> {
-  return resolveData(filterJobs(mockJobs, { sort: "newest" }).slice(0, limit));
+  return filterJobs(await loadJobs(), { sort: "newest" }).slice(0, limit);
 }
 
 /** Keeps the card counter in sync with the jobs actually visible in search. */
-const withLiveJobCount = (company: Company): Company => ({
+const withLiveJobCount = (company: Company, all: Job[]): Company => ({
   ...company,
-  activeJobsCount: mockJobs.filter(
+  activeJobsCount: all.filter(
     (j) => j.companyId === company.id && VISIBLE_STATUSES.has(j.status),
   ).length,
 });
 
 export async function listCompanies(search = ""): Promise<Company[]> {
+  const [all, companies] = await Promise.all([loadJobs(), loadCompanies()]);
   const term = search.trim().toLowerCase();
   const result = term
-    ? mockCompanies.filter(
+    ? companies.filter(
         (c) =>
           c.name.toLowerCase().includes(term) || c.industry.toLowerCase().includes(term),
       )
-    : mockCompanies;
-  return resolveData(result.map(withLiveJobCount));
+    : companies;
+  return result.map((c) => withLiveJobCount(c, all));
 }
 
 export async function getCompany(
   id: string,
 ): Promise<{ company: Company; jobs: Job[] } | null> {
-  const company = mockCompanies.find((c) => c.id === id);
-  if (!company) return resolveData(null);
-  const companyJobs = filterJobs(mockJobs, { sort: "newest" }).filter(
-    (j) => j.companyId === id,
-  );
-  return resolveData({ company: withLiveJobCount(company), jobs: companyJobs });
+  const [all, companies] = await Promise.all([loadJobs(), loadCompanies()]);
+  const company = companies.find((c) => c.id === id);
+  if (!company) return null;
+  const companyJobs = filterJobs(all, { sort: "newest" }).filter((j) => j.companyId === id);
+  return { company: withLiveJobCount(company, all), jobs: companyJobs };
 }
 
 export async function getPlatformStats() {

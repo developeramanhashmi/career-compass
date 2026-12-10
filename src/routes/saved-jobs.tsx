@@ -1,11 +1,12 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JobCard } from "@/components/jobs/JobCard";
-import { EmptyState, JobCardSkeletonList } from "@/components/common/states";
+import { EmptyState, JobCardSkeletonList, JobsErrorState } from "@/components/common/states";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
-import { jobs as allJobs } from "@/data/jobs";
+import { getJobsByIds } from "@/services/jobService";
 import type { Job } from "@/types";
 
 const JobDetailsModal = lazy(() =>
@@ -34,13 +35,13 @@ function SavedJobsPage() {
   const { savedIds, hydrated } = useSavedJobs();
   const [activeJob, setActiveJob] = useState<Job | null>(null);
 
-  const saved = useMemo(
-    () =>
-      savedIds
-        .map((id) => allJobs.find((job) => job.id === id))
-        .filter((job): job is Job => Boolean(job)),
-    [savedIds],
-  );
+  const savedQuery = useQuery({
+    queryKey: ["saved-jobs", savedIds],
+    queryFn: () => getJobsByIds(savedIds),
+    enabled: hydrated,
+  });
+  const saved = savedQuery.data ?? [];
+  const loading = !hydrated || (savedIds.length > 0 && savedQuery.isPending);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -54,8 +55,9 @@ function SavedJobsPage() {
       </header>
 
       <div className="mt-8">
-        {!hydrated && <JobCardSkeletonList count={2} />}
-        {hydrated && saved.length === 0 && (
+        {loading && <JobCardSkeletonList count={2} />}
+        {savedQuery.isError && <JobsErrorState onRetry={() => savedQuery.refetch()} />}
+        {!loading && !savedQuery.isError && saved.length === 0 && (
           <EmptyState
             icon={<Bookmark className="h-5 w-5" aria-hidden="true" />}
             title="No saved jobs yet"
@@ -69,7 +71,7 @@ function SavedJobsPage() {
             }
           />
         )}
-        {hydrated && saved.length > 0 && (
+        {!loading && saved.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {saved.map((job) => (
               <JobCard key={job.id} job={job} onViewDetails={setActiveJob} />
