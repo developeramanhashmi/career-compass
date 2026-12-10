@@ -377,20 +377,21 @@ function Home() {
       <style>{CSS}</style>
 
       {/* =============================== HERO =============================== */}
-      <section className="relative -mt-16 overflow-hidden bg-[oklch(0.17_0.05_262)] pt-16 text-white">
-        {/* aurora background */}
+      <section
+        className="relative -mt-16 overflow-hidden pt-16 text-white"
+        style={{
+          backgroundImage:
+            "linear-gradient(135deg, oklch(0.2 0.08 265) 0%, oklch(0.25 0.12 275) 38%, oklch(0.3 0.11 220) 72%, oklch(0.36 0.09 192) 100%)",
+        }}
+      >
+        {/* modern mesh gradient background (no grid) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="js-aurora-a absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[oklch(0.5_0.17_258)] opacity-50 blur-[110px]" />
-          <div className="js-aurora-b absolute -right-32 top-10 h-[30rem] w-[30rem] rounded-full bg-[oklch(0.62_0.13_188)] opacity-40 blur-[110px]" />
-          <div className="js-aurora-a absolute bottom-[-12rem] left-1/3 h-[26rem] w-[26rem] rounded-full bg-[oklch(0.5_0.18_300)] opacity-30 blur-[120px]" />
-          <div
-            className="absolute inset-0 opacity-[0.14] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
-            style={{
-              backgroundImage:
-                "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
-              backgroundSize: "56px 56px",
-            }}
-          />
+          <div className="js-aurora-a absolute -left-48 -top-48 h-[38rem] w-[38rem] rounded-full bg-[oklch(0.55_0.2_268)] opacity-55 blur-[130px]" />
+          <div className="js-aurora-b absolute -right-40 -top-20 h-[34rem] w-[34rem] rounded-full bg-[oklch(0.72_0.14_190)] opacity-45 blur-[130px]" />
+          <div className="js-aurora-b absolute bottom-[-14rem] left-[8%] h-[30rem] w-[30rem] rounded-full bg-[oklch(0.6_0.2_320)] opacity-35 blur-[140px]" />
+          <div className="js-aurora-a absolute bottom-[-10rem] right-[12%] h-[26rem] w-[26rem] rounded-full bg-[oklch(0.78_0.13_75)] opacity-20 blur-[140px]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_0%,oklch(0.15_0.06_265/0.35)_100%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
         </div>
 
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12 lg:px-8 lg:pb-14 lg:pt-20">
@@ -482,7 +483,7 @@ function Home() {
                   {(companies.data ?? []).slice(0, 4).map((c) => (
                     <span
                       key={c.id}
-                      className="grid h-9 w-9 place-items-center rounded-full border-2 border-[oklch(0.17_0.05_262)] bg-white text-[9px] font-bold text-[oklch(0.3_0.1_258)]"
+                      className="grid h-9 w-9 place-items-center rounded-full border-2 border-[oklch(0.25_0.11_270)] bg-white text-[9px] font-bold text-[oklch(0.3_0.1_258)]"
                     >
                       {c.logo}
                     </span>

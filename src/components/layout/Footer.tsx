@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Facebook, Instagram, Linkedin, Mail, ShieldCheck } from "lucide-react";
+import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { CONTACT } from "@/config/contact";
 
@@ -60,18 +61,39 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_repeat(5,minmax(0,1fr))] lg:gap-8">
+    <footer className="relative mt-24 overflow-hidden text-white" style={{ backgroundImage: HERO_GRADIENT }}>
+      <GradientGlow />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* CTA band */}
+        <div className="flex flex-col items-start gap-5 border-b border-white/10 py-12 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Your next job is one search away.
+            </h2>
+            <p className="mt-2 text-sm text-white/70">
+              Fresh openings from verified employers, updated every day.
+            </p>
+          </div>
+          <Link
+            to="/jobs"
+            search={{ q: "", loc: "" }}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.25_0.11_270)] shadow-lg transition-all hover:gap-3"
+          >
+            Browse jobs
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.45fr_repeat(5,minmax(0,1fr))] lg:gap-8">
           <div className="max-w-xs">
-            <JobScopeLogo />
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            <JobScopeLogo tone="light" />
+            <p className="mt-4 text-sm leading-relaxed text-white/65">
               Jobs that match you, from verified companies that actually reply.
             </p>
           </div>
           {columns.map((col) => (
             <div key={col.title}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">
                 {col.title}
               </h3>
               <ul className="mt-4 space-y-3">
@@ -79,10 +101,10 @@ export function Footer() {
                   <li key={item.label}>
                     <Link
                       to={item.to}
-                      className="group/link inline-flex items-center gap-1 text-sm text-foreground/70 transition-colors hover:text-foreground"
+                      className="group/link inline-flex items-center gap-1 text-sm text-white/75 transition-colors hover:text-white"
                     >
                       {item.label}
-                      <ArrowUpRight className="h-3 w-3 translate-y-0.5 opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:translate-y-0 group-hover/link:opacity-60 motion-reduce:transform-none" aria-hidden="true" />
+                      <ArrowUpRight className="h-3 w-3 translate-y-0.5 opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:translate-y-0 group-hover/link:opacity-70 motion-reduce:transform-none" aria-hidden="true" />
                     </Link>
                   </li>
                 ))}
@@ -90,12 +112,12 @@ export function Footer() {
             </div>
           ))}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">
               Connect With Us
             </h3>
             <a
               href={`mailto:${CONTACT.email}`}
-              className="mt-4 block break-all text-sm text-foreground/70 transition-colors hover:text-foreground"
+              className="mt-4 block break-all text-sm text-white/75 transition-colors hover:text-white"
             >
               {CONTACT.email}
             </a>
@@ -106,28 +128,25 @@ export function Footer() {
                   href={href}
                   target={placeholder ? "_blank" : undefined}
                   rel={placeholder ? "noopener noreferrer" : undefined}
-                  aria-label={`${label}${placeholder ? " placeholder link" : ""}`}
-                  title={placeholder ? `${label} placeholder — replace before launch` : `Email ${CONTACT.email}`}
-                  className="grid h-10 w-10 place-items-center rounded-full border border-border bg-background text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary hover:shadow-card motion-reduce:transform-none"
+                  aria-label={label}
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[oklch(0.25_0.11_270)] motion-reduce:transform-none"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
               ))}
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-              Social destinations are launch placeholders.
-            </p>
           </div>
         </div>
 
-        <p className="mt-14 rounded-xl border border-border bg-background p-4 text-xs leading-relaxed text-muted-foreground">
+        <p className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-4 text-xs leading-relaxed text-white/70 backdrop-blur">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[oklch(0.82_0.12_188)]" aria-hidden="true" />
           Jobs on JobsScope are posted directly by verified employers. JobsScope never charges
           job seekers, and no genuine employer will ask you to pay for a job offer.
         </p>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 JobsScope. All rights reserved.</p>
-          <p>A hiring platform connecting job seekers with verified employers.</p>
+          <p>Made in India for job seekers everywhere.</p>
         </div>
       </div>
     </footer>

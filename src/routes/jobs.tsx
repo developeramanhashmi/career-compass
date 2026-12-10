@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { SlidersHorizontal } from "lucide-react";
+import { BadgeCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -21,6 +21,8 @@ import {
 import { JobCard } from "@/components/jobs/JobCard";
 import { EmptyState, JobsErrorState, JobCardSkeletonList } from "@/components/common/states";
 import { Pagination } from "@/components/common/Pagination";
+import { PageHero } from "@/components/layout/PageHero";
+import { cn } from "@/lib/utils";
 import { listJobs } from "@/services/jobService";
 import type { Job, JobQuery } from "@/types";
 
@@ -43,13 +45,13 @@ export const Route = createFileRoute("/jobs")({
   }),
   head: () => ({
     meta: [
-      { title: "Search Jobs — JobScope" },
+      { title: "Search Jobs — JobsScope" },
       {
         name: "description",
         content:
-          "Search and filter job openings by skills, experience, location, domain and work mode, collected from official company career pages.",
+          "Search and filter job openings by skills, experience, location, domain and work mode, posted by verified employers on JobsScope.",
       },
-      { property: "og:title", content: "Search Jobs — JobScope" },
+      { property: "og:title", content: "Search Jobs — JobsScope" },
       {
         property: "og:description",
         content: "Filter thousands of openings by skill, experience, location and work mode.",
@@ -124,29 +126,65 @@ function JobsPage() {
     />
   );
 
+  const quick = ["Developer", "Data", "Design", "Marketing", "Intern", "Remote"];
+
   return (
+    <div>
+      <PageHero
+        eyebrow={
+          <>
+            <BadgeCheck className="h-3.5 w-3.5 text-[oklch(0.82_0.12_188)]" aria-hidden="true" />
+            Verified employers only
+          </>
+        }
+        title={
+          <>
+            Find a job that{" "}
+            <span className="bg-gradient-to-r from-[oklch(0.85_0.12_190)] to-[oklch(0.88_0.1_80)] bg-clip-text text-transparent">
+              fits you
+            </span>
+          </>
+        }
+        description="Search fresh openings by role, skill or city. Apply directly on the employer's page."
+      >
+        <SearchBar
+          className="mt-6 max-w-4xl border-white/10 shadow-2xl"
+          keyword={keyword}
+          location={location}
+          onKeywordChange={setKeyword}
+          onLocationChange={setLocation}
+          onSubmit={submitSearch}
+        />
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-white/60">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Popular:
+          </span>
+          {quick.map((term) => (
+            <button
+              key={term}
+              type="button"
+              onClick={() => {
+                const isLoc = term === "Remote";
+                setPage(1);
+                navigate({ search: isLoc ? { q, loc: term } : { q: term, loc } });
+              }}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                q === term || loc === term
+                  ? "border-white bg-white text-[oklch(0.25_0.11_270)]"
+                  : "border-white/20 bg-white/[0.06] text-white/85 hover:bg-white/15",
+              )}
+            >
+              {term}
+            </button>
+          ))}
+        </div>
+      </PageHero>
+
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Search jobs
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Openings discovered from official company career pages. Demo dataset.
-        </p>
-      </header>
-
-      <SearchBar
-        className="mt-6"
-        keyword={keyword}
-        location={location}
-        onKeywordChange={setKeyword}
-        onLocationChange={setLocation}
-        onSubmit={submitSearch}
-      />
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col rounded-2xl border border-border bg-card p-5 shadow-card">
+          <div className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col rounded-3xl border border-border bg-card p-5 shadow-card">
             <h2 className="mb-4 text-sm font-semibold text-foreground">Filters</h2>
             {sidebar}
           </div>
@@ -155,7 +193,14 @@ function JobsPage() {
         <section aria-label="Search results">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
             <p className="min-w-0 truncate text-sm font-medium text-foreground">
-              {jobsQuery.isLoading ? "Searching…" : `${total.toLocaleString()} jobs found`}
+              {jobsQuery.isLoading ? (
+                "Searching…"
+              ) : (
+                <>
+                  <span className="text-lg font-extrabold">{total.toLocaleString()}</span>{" "}
+                  <span className="text-muted-foreground">jobs found{q ? ` for "${q}"` : ""}</span>
+                </>
+              )}
             </p>
             <div className="flex shrink-0 items-center gap-2">
               <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -211,7 +256,7 @@ function JobsPage() {
               />
             )}
             {jobsQuery.data && jobsQuery.data.items.length > 0 && (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
                 {jobsQuery.data.items.map((job) => (
                   <JobCard key={job.id} job={job} onViewDetails={setActiveJob} />
                 ))}
@@ -236,6 +281,7 @@ function JobsPage() {
           />
         </Suspense>
       )}
+    </div>
     </div>
   );
 }

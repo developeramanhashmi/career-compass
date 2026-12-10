@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Bookmark, ExternalLink } from "lucide-react";
+import { BadgeCheck, Bookmark, Briefcase, Building2, ExternalLink, IndianRupee, MapPin } from "lucide-react";
+import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -14,15 +15,7 @@ import { cn } from "@/lib/utils";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { formatDate, relativeTime, salaryLabel, workModeLabel } from "@/lib/job-utils";
 import type { Job } from "@/types";
-import {
-  CompanyAvatar,
-  ExperienceBadge,
-  JobTypeBadge,
-  LocationBadge,
-  SkillBadge,
-  StatusBadge,
-  WorkModeBadge,
-} from "./badges";
+import { SkillBadge } from "./badges";
 
 function Facts({ job }: { job: Job }) {
   const rows = [
@@ -34,7 +27,7 @@ function Facts({ job }: { job: Job }) {
     { label: "Last checked", value: formatDate(job.lastCheckedAt) },
   ];
   return (
-    <dl className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-3">
       {rows.map((r) => (
         <div key={r.label} className="min-w-0">
           <dt className="text-xs text-muted-foreground">{r.label}</dt>
@@ -77,30 +70,56 @@ export function JobDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:w-full">
-        <DialogHeader className="space-y-0 border-b border-border p-5 text-left sm:p-6">
-          <div className="flex items-start gap-4 pr-8">
-            <CompanyAvatar label={job.companyLogo} />
+      <DialogContent className="flex max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:w-full [&>button:last-child]:z-10 [&>button:last-child]:grid [&>button:last-child]:h-8 [&>button:last-child]:w-8 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-white/15 [&>button:last-child]:text-white [&>button:last-child]:opacity-100">
+        <DialogHeader
+          className="relative space-y-0 overflow-hidden p-5 text-left text-white sm:p-6"
+          style={{ backgroundImage: HERO_GRADIENT }}
+        >
+          <GradientGlow />
+          <div className="relative flex items-start gap-4 pr-8">
+            <span
+              aria-hidden="true"
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-sm font-extrabold text-[oklch(0.3_0.1_262)] shadow-lg"
+            >
+              {job.companyLogo}
+            </span>
             <div className="min-w-0">
-              <DialogTitle className="text-lg leading-snug sm:text-xl">{job.title}</DialogTitle>
-              <DialogDescription className="mt-1">
+              <DialogTitle className="text-lg font-extrabold leading-snug text-white sm:text-2xl">
+                {job.title}
+              </DialogTitle>
+              <DialogDescription className="mt-1 flex items-center gap-1.5 text-white/75">
                 <Link
                   to="/companies/$company"
                   params={{ company: job.companyId }}
                   onClick={() => onOpenChange(false)}
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                  className="font-semibold text-white underline-offset-4 hover:underline"
                 >
                   {job.companyName}
                 </Link>
+                <BadgeCheck className="h-4 w-4 text-[oklch(0.82_0.12_188)]" aria-label="Verified employer" />
               </DialogDescription>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <LocationBadge location={job.location} />
-            <ExperienceBadge value={job.experience} />
-            <JobTypeBadge value={job.jobType} />
-            <WorkModeBadge job={job} />
-            <StatusBadge job={job} />
+          <div className="relative mt-5 flex flex-wrap gap-2">
+            {[
+              { icon: MapPin, label: job.location },
+              { icon: Briefcase, label: job.experience },
+              { icon: Building2, label: `${job.workMode ?? "Work mode not specified"} · ${job.jobType}` },
+              { icon: IndianRupee, label: job.salary ?? "Salary not disclosed" },
+            ].map(({ icon: Icon, label }) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur"
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {label}
+              </span>
+            ))}
+            {job.status === "closing-soon" && (
+              <span className="inline-flex items-center rounded-full bg-[oklch(0.85_0.15_80)] px-3 py-1 text-xs font-bold text-[oklch(0.3_0.08_60)]">
+                Closing soon
+              </span>
+            )}
           </div>
         </DialogHeader>
 
@@ -132,14 +151,16 @@ export function JobDetailsModal({
 
         <div className="border-t border-border bg-surface p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button asChild className="sm:flex-1">
+            <Button asChild size="lg" className="rounded-full sm:flex-1">
               <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer">
-                Apply on Company Website
+                Apply on Employer Website
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </Button>
             <Button
               variant="outline"
+              size="lg"
+              className="rounded-full"
               onClick={() => {
                 const nowSaved = toggleSaved(job.id);
                 toast(nowSaved ? "Saved to your list" : "Removed from saved jobs");
