@@ -139,3 +139,9 @@ export function fetchLiveCompanies(): Promise<Company[]> {
   data.catch(() => (companiesCache = null));
   return data;
 }
+
+/** Called after admin edits so public pages show fresh data immediately. */
+export function clearLiveCache() {
+  jobsCache = null;
+  companiesCache = null;
+}
