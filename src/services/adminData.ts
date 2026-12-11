@@ -34,7 +34,15 @@ export interface AdminCompany {
   career_page: string;
   is_active: boolean;
   is_demo: boolean;
+  ats_provider: AtsProvider | null;
+  ats_board: string | null;
+  crawl_enabled: boolean;
+  last_crawled_at: string | null;
+  last_crawl_status: string | null;
+  last_crawl_count: number | null;
 }
+
+export type AtsProvider = "greenhouse" | "lever" | "ashby";
 
 export interface AdminJob {
   id: string;
@@ -57,10 +65,14 @@ export interface AdminJob {
   source_url: string;
   status: string;
   is_demo: boolean;
+  source: string;
 }
 
-export type CompanyInput = Omit<AdminCompany, "is_demo">;
-export type JobInput = Omit<AdminJob, "id" | "is_demo" | "posted_at">;
+export type CompanyInput = Omit<
+  AdminCompany,
+  "is_demo" | "last_crawled_at" | "last_crawl_status" | "last_crawl_count"
+>;
+export type JobInput = Omit<AdminJob, "id" | "is_demo" | "posted_at" | "source">;
 
 const fail = (what: string, message: string): never => {
   throw new Error(`${what}: ${message}`);
@@ -126,4 +138,74 @@ export function isJobLive(job: Pick<AdminJob, "status" | "application_deadline" 
   const now = Date.now();
   if (job.application_deadline) return new Date(job.application_deadline).getTime() > now;
   return new Date(job.posted_at).getTime() > now - 30 * 24 * 3600_000;
+}
+
+// ---------------------------------------------------------------- crawler
+
+export interface CrawlCompanySummary {
+  company: string;
+  status: "ok" | "failed";
+  found: number;
+  added: number;
+  closed: number;
+  error?: string;
+}
+
+export interface CrawlRun {
+  id: number;
+  trigger: "manual" | "schedule";
+  status: "running" | "success" | "partial" | "failed";
+  started_at: string;
+  finished_at: string | null;
+  jobs_found: number;
+  jobs_added: number;
+  jobs_closed: number;
+  summary: CrawlCompanySummary[];
+}
+
+export async function listCrawlRuns(): Promise<CrawlRun[]> {
+  const { data, error } = await adminDb()
+    .from("crawl_runs")
+    .select("*")
+    .order("started_at", { ascending: false })
+    .limit(10);
+  if (error) {
+    // Table is created by phase4_crawler.sql; before that just show nothing.
+    if (error.code === "42P01" || error.code === "PGRST205") return [];
+    fail("Could not load crawl history", error.message);
+  }
+  return (data ?? []) as CrawlRun[];
+}
+
+/** Starts the crawl-jobs Edge Function. Takes up to a couple of minutes. */
+export async function runCrawl(): Promise<CrawlRun | { error: string }> {
+  const { data, error } = await adminDb().functions.invoke("crawl-jobs", {
+    body: { trigger: "manual" },
+  });
+  if (error) {
+    let message = error.message;
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx instanceof Response) {
+      try {
+        const body = (await ctx.json()) as { error?: string };
+        if (body.error) message = body.error;
+      } catch {
+        /* keep default message */
+      }
+    }
+    if (/failed to send|not found|404/i.test(message)) {
+      message = "The crawl-jobs function is not deployed yet in Supabase";
+    }
+    return { error: message };
+  }
+  return data as CrawlRun;
+}
+
+/** Deletes every job and company marked as demo data. */
+export async function deleteDemoData() {
+  const db = adminDb();
+  const jobs = await db.from("jobs").delete().eq("is_demo", true);
+  if (jobs.error) fail("Could not delete demo jobs", jobs.error.message);
+  const companies = await db.from("companies").delete().eq("is_demo", true);
+  if (companies.error) fail("Could not delete demo companies", companies.error.message);
 }

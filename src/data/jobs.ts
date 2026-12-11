@@ -816,6 +816,11 @@ export const DOMAINS = [
   "Marketing",
   "Finance",
   "HR",
+  "Product",
+  "Sales",
+  "Operations",
+  "Customer Support",
+  "Other",
 ];
 
 export const EXPERIENCE_LEVELS = [
@@ -831,4 +836,13 @@ export const EXPERIENCE_LEVELS = [
 export const JOB_TYPES = ["Full-time", "Part-time", "Internship", "Contract"];
 export const WORK_MODES = ["On-site", "Hybrid", "Remote"];
 
-export const ALL_SKILLS = Array.from(new Set(jobs.flatMap((j) => j.skills))).sort();
+// Skills the automatic crawler can detect, plus the ones in the demo data.
+const CRAWLER_SKILLS = [
+  "Python", "Java", "JavaScript", "TypeScript", "React", "Node.js", "Go", "Kotlin", "Swift",
+  "C++", "Rust", "Scala", "SQL", "Spark", "Kafka", "AWS", "GCP", "Azure", "Kubernetes",
+  "Docker", "Terraform", "Machine Learning", "Excel", "Power BI", "Tableau", "Figma",
+  "Android", "iOS", "Salesforce", "Linux",
+];
+export const ALL_SKILLS = Array.from(
+  new Set([...CRAWLER_SKILLS, ...jobs.flatMap((j) => j.skills)]),
+).sort();

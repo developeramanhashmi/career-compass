@@ -7,6 +7,9 @@ import {
   Building2,
   ExternalLink,
   EyeOff,
+  Loader2,
+  RefreshCw,
+  Sparkles,
   LogOut,
   Pencil,
   Plus,
@@ -38,11 +41,14 @@ import {
   adminDb,
   checkIsAdmin,
   deleteCompany,
+  deleteDemoData,
   deleteJob,
   isAdminConfigured,
   isJobLive,
   listAdminCompanies,
   listAdminJobs,
+  listCrawlRuns,
+  runCrawl,
   setJobStatus,
   type AdminCompany,
   type AdminJob,
@@ -252,6 +258,8 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         <Stat icon={<Building2 className="h-4 w-4" />} label="Companies" value={companies.length} />
       </div>
 
+      <CrawlerPanel jobs={jobs} companies={companies} onChanged={refresh} />
+
       <Tabs defaultValue="jobs" className="mt-8">
         <TabsList>
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
@@ -322,6 +330,155 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
     </div>
   );
 }
+
+function CrawlerPanel({
+  jobs,
+  companies,
+  onChanged,
+}: {
+  jobs: AdminJob[];
+  companies: AdminCompany[];
+  onChanged: () => void;
+}) {
+  const runsQ = useQuery({ queryKey: ["admin-crawl-runs"], queryFn: listCrawlRuns });
+  const [crawling, setCrawling] = useState(false);
+  const [confirmDemo, setConfirmDemo] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const last = runsQ.data?.[0];
+  const crawlCompanies = companies.filter((c) => c.crawl_enabled === true).length;
+  const autoLive = jobs.filter((j) => Boolean(j.source) && j.source !== "manual" && isJobLive(j)).length;
+  const demoJobs = jobs.filter((j) => j.is_demo).length;
+  const demoCompanies = companies.filter((c) => c.is_demo).length;
+
+  const crawlNow = async () => {
+    setCrawling(true);
+    const t = toast.loading("Fetching latest jobs… this can take up to 2 minutes");
+    try {
+      const res = await runCrawl();
+      if ("error" in res) {
+        toast.error(res.error, { id: t });
+      } else {
+        const failed = res.summary?.filter((s) => s.status === "failed").length ?? 0;
+        toast.success(
+          `Done: ${res.jobs_found} jobs found, ${res.jobs_added} new, ${res.jobs_closed} closed` +
+            (failed ? ` · ${failed} companies failed` : ""),
+          { id: t },
+        );
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Crawl failed", { id: t });
+    } finally {
+      setCrawling(false);
+      void runsQ.refetch();
+      onChanged();
+    }
+  };
+
+  const removeDemo = async () => {
+    setDeleting(true);
+    try {
+      await deleteDemoData();
+      toast.success("Demo data deleted");
+      onChanged();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete demo data");
+    } finally {
+      setDeleting(false);
+      setConfirmDemo(false);
+    }
+  };
+
+  return (
+    <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+      <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Sparkles className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="font-semibold">Automatic jobs</p>
+            <p className="text-sm text-muted-foreground">
+              {crawlCompanies} companies · {autoLive} live jobs · runs every day at 6:00 AM
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {runsQ.isPending
+                ? "Loading last run…"
+                : last
+                  ? `Last run ${fmtDateTime(last.started_at)} (${last.trigger === "manual" ? "manual" : "daily"}) · ${statusLabel(last.status)} · ${last.jobs_found} found, ${last.jobs_added} new, ${last.jobs_closed} closed`
+                  : "No crawl yet. Press “Crawl now” to fetch the first jobs."}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {(demoJobs > 0 || demoCompanies > 0) && (
+            <Button variant="outline" onClick={() => setConfirmDemo(true)} disabled={deleting}>
+              <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Delete demo data
+            </Button>
+          )}
+          <Button onClick={crawlNow} disabled={crawling || crawlCompanies === 0}>
+            {crawling ? (
+              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            )}
+            {crawling ? "Crawling…" : "Crawl now"}
+          </Button>
+        </div>
+      </div>
+
+      {last && last.summary.length > 0 && (
+        <details className="border-t border-border px-5 py-3 text-sm">
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+            Details of last run
+          </summary>
+          <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+            {last.summary.map((s) => (
+              <li key={s.company} className="flex justify-between gap-3 text-xs">
+                <span className="truncate">{s.company}</span>
+                {s.status === "ok" ? (
+                  <span className="text-muted-foreground">
+                    {s.found} jobs · {s.added} new · {s.closed} closed
+                  </span>
+                ) : (
+                  <span className="truncate text-destructive" title={s.error}>
+                    failed{s.error ? `: ${s.error}` : ""}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <AlertDialog open={confirmDemo} onOpenChange={setConfirmDemo}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete all demo data?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This deletes {demoJobs} demo jobs and {demoCompanies} demo companies (Google,
+              Microsoft and others added for testing). Real and automatic jobs stay. This can't be
+              undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={removeDemo} className="bg-destructive text-white hover:bg-destructive/90">
+              Delete demo data
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
+  );
+}
+
+const statusLabel = (s: string) =>
+  s === "success" ? "all OK" : s === "partial" ? "some failed" : s === "failed" ? "failed" : "running";
+
+const fmtDateTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 function Stat({
   icon,
@@ -455,6 +612,11 @@ function JobsPanel({
                     <Badge variant="secondary">Hidden</Badge>
                   )}
                   {job.is_demo && <Badge variant="outline">Demo</Badge>}
+                  {job.source && job.source !== "manual" && (
+                    <Badge variant="outline" className="border-primary/30 text-primary">
+                      Auto
+                    </Badge>
+                  )}
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {companyName.get(job.company_id) ?? job.company_id} · {job.location || "—"} · Posted{" "}
@@ -559,9 +721,26 @@ function CompaniesPanel({
                     <p className="truncate font-medium">{c.name}</p>
                     {!c.is_active && <Badge variant="secondary">Hidden</Badge>}
                     {c.is_demo && <Badge variant="outline">Demo</Badge>}
+                    {c.crawl_enabled && (
+                      <Badge variant="outline" className="border-primary/30 text-primary">
+                        Auto · {c.ats_provider}
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {c.industry || "—"} · {live} live / {total.length} jobs
+                    {c.crawl_enabled && c.last_crawled_at && (
+                      <>
+                        {" "}· last fetch {fmtDate(c.last_crawled_at)}{" "}
+                        {c.last_crawl_status === "ok" ? (
+                          <span className="text-emerald-600">✓</span>
+                        ) : (
+                          <span className="text-destructive" title={c.last_crawl_status ?? ""}>
+                            failed
+                          </span>
+                        )}
+                      </>
+                    )}
                   </p>
                 </div>
               </div>

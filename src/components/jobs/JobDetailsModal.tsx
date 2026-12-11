@@ -138,7 +138,7 @@ export function JobDetailsModal({
 
             <section>
               <h3 className="text-sm font-semibold text-foreground">Job description</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                 {job.description}
               </p>
             </section>

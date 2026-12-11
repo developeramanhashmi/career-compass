@@ -12,8 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, isHttpUrl, slugify } from "@/components/admin/fields";
-import { saveCompany, type AdminCompany, type CompanyInput } from "@/services/adminData";
+import { Field, NativeSelect, isHttpUrl, slugify } from "@/components/admin/fields";
+import { saveCompany, type AdminCompany, type AtsProvider, type CompanyInput } from "@/services/adminData";
 
 const EMPTY: CompanyInput = {
   id: "",
@@ -26,7 +26,16 @@ const EMPTY: CompanyInput = {
   linkedin: "",
   career_page: "",
   is_active: true,
+  ats_provider: null,
+  ats_board: null,
+  crawl_enabled: false,
 };
+
+const ATS_OPTIONS = [
+  { value: "greenhouse", label: "Greenhouse (boards.greenhouse.io/…)" },
+  { value: "lever", label: "Lever (jobs.lever.co/…)" },
+  { value: "ashby", label: "Ashby (jobs.ashbyhq.com/…)" },
+];
 
 const initials = (name: string) =>
   name
@@ -55,7 +64,13 @@ export function CompanyFormDialog({
   useEffect(() => {
     if (!open) return;
     if (company) {
-      const { is_demo: _demo, ...rest } = company;
+      const {
+        is_demo: _demo,
+        last_crawled_at: _a,
+        last_crawl_status: _b,
+        last_crawl_count: _c,
+        ...rest
+      } = company;
       setForm(rest);
     } else {
       setForm(EMPTY);
@@ -81,7 +96,20 @@ export function CompanyFormDialog({
       id: slugify(form.id),
       name: form.name.trim(),
       logo: form.logo.trim() || initials(form.name),
+      ats_board: form.ats_board?.trim() || null,
     };
+    if (!clean.ats_provider) {
+      clean.ats_board = null;
+      clean.crawl_enabled = false;
+    }
+    if (clean.ats_provider && !clean.ats_board) {
+      toast.error("Enter the job board name, or choose “No automatic jobs”");
+      return;
+    }
+    if (clean.ats_board && !/^[A-Za-z0-9._-]{1,100}$/.test(clean.ats_board)) {
+      toast.error("Job board name can only have letters, numbers, - _ and .");
+      return;
+    }
     if (!clean.name) { toast.error("Company name is required"); return; }
     if (!clean.id) { toast.error("Company ID is required"); return; }
     for (const [label, url] of [
@@ -183,6 +211,50 @@ export function CompanyFormDialog({
               onChange={(e) => set("description", e.target.value)}
             />
           </Field>
+          <div className="rounded-xl border border-border bg-surface p-4 sm:col-span-2">
+            <p className="text-sm font-semibold">Automatic jobs</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              If the company's career page runs on Greenhouse, Lever or Ashby, JobsScope can pick up
+              its jobs in India every day.
+            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <Field label="Job board" htmlFor="c-ats">
+                <NativeSelect
+                  id="c-ats"
+                  value={form.ats_provider ?? ""}
+                  onChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      ats_provider: (v || null) as AtsProvider | null,
+                      crawl_enabled: Boolean(v),
+                    }))
+                  }
+                  options={ATS_OPTIONS}
+                  placeholder="No automatic jobs"
+                />
+              </Field>
+              <Field
+                label="Board name"
+                htmlFor="c-board"
+                hint="The last part of the board link, e.g. jobs.lever.co/meesho → meesho"
+              >
+                <Input
+                  id="c-board"
+                  value={form.ats_board ?? ""}
+                  disabled={!form.ats_provider}
+                  onChange={(e) => set("ats_board", e.target.value)}
+                />
+              </Field>
+            </div>
+            <label className="mt-3 flex items-center gap-3">
+              <Switch
+                checked={form.crawl_enabled}
+                disabled={!form.ats_provider}
+                onCheckedChange={(v) => set("crawl_enabled", v)}
+              />
+              <span className="text-sm">Fetch this company's jobs automatically</span>
+            </label>
+          </div>
           <label className="flex items-center gap-3 sm:col-span-2">
             <Switch checked={form.is_active} onCheckedChange={(v) => set("is_active", v)} />
             <span className="text-sm">Show this company and its jobs on the website</span>
