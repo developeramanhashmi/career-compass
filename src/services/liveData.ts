@@ -140,6 +140,25 @@ export function fetchLiveCompanies(): Promise<Company[]> {
   return data;
 }
 
+export interface LiveJobPage {
+  job: Job;
+  companyWebsite: string;
+}
+
+/** One live job for its own page. Expired or hidden jobs return null (the database hides them). */
+export async function fetchLiveJob(id: string): Promise<LiveJobPage | null> {
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return null;
+  const { data: row, error } = await db()
+    .from("jobs")
+    .select(`*, companies(name, logo, career_page, website)`)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load job: ${error.message}`);
+  if (!row) return null;
+  const r = row as JobRow & { companies: (JobRow["companies"] & { website?: string }) | null };
+  return { job: toJob(r), companyWebsite: r.companies?.website ?? "" };
+}
+
 /** Called after admin edits so public pages show fresh data immediately. */
 export function clearLiveCache() {
   jobsCache = null;

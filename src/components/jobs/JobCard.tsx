@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import type { Job } from "@/types";
+import { jobPath } from "@/lib/job-seo";
 import { CompanyAvatar, DeadlineBadge, FreshnessBadge, StatusBadge } from "./badges";
 
 interface JobCardProps {
@@ -35,15 +36,20 @@ export function JobCard({ job, onViewDetails, compact }: JobCardProps) {
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
         <CompanyAvatar label={job.companyLogo} />
         <div className="min-w-0">
-          <button
-            type="button"
-            onClick={() => onViewDetails(job)}
+          <a
+            href={jobPath(job)}
+            onClick={(e) => {
+              // Normal click opens the quick view; Ctrl/Cmd-click or middle-click opens the job page.
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              onViewDetails(job);
+            }}
             className="block max-w-full text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             <h3 className="line-clamp-2 text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-base">
               {job.title}
             </h3>
-          </button>
+          </a>
           <p className="mt-0.5 truncate text-sm font-medium text-muted-foreground">
             {job.companyName}
           </p>

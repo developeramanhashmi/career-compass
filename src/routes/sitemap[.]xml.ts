@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
-import { listCompanies } from "@/services/jobService";
+import { listCompanies, listVisibleJobs } from "@/services/jobService";
+import { jobPath } from "@/lib/job-seo";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -30,6 +31,15 @@ export const Route = createFileRoute("/sitemap.xml")({
             const path = sitemapPathForLocation(router, location, "/companies/$company");
             if (path) entries.push({ path });
           }
+        }
+
+        // Every open job gets its own page, so Google can show it in job search.
+        const jobs = await listVisibleJobs().catch(() => []);
+        for (const job of jobs) {
+          entries.push({
+            path: jobPath(job),
+            lastmod: (job.lastCheckedAt || job.postedDate)?.slice(0, 10),
+          });
         }
 
         if (entries.length === 0) {

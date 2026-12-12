@@ -37,7 +37,7 @@ interface JobsSearch {
   loc?: string;
 }
 
-export const Route = createFileRoute("/jobs")({
+export const Route = createFileRoute("/jobs/")({
   staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): JobsSearch => ({
     q: typeof search["q"] === "string" ? (search["q"] as string) : "",
@@ -65,7 +65,7 @@ const PAGE_SIZE = 8;
 
 function JobsPage() {
   const { q = "", loc = "" } = Route.useSearch();
-  const navigate = useNavigate({ from: "/jobs" });
+  const navigate = useNavigate({ from: "/jobs/" });
 
   const [keyword, setKeyword] = useState(q);
   const [location, setLocation] = useState(loc);

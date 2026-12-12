@@ -22,11 +22,16 @@ const JobDetailsModal = lazy(() =>
 
 export const Route = createFileRoute("/companies/$company")({
   staticData: { sitemap: true },
-  head: ({ params }) => {
-    const name = params.company.charAt(0).toUpperCase() + params.company.slice(1);
+  loader: async ({ params }) => {
+    const detail = await getCompany(params.company).catch(() => null);
+    return { name: detail?.company.name ?? null, openJobs: detail?.jobs.length ?? 0 };
+  },
+  head: ({ params, loaderData }) => {
+    const name =
+      loaderData?.name ?? params.company.charAt(0).toUpperCase() + params.company.slice(1);
     return {
       meta: [
-        { title: `${name} jobs — JobsScope` },
+        { title: `${name} jobs in India${loaderData?.openJobs ? ` (${loaderData.openJobs} open)` : ""} — JobsScope` },
         {
           name: "description",
           content: `Open roles at ${name} discovered from their official career page, with direct links to apply.`,
@@ -37,6 +42,7 @@ export const Route = createFileRoute("/companies/$company")({
           content: `Current openings at ${name}, linked to the official career page.`,
         },
       ],
+      links: [{ rel: "canonical", href: `https://jobsscope.in/companies/${params.company}` }],
     };
   },
   component: CompanyDetailsPage,

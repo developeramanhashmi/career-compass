@@ -1,6 +1,12 @@
 import { jobs as mockJobs, DOMAINS } from "@/data/jobs";
 import { companies as mockCompanies } from "@/data/companies";
-import { fetchLiveCompanies, fetchLiveJobs, isLiveDataEnabled } from "@/services/liveData";
+import {
+  fetchLiveCompanies,
+  fetchLiveJob,
+  fetchLiveJobs,
+  isLiveDataEnabled,
+  type LiveJobPage,
+} from "@/services/liveData";
 import type { Company, Job, JobQuery, Paged } from "@/types";
 
 /**
@@ -129,6 +135,23 @@ export async function listJobs(query: JobQuery = {}): Promise<Paged<Job>> {
 export async function getJob(id: string): Promise<Job | null> {
   const all = await loadJobs();
   return all.find((j) => j.id === id) ?? null;
+}
+
+/** Job page: one visible job plus its company website, or null when it's gone. */
+export async function getJobPage(id: string): Promise<LiveJobPage | null> {
+  if (isLiveDataEnabled()) {
+    const page = await fetchLiveJob(id);
+    return page && VISIBLE_STATUSES.has(page.job.status) ? page : null;
+  }
+  const job = mockJobs.find((j) => j.id === id && VISIBLE_STATUSES.has(j.status));
+  if (!job) return null;
+  const company = mockCompanies.find((c) => c.id === job.companyId);
+  return { job, companyWebsite: company?.website ?? "" };
+}
+
+/** Sitemap: every visible job, newest first. */
+export async function listVisibleJobs(): Promise<Job[]> {
+  return filterJobs(await loadJobs(), { sort: "newest" });
 }
 
 /** Saved jobs page: returns the still-live jobs for the given ids, in the same order. */

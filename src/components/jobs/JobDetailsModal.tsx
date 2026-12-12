@@ -15,9 +15,10 @@ import { cn } from "@/lib/utils";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { formatDate, relativeTime, salaryLabel, workModeLabel } from "@/lib/job-utils";
 import type { Job } from "@/types";
+import { jobPath } from "@/lib/job-seo";
 import { SkillBadge } from "./badges";
 
-function Facts({ job }: { job: Job }) {
+export function Facts({ job }: { job: Job }) {
   const rows = [
     { label: "Posted", value: relativeTime(job.postedDate).replace("Posted ", "") },
     { label: "Application deadline", value: formatDate(job.applicationDeadline) },
@@ -38,7 +39,7 @@ function Facts({ job }: { job: Job }) {
   );
 }
 
-function Section({ title, items }: { title: string; items: string[] }) {
+export function Section({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <section>
@@ -172,6 +173,13 @@ export function JobDetailsModal({
             </Button>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
+            <a
+              href={jobPath(job)}
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Open full job page
+            </a>
+            {" · "}
             You will be redirected to the company's official application page. Verify all
             details on the employer's website before applying.
           </p>
