@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { listCompanies, listVisibleJobs } from "@/services/jobService";
 import { jobPath } from "@/lib/job-seo";
+import { landingCounts } from "@/lib/landing-pages";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -40,6 +41,12 @@ export const Route = createFileRoute("/sitemap.xml")({
             path: jobPath(job),
             lastmod: (job.lastCheckedAt || job.postedDate)?.slice(0, 10),
           });
+        }
+
+        // City and role pages ("Jobs in Bengaluru", "Python jobs") that have open jobs.
+        const today = new Date().toISOString().slice(0, 10);
+        for (const [path, count] of Object.entries(landingCounts(jobs))) {
+          if (count > 0) entries.push({ path, lastmod: today });
         }
 
         if (entries.length === 0) {

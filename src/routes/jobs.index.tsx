@@ -23,7 +23,9 @@ import { EmptyState, JobsErrorState, JobCardSkeletonList } from "@/components/co
 import { Pagination } from "@/components/common/Pagination";
 import { PageHero } from "@/components/layout/PageHero";
 import { cn } from "@/lib/utils";
-import { listJobs } from "@/services/jobService";
+import { listJobs, listVisibleJobs } from "@/services/jobService";
+import { BrowseLinks } from "@/components/seo/LandingView";
+import { landingCounts } from "@/lib/landing-pages";
 import type { Job, JobQuery } from "@/types";
 
 const JobDetailsModal = lazy(() =>
@@ -90,6 +92,12 @@ function JobsPage() {
     queryKey: ["jobs", query],
     queryFn: () => listJobs(query),
     placeholderData: keepPreviousData,
+  });
+
+  const countsQuery = useQuery({
+    queryKey: ["landing-counts"],
+    queryFn: async () => landingCounts(await listVisibleJobs()),
+    staleTime: 60_000,
   });
 
   const submitSearch = () => {
@@ -271,6 +279,8 @@ function JobsPage() {
           )}
         </section>
       </div>
+
+      <BrowseLinks counts={countsQuery.data} className="mt-12" />
 
       {activeJob && (
         <Suspense fallback={null}>

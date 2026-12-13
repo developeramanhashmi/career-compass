@@ -35,6 +35,7 @@ const ATS_OPTIONS = [
   { value: "greenhouse", label: "Greenhouse (boards.greenhouse.io/…)" },
   { value: "lever", label: "Lever (jobs.lever.co/…)" },
   { value: "ashby", label: "Ashby (jobs.ashbyhq.com/…)" },
+  { value: "smartrecruiters", label: "SmartRecruiters (jobs.smartrecruiters.com/…)" },
 ];
 
 const initials = (name: string) =>

@@ -42,7 +42,7 @@ export interface AdminCompany {
   last_crawl_count: number | null;
 }
 
-export type AtsProvider = "greenhouse" | "lever" | "ashby";
+export type AtsProvider = "greenhouse" | "lever" | "ashby" | "smartrecruiters";
 
 export interface AdminJob {
   id: string;

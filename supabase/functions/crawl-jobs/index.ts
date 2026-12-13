@@ -1,6 +1,6 @@
 // JobsScope crawler - Supabase Edge Function "crawl-jobs"
 //
-// Reads the public job boards (Greenhouse, Lever, Ashby) of every company
+// Reads the public job boards (Greenhouse, Lever, Ashby, SmartRecruiters) of every company
 // with crawling turned on, keeps only jobs in India published in the last
 // 30 days (or with a future deadline), and saves them. Jobs that disappear
 // from the company's board are marked expired.
@@ -32,7 +32,7 @@ const json = (body: unknown, status = 200) =>
 
 // ---------------------------------------------------------------- types
 
-type Provider = "greenhouse" | "lever" | "ashby";
+type Provider = "greenhouse" | "lever" | "ashby" | "smartrecruiters";
 
 interface CompanyRow {
   id: string;
@@ -55,6 +55,8 @@ export interface NormalizedJob {
   posted_at: string;
   application_deadline: string | null;
   source_url: string;
+  /** true = job already saved; keep its stored description, skills and experience */
+  partial?: boolean;
 }
 
 // ---------------------------------------------------------------- helpers
@@ -294,12 +296,77 @@ async function readAshby(board: string, now: number): Promise<BoardResult> {
   }
   return { allIds: list.map((j) => `${board}:${j.id}`), jobs };
 }
+// SmartRecruiters: the list has no description, so details are fetched one by
+// one - but only for jobs we haven't saved yet (max SR_DETAIL_CAP per crawl;
+// the rest arrive on the next crawl).
+const SR_DETAIL_CAP = 150;
+const SR_EXPERIENCE: Record<string, string> = {
+  internship: "Internship", entry_level: "0-1 years", associate: "1-3 years",
+  mid_senior_level: "5-8 years", director: "8+ years", executive: "8+ years",
+};
+
+const SENIORITY_IN_TITLE = /\b(intern(ship)?|fresher|graduate|trainee|junior|jr\.?|senior|sr\.?|lead|manager|staff|principal|director|head|architect|vp)\b/i;
+
+async function readSmartRecruiters(board: string, now: number, known: Set<string>): Promise<BoardResult> {
+  const base = `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(board)}/postings`;
+  const list: any[] = [];
+  for (let offset = 0; offset < 1000; offset += 100) {
+    const page = (await getJson(`${base}?country=in&limit=100&offset=${offset}`)) as any;
+    const content: any[] = Array.isArray(page?.content) ? page.content : [];
+    list.push(...content);
+    if (!content.length || offset + 100 >= Number(page?.totalFound ?? 0)) break;
+  }
+  const fresh = list.filter((j) => {
+    const posted = toIso(j.releasedDate);
+    return posted && isFreshOrHasFutureDeadline(posted, null, now);
+  });
+  const toFetch = fresh.filter((j) => !known.has(`${board}:${j.id}`)).slice(0, SR_DETAIL_CAP);
+  const details = new Map<string, any>();
+  for (let i = 0; i < toFetch.length; i += 8) {
+    await Promise.all(toFetch.slice(i, i + 8).map(async (j) => {
+      try { details.set(String(j.id), await getJson(`${base}/${encodeURIComponent(String(j.id))}`)); } catch { /* next crawl */ }
+    }));
+  }
+  const jobs: NormalizedJob[] = [];
+  for (const j of fresh) {
+    const id = `${board}:${j.id}`;
+    const isKnown = known.has(id);
+    const d = details.get(String(j.id));
+    if (!isKnown && !d) continue; // over the cap or detail failed - next crawl
+    const title = String(j.name ?? "").trim();
+    const loc = j.location ?? {};
+    const sections = d?.jobAd?.sections ?? {};
+    const description = d
+      ? htmlToText(["jobDescription", "qualifications", "additionalInformation"]
+          .map((k) => String(sections?.[k]?.text ?? "")).filter(Boolean).join("<br><br>"))
+      : "";
+    const level = SR_EXPERIENCE[String(j?.experienceLevel?.id ?? "")];
+    jobs.push({
+      external_id: id,
+      title,
+      location: String(loc.city || loc.fullLocation || "India").replace(/\b\w/g, (ch) => ch.toUpperCase()),
+      country: "India",
+      experience: SENIORITY_IN_TITLE.test(title) || !level ? guessExperience(title, description) : level,
+      job_type: guessJobType(title, String(j?.typeOfEmployment?.label ?? "")),
+      work_mode: loc.remote ? "Remote" : loc.hybrid ? "Hybrid" : null,
+      domain: guessDomain(title, String(j?.function?.label ?? "")),
+      skills: extractSkills(`${title}\n${description}`),
+      description,
+      posted_at: toIso(j.releasedDate) ?? new Date(now).toISOString(),
+      application_deadline: null,
+      source_url: String(d?.postingUrl ?? `https://jobs.smartrecruiters.com/${encodeURIComponent(board)}/${j.id}`),
+      partial: isKnown,
+    });
+  }
+  return { allIds: list.map((j) => `${board}:${j.id}`), jobs };
+}
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export const readers: Record<Provider, (board: string, now: number) => Promise<BoardResult>> = {
+export const readers: Record<Provider, (board: string, now: number, known: Set<string>) => Promise<BoardResult>> = {
   greenhouse: readGreenhouse,
   lever: readLever,
   ashby: readAshby,
+  smartrecruiters: readSmartRecruiters,
 };
 
 // ---------------------------------------------------------------- crawl
@@ -309,9 +376,6 @@ interface CompanySummary { company: string; status: "ok" | "failed"; found: numb
 async function crawlCompany(db: SupabaseClient, c: CompanyRow, now: number): Promise<CompanySummary> {
   const base = { company: c.name, found: 0, added: 0, closed: 0 };
   try {
-    const { allIds, jobs } = await readers[c.ats_provider](c.ats_board, now);
-    const valid = jobs.filter((j) => j.title && /^https:\/\//.test(j.source_url));
-
     const { data: existing, error: exErr } = await db
       .from("jobs")
       .select("external_id, status")
@@ -320,20 +384,27 @@ async function crawlCompany(db: SupabaseClient, c: CompanyRow, now: number): Pro
     if (exErr) throw new Error(exErr.message);
     const known = new Map((existing ?? []).map((r) => [r.external_id as string, r.status as string]));
 
+    const { allIds, jobs } = await readers[c.ats_provider](c.ats_board, now, new Set(known.keys()));
+    const valid = jobs.filter((j) => j.title && /^https:\/\//.test(j.source_url));
+
     // Never bring back a job the admin removed by hand.
     const rows = valid
       .filter((j) => known.get(j.external_id) !== "removed")
-      .map((j) => ({
+      .map(({ partial, description, experience, skills, ...j }) => ({
         ...j,
+        ...(partial ? {} : { description, experience, skills }),
         company_id: c.id,
         source: c.ats_provider,
         status: "active",
         is_demo: false,
         last_checked_at: new Date(now).toISOString(),
       }));
-    for (let i = 0; i < rows.length; i += 200) {
-      const { error } = await db.from("jobs").upsert(rows.slice(i, i + 200), { onConflict: "source,external_id" });
-      if (error) throw new Error(error.message);
+    // Full rows and "keep stored text" rows are saved separately so one never blanks the other.
+    for (const group of [rows.filter((r) => "description" in r), rows.filter((r) => !("description" in r))]) {
+      for (let i = 0; i < group.length; i += 200) {
+        const { error } = await db.from("jobs").upsert(group.slice(i, i + 200), { onConflict: "source,external_id" });
+        if (error) throw new Error(error.message);
+      }
     }
     const added = rows.filter((r) => !known.has(r.external_id)).length;
 
@@ -418,8 +489,9 @@ Deno.serve(async (req) => {
   const now = Date.now();
   const list = (companies ?? []) as CompanyRow[];
   const summary: CompanySummary[] = [];
-  for (let i = 0; i < list.length; i += 4) {
-    summary.push(...(await Promise.all(list.slice(i, i + 4).map((c) => crawlCompany(db, c, now)))));
+  // 6 companies at a time keeps a crawl of ~80 companies well inside the time limit.
+  for (let i = 0; i < list.length; i += 6) {
+    summary.push(...(await Promise.all(list.slice(i, i + 6).map((c) => crawlCompany(db, c, now)))));
   }
 
   const failed = summary.filter((s) => s.status === "failed").length;
