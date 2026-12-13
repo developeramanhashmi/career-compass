@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Bookmark, Briefcase, Building2, ExternalLink, IndianRupee, MapPin } from "lucide-react";
 import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
@@ -17,6 +18,40 @@ import { formatDate, relativeTime, salaryLabel, workModeLabel } from "@/lib/job-
 import type { Job } from "@/types";
 import { jobPath } from "@/lib/job-seo";
 import { SkillBadge } from "./badges";
+import { needsJobDetails } from "@/services/liveData";
+import { getJobPage } from "@/services/jobService";
+
+/** Lists load jobs without their long text; fetch it when a job is opened. */
+function useJobDetails(job: Job | null, open: boolean) {
+  const [full, setFull] = useState<Job | null>(null);
+  const [failed, setFailed] = useState(false);
+  const missing = Boolean(job && needsJobDetails(job));
+  useEffect(() => {
+    setFull(null);
+    setFailed(false);
+    if (!job || !open || !missing) return;
+    let alive = true;
+    getJobPage(job.id)
+      .then((page) => alive && (page ? setFull(page.job) : setFailed(true)))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [job, open, missing]);
+  if (!job) return { job: null, loading: false, failed };
+  if (!missing) return { job, loading: false, failed: false };
+  return { job: full && full.id === job.id ? full : job, loading: !full && !failed, failed };
+}
+
+function DetailsSkeleton() {
+  return (
+    <div className="space-y-2" aria-label="Loading job details" role="status">
+      {[100, 92, 96, 70, 88, 60].map((w, i) => (
+        <div key={i} className="h-3 animate-pulse rounded-full bg-muted" style={{ width: `${w}%` }} />
+      ))}
+    </div>
+  );
+}
 
 export function Facts({ job }: { job: Job }) {
   const rows = [
@@ -57,7 +92,7 @@ export function Section({ title, items }: { title: string; items: string[] }) {
 }
 
 export function JobDetailsModal({
-  job,
+  job: listJob,
   open,
   onOpenChange,
 }: {
@@ -66,6 +101,8 @@ export function JobDetailsModal({
   onOpenChange: (open: boolean) => void;
 }) {
   const { isSaved, toggleSaved } = useSavedJobs();
+  const details = useJobDetails(listJob, open);
+  const job = details.job;
   if (!job) return null;
   const saved = isSaved(job.id);
 
@@ -73,7 +110,7 @@ export function JobDetailsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:w-full [&>button:last-child]:z-10 [&>button:last-child]:grid [&>button:last-child]:h-8 [&>button:last-child]:w-8 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-white/15 [&>button:last-child]:text-white [&>button:last-child]:opacity-100">
         <DialogHeader
-          className="relative space-y-0 overflow-hidden p-5 text-left text-white sm:p-6"
+          className="relative shrink-0 space-y-0 overflow-hidden p-5 text-left text-white sm:p-6"
           style={{ backgroundImage: HERO_GRADIENT }}
         >
           <GradientGlow />
@@ -124,7 +161,7 @@ export function JobDetailsModal({
           </div>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 overflow-y-auto">
+        <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
           <div className="space-y-6 p-5 sm:p-6">
             <Facts job={job} />
 
@@ -139,9 +176,20 @@ export function JobDetailsModal({
 
             <section>
               <h3 className="text-sm font-semibold text-foreground">Job description</h3>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                {job.description}
-              </p>
+              {details.loading ? (
+                <div className="mt-3">
+                  <DetailsSkeleton />
+                </div>
+              ) : details.failed ? (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Couldn't load the full description. Open the full job page or apply on the
+                  employer's website.
+                </p>
+              ) : (
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                  {job.description}
+                </p>
+              )}
             </section>
 
             <Section title="Responsibilities" items={job.responsibilities} />

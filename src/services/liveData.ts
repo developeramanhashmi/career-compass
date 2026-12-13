@@ -47,10 +47,10 @@ interface JobRow {
   work_mode: string | null;
   domain: string;
   skills: string[] | null;
-  description: string;
-  responsibilities: string[] | null;
-  requirements: string[] | null;
-  benefits: string[] | null;
+  description?: string;
+  responsibilities?: string[] | null;
+  requirements?: string[] | null;
+  benefits?: string[] | null;
   salary: string | null;
   posted_at: string;
   opening_date: string | null;
@@ -90,7 +90,7 @@ const toJob = (r: JobRow): Job => ({
   workMode: (r.work_mode ?? null) as WorkMode,
   domain: r.domain,
   skills: r.skills ?? [],
-  description: r.description,
+  description: r.description ?? "",
   responsibilities: r.responsibilities ?? [],
   requirements: r.requirements ?? [],
   benefits: r.benefits ?? [],
@@ -109,16 +109,42 @@ const CACHE_MS = 60_000;
 let jobsCache: { at: number; data: Promise<Job[]> } | null = null;
 let companiesCache: { at: number; data: Promise<Company[]> } | null = null;
 
+/**
+ * Columns for lists and cards. Long text (description, responsibilities,
+ * requirements, benefits) is left out: it made the list ~30x heavier and is
+ * only loaded when someone opens a job (see fetchLiveJob).
+ */
+const JOB_LIST_COLUMNS =
+  "id, company_id, title, location, country, experience, job_type, work_mode, domain, skills, salary, posted_at, opening_date, application_deadline, source_url, status, last_checked_at, companies(name, logo, career_page)";
+
+/** Supabase returns at most 1,000 rows per request, so larger lists load in pages. */
+const PAGE_ROWS = 1000;
+const MAX_JOBS = 20_000;
+
+/** True when a job came from the light list and its long text hasn't been loaded yet. */
+export const needsJobDetails = (job: Job) =>
+  isLiveDataEnabled() &&
+  !job.description &&
+  !job.responsibilities.length &&
+  !job.requirements.length &&
+  !job.benefits.length;
+
 export function fetchLiveJobs(): Promise<Job[]> {
   if (jobsCache && Date.now() - jobsCache.at < CACHE_MS) return jobsCache.data;
   const data = (async () => {
-    const { data: rows, error } = await db()
-      .from("jobs")
-      .select(`*, companies(name, logo, career_page)`)
-      .order("posted_at", { ascending: false })
-      .limit(1000);
-    if (error) throw new Error(`Could not load jobs: ${error.message}`);
-    return (rows as JobRow[]).map(toJob);
+    const rows: JobRow[] = [];
+    for (let from = 0; from < MAX_JOBS; from += PAGE_ROWS) {
+      const { data: page, error } = await db()
+        .from("jobs")
+        .select(JOB_LIST_COLUMNS)
+        .order("posted_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, from + PAGE_ROWS - 1);
+      if (error) throw new Error(`Could not load jobs: ${error.message}`);
+      rows.push(...((page ?? []) as unknown as JobRow[]));
+      if (!page || page.length < PAGE_ROWS) break;
+    }
+    return rows.map(toJob);
   })();
   jobsCache = { at: Date.now(), data };
   data.catch(() => (jobsCache = null));
@@ -146,7 +172,19 @@ export interface LiveJobPage {
 }
 
 /** One live job for its own page. Expired or hidden jobs return null (the database hides them). */
-export async function fetchLiveJob(id: string): Promise<LiveJobPage | null> {
+const detailCache = new Map<string, { at: number; data: Promise<LiveJobPage | null> }>();
+
+export function fetchLiveJob(id: string): Promise<LiveJobPage | null> {
+  const hit = detailCache.get(id);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
+  const data = loadLiveJob(id);
+  detailCache.set(id, { at: Date.now(), data });
+  if (detailCache.size > 500) detailCache.delete(detailCache.keys().next().value as string);
+  data.catch(() => detailCache.delete(id));
+  return data;
+}
+
+async function loadLiveJob(id: string): Promise<LiveJobPage | null> {
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return null;
   const { data: row, error } = await db()
     .from("jobs")
@@ -163,4 +201,5 @@ export async function fetchLiveJob(id: string): Promise<LiveJobPage | null> {
 export function clearLiveCache() {
   jobsCache = null;
   companiesCache = null;
+  detailCache.clear();
 }

@@ -65,7 +65,7 @@ export function filterJobs(all: Job[], query: JobQuery): Job[] {
         job.title,
         job.companyName,
         job.domain,
-        job.description,
+        job.location,
         ...job.skills,
       ]
         .join(" ")

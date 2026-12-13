@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   ArrowRight,
+  BadgeCheck,
   Bookmark,
   Briefcase,
   Building2,
@@ -11,8 +13,10 @@ import {
   Search,
   Sparkles,
   UserRound,
+  X,
 } from "lucide-react";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { HERO_GRADIENT } from "@/components/layout/PageHero";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -41,6 +45,23 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { savedIds } = useSavedJobs();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const router = useRouter();
+  const navigate = useNavigate();
+  const [menuQuery, setMenuQuery] = useState("");
+
+  /** Back: previous page when there is one in this tab, otherwise home. */
+  const goBack = () => {
+    setOpen(false);
+    if (typeof window !== "undefined" && window.history.length > 1) router.history.back();
+    else navigate({ to: "/" });
+  };
+
+  const submitSearch = (e: FormEvent) => {
+    e.preventDefault();
+    setOpen(false);
+    navigate({ to: "/jobs", search: { q: menuQuery.trim(), loc: "" } });
+    setMenuQuery("");
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -157,55 +178,129 @@ export function Navbar() {
                 )}
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="flex w-[88vw] max-w-sm flex-col border-l-0 p-0">
-              <div className="relative overflow-hidden bg-[oklch(0.17_0.05_262)] p-6 text-white">
-                <div aria-hidden="true" className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[oklch(0.62_0.13_188)] opacity-40 blur-3xl" />
-                <SheetTitle className="relative text-left">
+            <SheetContent
+              side="right"
+              hideClose
+              aria-describedby={undefined}
+              className="flex w-[88vw] max-w-sm flex-col gap-0 overflow-y-auto border-l-0 bg-background p-0"
+            >
+              {/* Header: back + close, brand and quick search */}
+              <div className="relative overflow-hidden px-4 pb-5 pt-4 text-white" style={{ backgroundImage: HERO_GRADIENT }}>
+                <div aria-hidden="true" className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[oklch(0.62_0.13_188)] opacity-40 blur-3xl" />
+                <div aria-hidden="true" className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-[oklch(0.55_0.2_290)] opacity-30 blur-3xl" />
+
+                <div className="relative flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={goBack}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 pl-2.5 pr-4 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 active:scale-[0.97]"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    Back
+                  </button>
+                  <SheetClose asChild>
+                    <button
+                      type="button"
+                      aria-label="Close menu"
+                      className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 active:scale-[0.95]"
+                    >
+                      <X className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </SheetClose>
+                </div>
+
+                <SheetTitle className="relative mt-5 text-left">
                   <JobScopeLogo linked={false} tone="light" />
                 </SheetTitle>
-                <p className="relative mt-4 text-sm text-white/70">Jobs from verified employers. Free for job seekers.</p>
+                <p className="relative mt-1.5 text-sm text-white/70">Jobs straight from company career pages.</p>
+
+                <form onSubmit={submitSearch} role="search" className="relative mt-4">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" aria-hidden="true" />
+                  <input
+                    value={menuQuery}
+                    onChange={(e) => setMenuQuery(e.target.value)}
+                    placeholder="Search role, skill or company"
+                    aria-label="Search jobs"
+                    enterKeyHint="search"
+                    className="h-12 w-full rounded-2xl border border-white/15 bg-white/10 pl-10 pr-4 text-[15px] text-white placeholder:text-white/55 backdrop-blur focus:border-white/40 focus:bg-white/15 focus:outline-none"
+                  />
+                </form>
               </div>
 
-              <ul className="flex flex-col gap-1 p-4">
-                {[...links, ...mobileExtra].map((l) => (
-                  <li key={l.to}>
-                    <Link
-                      to={l.to}
-                      onClick={() => setOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl px-3 py-3 text-base font-semibold text-foreground transition-colors hover:bg-secondary"
-                      activeProps={{ className: "bg-secondary" }}
-                    >
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground">
-                        <l.icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="flex-1">{l.label}</span>
-                      {l.to === "/saved-jobs" && savedIds.length > 0 && (
-                        <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
-                          {savedIds.length}
-                        </span>
-                      )}
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <nav aria-label="Mobile" className="p-3">
+                <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Explore</p>
+                <ul className="flex flex-col gap-1">
+                  {[...links, ...mobileExtra].map((l) => {
+                    const active = pathname === l.to || pathname.startsWith(`${l.to}/`);
+                    return (
+                      <li key={l.to}>
+                        <Link
+                          to={l.to}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "group flex items-center gap-3 rounded-2xl px-2.5 py-2.5 text-[15px] font-semibold transition-all active:scale-[0.98]",
+                            active
+                              ? "bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-white shadow-md shadow-primary/20"
+                              : "text-foreground hover:bg-secondary",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "grid h-10 w-10 place-items-center rounded-xl transition-colors",
+                              active ? "bg-white/15 text-white" : "bg-secondary text-primary group-hover:bg-background",
+                            )}
+                          >
+                            <l.icon className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <span className="flex-1">{l.label}</span>
+                          {l.to === "/saved-jobs" && savedIds.length > 0 && (
+                            <span
+                              className={cn(
+                                "rounded-full px-2 py-0.5 text-xs font-bold",
+                                active ? "bg-white text-primary" : "bg-[oklch(0.64_0.12_188)] text-white",
+                              )}
+                            >
+                              {savedIds.length}
+                            </span>
+                          )}
+                          <ChevronRight
+                            className={cn("h-4 w-4 transition-transform group-hover:translate-x-0.5", active ? "text-white/80" : "text-muted-foreground")}
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
 
-              <div className="mt-auto flex flex-col gap-2 border-t border-border p-4">
-                <button
-                  type="button"
-                  onClick={announceAccounts}
-                  className="h-12 w-full rounded-full border border-border text-sm font-bold text-foreground hover:bg-secondary"
-                >
-                  Sign in
-                </button>
-                <Link
-                  to="/jobs"
-                  search={{ q: "", loc: "" }}
-                  onClick={() => setOpen(false)}
-                  className="grid h-12 w-full place-items-center rounded-full bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-sm font-bold text-white"
-                >
-                  Get started
-                </Link>
+              <div className="mt-auto space-y-3 p-4">
+                <div className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/50 p-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[oklch(0.64_0.12_188)]/15 text-[oklch(0.5_0.12_188)]">
+                    <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <p className="text-xs leading-snug text-muted-foreground">
+                    Every job links to the company's own page. JobsScope never asks you for money.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={announceAccounts}
+                    className="h-12 rounded-full border border-border text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
+                  >
+                    Sign in
+                  </button>
+                  <Link
+                    to="/jobs"
+                    search={{ q: "", loc: "" }}
+                    onClick={() => setOpen(false)}
+                    className="grid h-12 place-items-center rounded-full bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-sm font-bold text-white shadow-md shadow-primary/25 active:scale-[0.98]"
+                  >
+                    Browse jobs
+                  </Link>
+                </div>
               </div>
             </SheetContent>
           </Sheet>
