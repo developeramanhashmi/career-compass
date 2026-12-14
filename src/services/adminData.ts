@@ -1,4 +1,5 @@
-import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import type { Session } from "@supabase/supabase-js";
+import { authDb, isAuthConfigured } from "@/services/userAuth";
 
 /**
  * Admin-only data access for the JobsScope database.
@@ -6,19 +7,10 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
  * database security rules (public.is_admin()) allow add / edit / delete.
  */
 
-const DB_URL = import.meta.env["VITE_JOBSSCOPE_DB_URL"] as string | undefined;
-const DB_KEY = import.meta.env["VITE_JOBSSCOPE_DB_KEY"] as string | undefined;
+export const isAdminConfigured = isAuthConfigured;
 
-export const isAdminConfigured = () => Boolean(DB_URL && DB_KEY);
-
-let client: SupabaseClient | null = null;
-export function adminDb(): SupabaseClient {
-  if (!DB_URL || !DB_KEY) throw new Error("JobsScope database is not configured");
-  client ??= createClient(DB_URL, DB_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: "jobsscope-admin-auth" },
-  });
-  return client;
-}
+/** Admins sign in with the same account system as everyone else. */
+export const adminDb = authDb;
 
 export type { Session };
 
@@ -102,11 +94,10 @@ export async function listAdminJobs(): Promise<AdminJob[]> {
 
 export async function saveCompany(input: CompanyInput, isNew: boolean) {
   const db = adminDb().from("companies");
-  const { error } = isNew
-    ? await db.insert(input)
-    : await db.update(input).eq("id", input.id);
+  const { error } = isNew ? await db.insert(input) : await db.update(input).eq("id", input.id);
   if (error) {
-    if (error.code === "23505") fail("Could not save company", "a company with this ID already exists");
+    if (error.code === "23505")
+      fail("Could not save company", "a company with this ID already exists");
     fail("Could not save company", error.message);
   }
 }

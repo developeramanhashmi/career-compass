@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SavedJobsProvider } from "@/hooks/useSavedJobs";
+import { AuthProvider } from "@/hooks/useAuth";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
@@ -78,8 +79,8 @@ function NotFoundComponent() {
           Oops, this opportunity disappeared.
         </h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-          The page you're looking for may have been removed, expired, or moved. Plenty of
-          fresh listings are still waiting.
+          The page you're looking for may have been removed, expired, or moved. Plenty of fresh
+          listings are still waiting.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild size="lg">
@@ -203,17 +204,19 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SavedJobsProvider>
-        <div className="app-shell flex min-h-screen flex-col">
-          <Navbar />
-          <main className="flex-1">
-            {/* Required: nested routes render here. */}
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
-        <Toaster position="bottom-right" />
-      </SavedJobsProvider>
+      <AuthProvider>
+        <SavedJobsProvider>
+          <div className="app-shell flex min-h-screen flex-col">
+            <Navbar />
+            <main className="flex-1">
+              {/* Required: nested routes render here. */}
+              <Outlet />
+            </main>
+            <Footer />
+          </div>
+          <Toaster position="bottom-right" />
+        </SavedJobsProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -18,15 +18,9 @@ import {
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { HERO_GRADIENT } from "@/components/layout/PageHero";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
+import { displayName, useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
-
-/** Accounts are a planned feature; searching never requires signing in. */
-const announceAccounts = () =>
-  toast("Accounts are coming soon", {
-    description: "Job search, filters and saved jobs work without an account.",
-  });
 
 const links = [
   { to: "/jobs", label: "Jobs", icon: Briefcase },
@@ -44,6 +38,9 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { savedIds } = useSavedJobs();
+  const { user, profile } = useAuth();
+  const name = displayName(user, profile);
+  const initial = (name[0] ?? "?").toUpperCase();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const router = useRouter();
   const navigate = useNavigate();
@@ -138,16 +135,33 @@ export function Navbar() {
               </span>
             )}
           </Link>
-          <button
-            type="button"
-            onClick={announceAccounts}
-            className={cn(
-              "hidden h-10 rounded-full px-3.5 text-sm font-semibold transition-colors lg:inline-flex lg:items-center",
-              dark ? "text-white/80 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-            )}
-          >
-            Sign in
-          </button>
+          {user ? (
+            <Link
+              to="/profile"
+              aria-label="Your profile"
+              title={name}
+              className={cn(
+                "hidden h-10 items-center gap-2 rounded-full pl-1 pr-3.5 text-sm font-semibold transition-colors lg:inline-flex",
+                dark ? "text-white/90 hover:bg-white/10" : "text-foreground hover:bg-secondary",
+              )}
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[oklch(0.42_0.14_258)] to-[oklch(0.55_0.12_190)] text-sm font-bold text-white">
+                {initial}
+              </span>
+              <span className="max-w-[7rem] truncate">{name.split(" ")[0]}</span>
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              search={{ mode: "signin", next: "/profile" }}
+              className={cn(
+                "hidden h-10 rounded-full px-3.5 text-sm font-semibold transition-colors lg:inline-flex lg:items-center",
+                dark ? "text-white/80 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+              )}
+            >
+              Sign in
+            </Link>
+          )}
           <Link
             to="/jobs"
             search={{ q: "", loc: "" }}
@@ -185,7 +199,7 @@ export function Navbar() {
               className="flex w-[88vw] max-w-sm flex-col gap-0 overflow-y-auto border-l-0 bg-background p-0"
             >
               {/* Header: back + close, brand and quick search */}
-              <div className="relative overflow-hidden px-4 pb-5 pt-4 text-white" style={{ backgroundImage: HERO_GRADIENT }}>
+              <div className="relative shrink-0 overflow-hidden px-4 pb-5 pt-4 text-white" style={{ backgroundImage: HERO_GRADIENT }}>
                 <div aria-hidden="true" className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[oklch(0.62_0.13_188)] opacity-40 blur-3xl" />
                 <div aria-hidden="true" className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-[oklch(0.55_0.2_290)] opacity-30 blur-3xl" />
 
@@ -227,7 +241,7 @@ export function Navbar() {
                 </form>
               </div>
 
-              <nav aria-label="Mobile" className="p-3">
+              <nav aria-label="Mobile" className="shrink-0 p-3">
                 <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Explore</p>
                 <ul className="flex flex-col gap-1">
                   {[...links, ...mobileExtra].map((l) => {
@@ -275,7 +289,7 @@ export function Navbar() {
                 </ul>
               </nav>
 
-              <div className="mt-auto space-y-3 p-4">
+              <div className="mt-auto shrink-0 space-y-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <div className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/50 p-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[oklch(0.64_0.12_188)]/15 text-[oklch(0.5_0.12_188)]">
                     <BadgeCheck className="h-5 w-5" aria-hidden="true" />
@@ -285,18 +299,32 @@ export function Navbar() {
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={announceAccounts}
-                    className="h-12 rounded-full border border-border text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
-                  >
-                    Sign in
-                  </button>
+                  {user ? (
+                    <Link
+                      to="/profile"
+                      onClick={() => setOpen(false)}
+                      className="flex h-12 min-w-0 items-center gap-2 rounded-full border border-border pl-1.5 pr-3 text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[oklch(0.42_0.14_258)] to-[oklch(0.55_0.12_190)] text-sm text-white">
+                        {initial}
+                      </span>
+                      <span className="truncate">{name.split(" ")[0]}</span>
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/login"
+                      search={{ mode: "signin", next: "/profile" }}
+                      onClick={() => setOpen(false)}
+                      className="grid h-12 place-items-center whitespace-nowrap rounded-full border border-border text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
+                    >
+                      Sign in
+                    </Link>
+                  )}
                   <Link
                     to="/jobs"
                     search={{ q: "", loc: "" }}
                     onClick={() => setOpen(false)}
-                    className="grid h-12 place-items-center rounded-full bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-sm font-bold text-white shadow-md shadow-primary/25 active:scale-[0.98]"
+                    className="grid h-12 place-items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-sm font-bold text-white shadow-md shadow-primary/25 active:scale-[0.98]"
                   >
                     Browse jobs
                   </Link>

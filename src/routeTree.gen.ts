@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CompaniesIndexRouteImport } from './routes/companies.index'
@@ -43,9 +45,19 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedJobsRoute = SavedJobsRouteImport.update({
@@ -94,7 +106,9 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
@@ -109,7 +123,9 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
@@ -125,7 +141,9 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
@@ -142,7 +160,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/how-it-works'
+    | '/login'
     | '/profile'
+    | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
@@ -157,7 +177,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/how-it-works'
+    | '/login'
     | '/profile'
+    | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
@@ -172,7 +194,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/how-it-works'
+    | '/login'
     | '/profile'
+    | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
@@ -188,7 +212,9 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SavedJobsRoute: typeof SavedJobsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CompaniesCompanyRoute: typeof CompaniesCompanyRoute
@@ -229,11 +255,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved-jobs': {
@@ -300,7 +340,9 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SavedJobsRoute: SavedJobsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CompaniesCompanyRoute: CompaniesCompanyRoute,

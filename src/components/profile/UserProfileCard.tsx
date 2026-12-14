@@ -9,18 +9,14 @@ export interface UserProfile {
   experience: string;
   location: string;
   skills: string[];
-  /** 0–100. Replaced later by API-calculated completeness. */
+  /** 0–100 */
   completeness: number;
 }
 
-/** DEMO PROFILE — sample values only, replaced later by `GET /api/profile`. */
-export const demoProfile: UserProfile = {
-  name: "Aman Alam",
-  role: "Data Analyst",
-  experience: "Fresher",
-  location: "Hyderabad",
-  skills: ["Python", "SQL", "Power BI", "Excel", "Pandas"],
-  completeness: 80,
+/** 0–100: how much of the profile is filled in. */
+export const profileCompleteness = (p: Omit<UserProfile, "completeness">) => {
+  const parts = [p.name, p.role, p.experience, p.location].filter((x) => x.trim()).length;
+  return Math.round(((parts + (p.skills.length >= 3 ? 1 : p.skills.length / 3)) / 5) * 100);
 };
 
 const initials = (name: string) =>
@@ -32,14 +28,15 @@ const initials = (name: string) =>
     .join("");
 
 export function UserProfileCard({
-  profile = demoProfile,
+  profile,
   onEdit,
   className,
 }: {
-  profile?: UserProfile;
+  profile: UserProfile;
   onEdit?: () => void;
   className?: string;
 }) {
+  const empty = (v: string, fallback: string) => v.trim() || fallback;
   const pct = Math.max(0, Math.min(100, Math.round(profile.completeness)));
 
   return (
@@ -61,23 +58,23 @@ export function UserProfileCard({
           aria-hidden="true"
           className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-accent text-lg font-semibold text-accent-foreground"
         >
-          {initials(profile.name)}
+          {initials(profile.name) || "?"}
         </span>
         <div className="min-w-0">
           <h2 className="truncate text-xl font-semibold tracking-tight text-foreground">
             {profile.name}
           </h2>
           <p className="mt-0.5 truncate text-sm font-medium text-foreground/80">
-            {profile.role}
+            {empty(profile.role, "Add your role")}
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              {profile.location}
+              {empty(profile.location, "Location")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-              {profile.experience}
+              {empty(profile.experience, "Experience")}
             </span>
           </p>
         </div>
@@ -87,6 +84,9 @@ export function UserProfileCard({
         <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           Skills
         </h3>
+        {profile.skills.length === 0 && (
+          <p className="mt-3 text-sm text-muted-foreground">No skills added yet.</p>
+        )}
         <ul className="mt-3 flex flex-wrap gap-2">
           {profile.skills.map((s) => (
             <li
@@ -121,10 +121,12 @@ export function UserProfileCard({
         </div>
       </div>
 
-      <Button variant="outline" className="mt-6 w-full" onClick={onEdit}>
-        <Pencil className="h-4 w-4" aria-hidden="true" />
-        Edit Profile
-      </Button>
+      {onEdit && (
+        <Button variant="outline" className="mt-6 w-full" onClick={onEdit}>
+          <Pencil className="h-4 w-4" aria-hidden="true" />
+          Edit Profile
+        </Button>
+      )}
     </article>
   );
 }

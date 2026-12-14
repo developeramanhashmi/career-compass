@@ -32,7 +32,7 @@ export const Route = createFileRoute("/saved-jobs")({
 });
 
 function SavedJobsPage() {
-  const { savedIds, hydrated } = useSavedJobs();
+  const { savedIds, hydrated, synced } = useSavedJobs();
   const [activeJob, setActiveJob] = useState<Job | null>(null);
 
   const savedQuery = useQuery({
@@ -49,9 +49,22 @@ function SavedJobsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Saved jobs
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Saved on this device. Sign-in based syncing arrives in a later phase.
-        </p>
+        {synced ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Synced to your account — available on every device.
+          </p>
+        ) : (
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-border bg-secondary/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">
+              Saved on this device only. Sign in to keep them on your phone and laptop.
+            </p>
+            <Button asChild size="sm" className="shrink-0 rounded-full">
+              <Link to="/login" search={{ mode: "signup", next: "/saved-jobs" }}>
+                Create free account
+              </Link>
+            </Button>
+          </div>
+        )}
       </header>
 
       <div className="mt-8">
