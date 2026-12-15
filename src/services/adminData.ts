@@ -34,7 +34,8 @@ export interface AdminCompany {
   last_crawl_count: number | null;
 }
 
-export type AtsProvider = "greenhouse" | "lever" | "ashby" | "smartrecruiters";
+export type AtsProvider = "greenhouse" | "lever" | "ashby" | "smartrecruiters" | "workday";
+export type CrawlGroup = "boards" | "workday";
 
 export interface AdminJob {
   id: string;
@@ -145,6 +146,10 @@ export interface CrawlCompanySummary {
 export interface CrawlRun {
   id: number;
   trigger: "manual" | "schedule";
+  /** Added by phase7_workday.sql; older rows are "boards". */
+  crawl_group?: CrawlGroup;
+  /** Workday only: companies left for the next run (time budget). */
+  waiting?: number;
   status: "running" | "success" | "partial" | "failed";
   started_at: string;
   finished_at: string | null;
@@ -169,9 +174,11 @@ export async function listCrawlRuns(): Promise<CrawlRun[]> {
 }
 
 /** Starts the crawl-jobs Edge Function. Takes up to a couple of minutes. */
-export async function runCrawl(): Promise<CrawlRun | { error: string }> {
+export async function runCrawl(
+  group: CrawlGroup = "boards",
+): Promise<CrawlRun | { error: string }> {
   const { data, error } = await adminDb().functions.invoke("crawl-jobs", {
-    body: { trigger: "manual" },
+    body: { trigger: "manual", group },
   });
   if (error) {
     let message = error.message;

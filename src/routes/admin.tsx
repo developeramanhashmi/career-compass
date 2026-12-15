@@ -49,6 +49,7 @@ import {
   listAdminJobs,
   listCrawlRuns,
   runCrawl,
+  type CrawlGroup,
   setJobStatus,
   type AdminCompany,
   type AdminJob,
@@ -58,10 +59,7 @@ import {
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: false },
   head: () => ({
-    meta: [
-      { title: "Admin — JobsScope" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Admin — JobsScope" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: AdminPage,
 });
@@ -104,7 +102,15 @@ function AdminPage() {
   );
 }
 
-function Notice({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
+function Notice({
+  title,
+  text,
+  action,
+}: {
+  title: string;
+  text: string;
+  action?: React.ReactNode;
+}) {
   return (
     <div className="mx-auto max-w-md rounded-2xl border border-border bg-background p-8 text-center shadow-card">
       <h1 className="text-lg font-semibold">{title}</h1>
@@ -187,10 +193,7 @@ function AdminGate({ session }: { session: Session }) {
   return <Dashboard email={session.user.email ?? ""} onSignOut={signOut} />;
 }
 
-type Pending =
-  | { kind: "job"; item: AdminJob }
-  | { kind: "company"; item: AdminCompany }
-  | null;
+type Pending = { kind: "job"; item: AdminJob } | { kind: "company"; item: AdminCompany } | null;
 
 function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void }) {
   const qc = useQueryClient();
@@ -201,9 +204,10 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
     open: false,
     job: null,
   });
-  const [companyDialog, setCompanyDialog] = useState<{ open: boolean; company: AdminCompany | null }>(
-    { open: false, company: null },
-  );
+  const [companyDialog, setCompanyDialog] = useState<{
+    open: boolean;
+    company: AdminCompany | null;
+  }>({ open: false, company: null });
   const [toDelete, setToDelete] = useState<Pending>(null);
 
   const refresh = () => {
@@ -247,7 +251,12 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={<Zap className="h-4 w-4" />} label="Live on site" value={liveCount} tone="text-emerald-600" />
+        <Stat
+          icon={<Zap className="h-4 w-4" />}
+          label="Live on site"
+          value={liveCount}
+          tone="text-emerald-600"
+        />
         <Stat icon={<Briefcase className="h-4 w-4" />} label="All jobs" value={jobs.length} />
         <Stat
           icon={<EyeOff className="h-4 w-4" />}
@@ -321,7 +330,10 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-white hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-destructive text-white hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -341,21 +353,30 @@ function CrawlerPanel({
   onChanged: () => void;
 }) {
   const runsQ = useQuery({ queryKey: ["admin-crawl-runs"], queryFn: listCrawlRuns });
-  const [crawling, setCrawling] = useState(false);
+  const [crawling, setCrawling] = useState<CrawlGroup | null>(null);
   const [confirmDemo, setConfirmDemo] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const last = runsQ.data?.[0];
   const crawlCompanies = companies.filter((c) => c.crawl_enabled === true).length;
-  const autoLive = jobs.filter((j) => Boolean(j.source) && j.source !== "manual" && isJobLive(j)).length;
+  const workdayCompanies = companies.filter(
+    (c) => c.crawl_enabled === true && c.ats_provider === "workday",
+  ).length;
+  const autoLive = jobs.filter(
+    (j) => Boolean(j.source) && j.source !== "manual" && isJobLive(j),
+  ).length;
   const demoJobs = jobs.filter((j) => j.is_demo).length;
   const demoCompanies = companies.filter((c) => c.is_demo).length;
 
-  const crawlNow = async () => {
-    setCrawling(true);
-    const t = toast.loading("Fetching latest jobs… this can take up to 2 minutes");
+  const crawlNow = async (group: CrawlGroup) => {
+    setCrawling(group);
+    const t = toast.loading(
+      group === "workday"
+        ? "Reading Workday sites… up to 2 minutes"
+        : "Fetching latest jobs… this can take up to 2 minutes",
+    );
     try {
-      const res = await runCrawl();
+      const res = await runCrawl(group);
       if ("error" in res) {
         toast.error(res.error, { id: t });
       } else {
@@ -365,11 +386,13 @@ function CrawlerPanel({
             (failed ? ` · ${failed} companies failed` : ""),
           { id: t },
         );
+        if (res.waiting)
+          toast.info(`${res.waiting} Workday companies left – the next run picks them up`);
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Crawl failed", { id: t });
     } finally {
-      setCrawling(false);
+      setCrawling(null);
       void runsQ.refetch();
       onChanged();
     }
@@ -399,13 +422,14 @@ function CrawlerPanel({
           <div className="min-w-0">
             <p className="font-semibold">Automatic jobs</p>
             <p className="text-sm text-muted-foreground">
-              {crawlCompanies} companies · {autoLive} live jobs · runs every day at 6:00 AM
+              {crawlCompanies} companies · {autoLive} live jobs · daily at 6:00 AM
+              {workdayCompanies > 0 ? " · Workday every 3 hours" : ""}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {runsQ.isPending
                 ? "Loading last run…"
                 : last
-                  ? `Last run ${fmtDateTime(last.started_at)} (${last.trigger === "manual" ? "manual" : "daily"}) · ${statusLabel(last.status)} · ${last.jobs_found} found, ${last.jobs_added} new, ${last.jobs_closed} closed`
+                  ? `Last run ${fmtDateTime(last.started_at)} (${last.crawl_group === "workday" ? "Workday, " : ""}${last.trigger === "manual" ? "manual" : "automatic"}) · ${statusLabel(last.status)} · ${last.jobs_found} found, ${last.jobs_added} new, ${last.jobs_closed} closed`
                   : "No crawl yet. Press “Crawl now” to fetch the first jobs."}
             </p>
           </div>
@@ -417,13 +441,30 @@ function CrawlerPanel({
               Delete demo data
             </Button>
           )}
-          <Button onClick={crawlNow} disabled={crawling || crawlCompanies === 0}>
-            {crawling ? (
+          {workdayCompanies > 0 && (
+            <Button
+              variant="outline"
+              onClick={() => crawlNow("workday")}
+              disabled={crawling !== null}
+            >
+              {crawling === "workday" ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              )}
+              {crawling === "workday" ? "Reading Workday…" : `Crawl Workday (${workdayCompanies})`}
+            </Button>
+          )}
+          <Button
+            onClick={() => crawlNow("boards")}
+            disabled={crawling !== null || crawlCompanies === 0}
+          >
+            {crawling === "boards" ? (
               <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
               <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
             )}
-            {crawling ? "Crawling…" : "Crawl now"}
+            {crawling === "boards" ? "Crawling…" : "Crawl now"}
           </Button>
         </div>
       </div>
@@ -464,7 +505,10 @@ function CrawlerPanel({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={removeDemo} className="bg-destructive text-white hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={removeDemo}
+              className="bg-destructive text-white hover:bg-destructive/90"
+            >
               Delete demo data
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -475,10 +519,21 @@ function CrawlerPanel({
 }
 
 const statusLabel = (s: string) =>
-  s === "success" ? "all OK" : s === "partial" ? "some failed" : s === "failed" ? "failed" : "running";
+  s === "success"
+    ? "all OK"
+    : s === "partial"
+      ? "some failed"
+      : s === "failed"
+        ? "failed"
+        : "running";
 
 const fmtDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  new Date(iso).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 function Stat({
   icon,
@@ -503,7 +558,9 @@ function Stat({
 }
 
 const fmtDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  iso
+    ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    : "—";
 
 function JobsPanel({
   jobs,
@@ -532,7 +589,12 @@ function JobsPanel({
 
   const filtered = jobs.filter((j) => {
     const term = search.trim().toLowerCase();
-    if (term && !`${j.title} ${companyName.get(j.company_id) ?? ""} ${j.location}`.toLowerCase().includes(term))
+    if (
+      term &&
+      !`${j.title} ${companyName.get(j.company_id) ?? ""} ${j.location}`
+        .toLowerCase()
+        .includes(term)
+    )
       return false;
     if (company && j.company_id !== company) return false;
     if (show === "live" && !isJobLive(j)) return false;
@@ -607,7 +669,9 @@ function JobsPanel({
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="truncate font-medium">{job.title}</p>
                   {live ? (
-                    <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">Live</Badge>
+                    <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+                      Live
+                    </Badge>
                   ) : (
                     <Badge variant="secondary">Hidden</Badge>
                   )}
@@ -619,8 +683,8 @@ function JobsPanel({
                   )}
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {companyName.get(job.company_id) ?? job.company_id} · {job.location || "—"} · Posted{" "}
-                  {fmtDate(job.posted_at)} · Deadline {fmtDate(job.application_deadline)}
+                  {companyName.get(job.company_id) ?? job.company_id} · {job.location || "—"} ·
+                  Posted {fmtDate(job.posted_at)} · Deadline {fmtDate(job.application_deadline)}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -637,7 +701,12 @@ function JobsPanel({
                     <ExternalLink className="h-4 w-4" />
                   </a>
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => onEdit(job)} aria-label="Edit job">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onEdit(job)}
+                  aria-label="Edit job"
+                >
                   <Pencil className="h-4 w-4" />
                 </Button>
                 <Button
@@ -699,8 +768,12 @@ function CompaniesPanel({
         </Button>
       </div>
 
-      {loading && <p className="p-8 text-center text-sm text-muted-foreground">Loading companies…</p>}
-      {error && <p className="p-8 text-center text-sm text-destructive">Could not load companies.</p>}
+      {loading && (
+        <p className="p-8 text-center text-sm text-muted-foreground">Loading companies…</p>
+      )}
+      {error && (
+        <p className="p-8 text-center text-sm text-destructive">Could not load companies.</p>
+      )}
 
       <ul className="divide-y divide-border">
         {filtered.map((c) => {
@@ -731,7 +804,8 @@ function CompaniesPanel({
                     {c.industry || "—"} · {live} live / {total.length} jobs
                     {c.crawl_enabled && c.last_crawled_at && (
                       <>
-                        {" "}· last fetch {fmtDate(c.last_crawled_at)}{" "}
+                        {" "}
+                        · last fetch {fmtDate(c.last_crawled_at)}{" "}
                         {c.last_crawl_status === "ok" ? (
                           <span className="text-emerald-600">✓</span>
                         ) : (
@@ -750,7 +824,12 @@ function CompaniesPanel({
                     View
                   </Link>
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => onEdit(c)} aria-label="Edit company">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onEdit(c)}
+                  aria-label="Edit company"
+                >
                   <Pencil className="h-4 w-4" />
                 </Button>
                 <Button

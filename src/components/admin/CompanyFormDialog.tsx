@@ -13,7 +13,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, NativeSelect, isHttpUrl, slugify } from "@/components/admin/fields";
-import { saveCompany, type AdminCompany, type AtsProvider, type CompanyInput } from "@/services/adminData";
+import {
+  saveCompany,
+  type AdminCompany,
+  type AtsProvider,
+  type CompanyInput,
+} from "@/services/adminData";
 
 const EMPTY: CompanyInput = {
   id: "",
@@ -36,6 +41,10 @@ const ATS_OPTIONS = [
   { value: "lever", label: "Lever (jobs.lever.co/…)" },
   { value: "ashby", label: "Ashby (jobs.ashbyhq.com/…)" },
   { value: "smartrecruiters", label: "SmartRecruiters (jobs.smartrecruiters.com/…)" },
+  {
+    value: "workday",
+    label: "Workday (tenant.wd5.myworkdayjobs.com/Site) – board: tenant.wd5.Site",
+  },
 ];
 
 const initials = (name: string) =>
@@ -111,14 +120,23 @@ export function CompanyFormDialog({
       toast.error("Job board name can only have letters, numbers, - _ and .");
       return;
     }
-    if (!clean.name) { toast.error("Company name is required"); return; }
-    if (!clean.id) { toast.error("Company ID is required"); return; }
+    if (!clean.name) {
+      toast.error("Company name is required");
+      return;
+    }
+    if (!clean.id) {
+      toast.error("Company ID is required");
+      return;
+    }
     for (const [label, url] of [
       ["Website", clean.website],
       ["Career page", clean.career_page],
       ["LinkedIn", clean.linkedin],
     ] as const) {
-      if (url && !isHttpUrl(url)) { toast.error(`${label} must start with https://`); return; }
+      if (url && !isHttpUrl(url)) {
+        toast.error(`${label} must start with https://`);
+        return;
+      }
     }
     setSaving(true);
     try {
