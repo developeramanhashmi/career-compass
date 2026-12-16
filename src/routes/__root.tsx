@@ -154,6 +154,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "JobsScope" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "google-site-verification", content: "W4YBjl6O1XJN0g27XUQjFvZYwCNM8f-Eyf3xk5V5zI0" },
+      { name: "msvalidate.01", content: "7B72A89B8A5B985523D8BAA475964C2C" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
