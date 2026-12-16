@@ -83,14 +83,35 @@ export async function listAdminCompanies(): Promise<AdminCompany[]> {
   return (data ?? []) as AdminCompany[];
 }
 
+/** Supabase sends at most 1,000 rows per request, so jobs are loaded page by page. */
+const ADMIN_PAGE_ROWS = 1000;
+const ADMIN_MAX_JOBS = 30_000;
+
 export async function listAdminJobs(): Promise<AdminJob[]> {
-  const { data, error } = await adminDb()
-    .from("jobs")
-    .select("*")
-    .order("posted_at", { ascending: false })
-    .limit(2000);
-  if (error) fail("Could not load jobs", error.message);
-  return (data ?? []) as AdminJob[];
+  const page = (from: number, withCount = false) =>
+    adminDb()
+      .from("jobs")
+      .select("*", withCount ? { count: "exact" } : undefined)
+      .order("posted_at", { ascending: false })
+      .order("id", { ascending: true }) // stable order so pages never overlap or skip
+      .range(from, from + ADMIN_PAGE_ROWS - 1);
+
+  const first = await page(0, true);
+  if (first.error) fail("Could not load jobs", first.error.message);
+  const rows = [...((first.data ?? []) as AdminJob[])];
+  const total = Math.min(first.count ?? rows.length, ADMIN_MAX_JOBS);
+
+  // Remaining pages in parallel (a few at a time) to keep the admin panel fast.
+  const starts: number[] = [];
+  for (let from = ADMIN_PAGE_ROWS; from < total; from += ADMIN_PAGE_ROWS) starts.push(from);
+  for (let i = 0; i < starts.length; i += 4) {
+    const results = await Promise.all(starts.slice(i, i + 4).map((from) => page(from)));
+    for (const r of results) {
+      if (r.error) fail("Could not load jobs", r.error.message);
+      rows.push(...((r.data ?? []) as AdminJob[]));
+    }
+  }
+  return rows;
 }
 
 export async function saveCompany(input: CompanyInput, isNew: boolean) {
