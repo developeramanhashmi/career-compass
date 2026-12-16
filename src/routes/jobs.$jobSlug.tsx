@@ -73,7 +73,7 @@ function JobGone() {
         openings waiting.
       </p>
       <Button asChild size="lg" className="mt-6 rounded-full">
-        <Link to="/jobs" search={{ q: "", loc: "" }}>
+        <Link to="/jobs" search={{}}>
           Browse open jobs
         </Link>
       </Button>
@@ -110,7 +110,7 @@ function JobPage() {
         <div className="relative mx-auto max-w-5xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
           <Link
             to="/jobs"
-            search={{ q: "", loc: "" }}
+            search={{}}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

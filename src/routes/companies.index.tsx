@@ -24,7 +24,9 @@ export const Route = createFileRoute("/companies/")({
         property: "og:description",
         content: "Browse tracked companies and their currently open roles.",
       },
+      { property: "og:url", content: "https://jobsscope.in/companies" },
     ],
+    links: [{ rel: "canonical", href: "https://jobsscope.in/companies" }],
   }),
   component: CompaniesPage,
 });

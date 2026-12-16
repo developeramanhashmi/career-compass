@@ -1,0 +1,81 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { listCompanies, listVisibleJobs } from "@/services/jobService";
+import { SITE_URL } from "@/lib/job-seo";
+import { CITY_PAGES, ROLE_PAGES, landingCounts, landingPath } from "@/lib/landing-pages";
+
+// /llms.txt — a plain-text guide to the site for AI assistants (ChatGPT, Perplexity, Gemini, Claude).
+// Built from live data, so the counts match what visitors see.
+export const Route = createFileRoute("/llms.txt")({
+  staticData: { sitemap: false },
+  server: {
+    handlers: {
+      GET: async () => {
+        const [jobs, companies] = await Promise.all([
+          listVisibleJobs().catch(() => []),
+          listCompanies().catch(() => []),
+        ]);
+        const counts = landingCounts(jobs);
+        const today = new Date().toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "Asia/Kolkata",
+        });
+        const n = (v: number) => v.toLocaleString("en-IN");
+        const pageLines = (pages: typeof CITY_PAGES) =>
+          pages
+            .filter((p) => (counts[landingPath(p)] ?? 0) > 0)
+            .map(
+              (p) =>
+                `- [${p.heading}](${SITE_URL}${landingPath(p)}): ${n(counts[landingPath(p)] ?? 0)} open jobs. ${p.intro}`,
+            );
+        const hiring = companies
+          .filter((c) => c.activeJobsCount > 0)
+          .sort((a, b) => b.activeJobsCount - a.activeJobsCount)
+          .slice(0, 40)
+          .map(
+            (c) =>
+              `- [${c.name} jobs](${SITE_URL}/companies/${c.id}): ${n(c.activeJobsCount)} open roles${c.industry ? ` (${c.industry})` : ""}`,
+          );
+
+        const body = [
+          "# JobsScope",
+          "",
+          `> JobsScope (${SITE_URL}) is a free job search website for India. It collects job openings directly from the official career pages of companies and links every job to the employer's own application page. As of ${today} it lists ${n(jobs.length)} open jobs from ${n(companies.filter((c) => c.activeJobsCount > 0).length)} companies.`,
+          "",
+          "Key facts:",
+          "- Only jobs published by companies on their own career sites are listed; no posts by individuals, recruiters or agencies.",
+          "- Listings are refreshed automatically every day. Jobs that are taken down are removed; jobs without a closing date are hidden 30 days after they first appear.",
+          "- JobsScope does not collect applications and never charges job seekers. Users apply on the employer's website.",
+          "- Coverage focuses on India: major cities and remote roles.",
+          "",
+          "## Main pages",
+          `- [Search all jobs](${SITE_URL}/jobs): filter by keyword, city, experience, job type, work mode and domain.`,
+          `- [Companies](${SITE_URL}/companies): every company tracked, with open job counts.`,
+          `- [How JobsScope works](${SITE_URL}/how-it-works): how jobs are collected and kept fresh.`,
+          `- [About](${SITE_URL}/about)`,
+          "",
+          "## Jobs by city",
+          ...pageLines(CITY_PAGES),
+          "",
+          "## Jobs by role",
+          ...pageLines(ROLE_PAGES),
+          "",
+          "## Companies hiring the most",
+          ...hiring,
+          "",
+          "## Optional",
+          `- [Sitemap with every open job](${SITE_URL}/sitemap.xml)`,
+          "",
+        ].join("\n");
+
+        return new Response(body, {
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "public, max-age=3600",
+          },
+        });
+      },
+    },
+  },
+});

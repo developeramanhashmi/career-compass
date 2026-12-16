@@ -5,7 +5,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Button } from "@/components/ui/button";
 import { JobCard } from "@/components/jobs/JobCard";
 import { EmptyState } from "@/components/common/states";
-import { SITE_URL } from "@/lib/job-seo";
+import { SITE_URL, jobPath } from "@/lib/job-seo";
 import {
   CITY_PAGES,
   ROLE_PAGES,
@@ -27,6 +27,12 @@ const JobDetailsModal = lazy(() =>
 
 const SHOW = 30;
 
+const KEEP_CAPS = /^(Python|Java|React|DevOps|UI\/UX|HR)\b/;
+/** "Jobs for freshers" → "jobs for freshers" for use inside a sentence; keeps "Python jobs". */
+export const inSentence = (heading: string) =>
+  KEEP_CAPS.test(heading) ? heading : heading.charAt(0).toLowerCase() + heading.slice(1);
+
+
 export interface LandingData {
   kind: LandingKind;
   slug: string;
@@ -34,6 +40,10 @@ export interface LandingData {
   companies: number;
   jobs: Job[];
   counts: Record<string, number>;
+  /** Companies with the most open jobs on this page, biggest first. */
+  topCompanies: { id: string; name: string; count: number }[];
+  /** Day the numbers were counted, e.g. "16 December 2026". */
+  updatedOn: string;
 }
 
 /** Loader for /jobs/in/$city and /jobs/role/$role. Returns null when the page doesn't exist. */
@@ -44,14 +54,57 @@ export async function loadLanding(kind: LandingKind, slug: string): Promise<Land
   const matched = all
     .filter(page.match)
     .sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  const perCompany = new Map<string, { id: string; name: string; count: number }>();
+  for (const j of matched) {
+    const c = perCompany.get(j.companyId) ?? { id: j.companyId, name: j.companyName, count: 0 };
+    c.count += 1;
+    perCompany.set(j.companyId, c);
+  }
   return {
     kind,
     slug: page.slug,
     total: matched.length,
-    companies: new Set(matched.map((j) => j.companyId)).size,
+    companies: perCompany.size,
     jobs: matched.slice(0, SHOW),
     counts: landingCounts(all),
+    topCompanies: [...perCompany.values()].sort((a, b) => b.count - a.count).slice(0, 8),
+    updatedOn: new Date().toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }),
   };
+}
+
+/** Short questions and answers for the page. Shown on the page and given to search engines. */
+export function landingFaqs(data: LandingData, page: LandingPage): { q: string; a: string }[] {
+  const what = inSentence(page.heading);
+  const subject = page.kind === "role" ? `${what} in India` : what;
+  const top = data.topCompanies.slice(0, 5).map((c) => c.name);
+  const faqs = [
+    {
+      q: `How many ${subject} are open right now?`,
+      a: `As of ${data.updatedOn}, JobsScope lists ${data.total.toLocaleString("en-IN")} open ${subject} from ${data.companies} companies. The list is refreshed every day from the companies' own career pages.`,
+    },
+  ];
+  if (top.length) {
+    faqs.push({
+      q: `Which companies are hiring for ${subject}?`,
+      a: `The companies with the most openings here right now are ${top.join(", ")}. Every company on JobsScope posts these roles on its official careers site.`,
+    });
+  }
+  faqs.push(
+    {
+      q: `How do I apply for these jobs?`,
+      a: `Open a job and press Apply. You go straight to the employer's own application page. JobsScope does not collect applications and never charges a fee.`,
+    },
+    {
+      q: `Are these jobs posted by recruiters or agencies?`,
+      a: `No. JobsScope only lists roles that companies publish on their own career pages, not posts by individuals or third-party agencies.`,
+    },
+  );
+  return faqs;
 }
 
 export function landingHead(data: LandingData | undefined) {
@@ -61,8 +114,9 @@ export function landingHead(data: LandingData | undefined) {
   const title = `${count}${page.heading}${page.kind === "role" ? " in India" : ""} — JobsScope`;
   const description =
     data.total > 0
-      ? `${data.total} open ${page.heading.toLowerCase()} from ${data.companies} companies, updated daily. ${page.intro}`
+      ? `${data.total.toLocaleString("en-IN")} open ${inSentence(page.heading)} from ${data.companies} companies, updated daily. ${page.intro}`
       : page.intro;
+  const faqs = landingFaqs(data, page);
   const url = `${SITE_URL}${landingPath(page)}`;
   return {
     meta: [
@@ -84,6 +138,35 @@ export function landingHead(data: LandingData | undefined) {
           ],
         },
       },
+      ...(data.total > 0
+        ? [
+            {
+              "script:ld+json": {
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                name: page.heading,
+                numberOfItems: data.jobs.length,
+                itemListElement: data.jobs.map((job, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `${SITE_URL}${jobPath(job)}`,
+                  name: `${job.title} at ${job.companyName}`,
+                })),
+              },
+            },
+            {
+              "script:ld+json": {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                mainEntity: faqs.map((f) => ({
+                  "@type": "Question",
+                  name: f.q,
+                  acceptedAnswer: { "@type": "Answer", text: f.a },
+                })),
+              },
+            },
+          ]
+        : []),
     ],
     links: [{ rel: "canonical", href: url }],
   };
@@ -123,12 +206,38 @@ export function LandingView({ data }: { data: LandingData }) {
             Home
           </Link>
           <span className="mx-1.5">/</span>
-          <Link to="/jobs" search={{ q: "", loc: "" }} className="hover:text-foreground">
+          <Link to="/jobs" search={{}} className="hover:text-foreground">
             Jobs
           </Link>
           <span className="mx-1.5">/</span>
           <span className="text-foreground">{page.heading}</span>
         </nav>
+
+        {data.total > 0 && (
+          <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            <strong className="text-foreground">
+              {data.total.toLocaleString("en-IN")} open {inSentence(page.heading)}
+            </strong>{" "}
+            from {data.companies} companies, as of {data.updatedOn}.
+            {data.topCompanies.length > 0 && (
+              <>
+                {" "}Top hiring:{" "}
+                {data.topCompanies.slice(0, 5).map((c, i, list) => (
+                  <span key={c.id}>
+                    <Link
+                      to="/companies/$company"
+                      params={{ company: c.id }}
+                      className="font-medium text-foreground underline-offset-2 hover:text-primary hover:underline"
+                    >
+                      {c.name}
+                    </Link>
+                    {i < list.length - 1 ? ", " : "."}
+                  </span>
+                ))}
+              </>
+            )}
+          </p>
+        )}
 
         {data.jobs.length === 0 ? (
           <EmptyState
@@ -136,7 +245,7 @@ export function LandingView({ data }: { data: LandingData }) {
             description="New jobs arrive every day. Meanwhile, browse all open jobs."
             action={
               <Button asChild variant="outline">
-                <Link to="/jobs" search={{ q: "", loc: "" }}>
+                <Link to="/jobs" search={{}}>
                   Browse all jobs
                 </Link>
               </Button>
@@ -162,7 +271,23 @@ export function LandingView({ data }: { data: LandingData }) {
           </>
         )}
 
-        <BrowseLinks counts={data.counts} current={landingPath(page)} className="mt-12" />
+        {data.total > 0 && (
+          <section aria-labelledby="landing-faq" className="mt-12 rounded-3xl border border-border bg-card p-5 sm:p-6">
+            <h2 id="landing-faq" className="text-lg font-bold text-foreground">
+              Common questions
+            </h2>
+            <dl className="mt-4 space-y-4">
+              {landingFaqs(data, page).map((f) => (
+                <div key={f.q}>
+                  <dt className="text-sm font-semibold text-foreground">{f.q}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <BrowseLinks counts={data.counts} current={landingPath(page)} className="mt-8" />
       </div>
 
       {activeJob && (

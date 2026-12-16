@@ -58,19 +58,20 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "JobsScope | Jobs from verified employers" },
+      { title: "JobsScope — Fresh jobs in India, direct from company career pages" },
       {
         name: "description",
         content:
-          "JobsScope connects job seekers with verified employers across India. Free for job seekers, clear salaries and fresh listings.",
+          "Search fresh jobs in India collected daily from the official career pages of top companies. Free for job seekers, and you apply directly on the employer's site.",
       },
-      { property: "og:title", content: "JobsScope | Jobs from verified employers" },
+      { property: "og:title", content: "JobsScope — Fresh jobs in India, direct from company career pages" },
       {
         property: "og:description",
         content: "Verified employers, clear salaries, fresh listings. Free for job seekers.",
       },
       { property: "og:url", content: "https://jobsscope.in/" },
     ],
+    links: [{ rel: "canonical", href: "https://jobsscope.in/" }],
   }),
   component: Home,
 });
@@ -719,7 +720,7 @@ function Home() {
 
               <Link
                 to="/jobs"
-                search={{ q: "", loc: "" }}
+                search={{}}
                 className="flex items-center justify-center gap-1.5 border-t border-white/10 py-3.5 text-sm font-bold text-white/85 transition-colors hover:bg-white/[0.06] hover:text-white"
               >
                 See all {allJobs.data?.total ?? ""} jobs{" "}
@@ -903,7 +904,7 @@ function Home() {
             subtitle="Recently posted roles. Every listing has an expiry date."
             action={
               <Button asChild variant="outline" className="rounded-full">
-                <Link to="/jobs" search={{ q: "", loc: "" }}>
+                <Link to="/jobs" search={{}}>
                   Browse all jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
@@ -1008,7 +1009,7 @@ function Home() {
               <>
                 <Link
                   to="/jobs"
-                  search={{ q: "", loc: "" }}
+                  search={{}}
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.25_0.07_260)] transition-transform hover:scale-[1.03]"
                 >
                   Start searching <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1126,7 +1127,7 @@ function Home() {
             <div className="relative mt-8 flex flex-wrap gap-3">
               <Link
                 to="/jobs"
-                search={{ q: "", loc: "" }}
+                search={{}}
                 className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.3_0.08_205)] transition-transform hover:scale-[1.03]"
               >
                 Explore jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />

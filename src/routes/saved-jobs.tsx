@@ -19,12 +19,13 @@ export const Route = createFileRoute("/saved-jobs")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Saved Jobs — JobScope" },
+      { title: "Saved Jobs — JobsScope" },
+      { name: "robots", content: "noindex" },
       {
         name: "description",
-        content: "Every job you bookmarked on JobScope, kept in one place on this device.",
+        content: "Every job you bookmarked on JobsScope, kept in one place on this device.",
       },
-      { property: "og:title", content: "Saved Jobs — JobScope" },
+      { property: "og:title", content: "Saved Jobs — JobsScope" },
       { property: "og:description", content: "Your bookmarked roles, ready to revisit." },
     ],
   }),
@@ -77,7 +78,7 @@ function SavedJobsPage() {
             description="Save jobs you are interested in and come back to them later."
             action={
               <Button asChild>
-                <Link to="/jobs" search={{ q: "", loc: "" }}>
+                <Link to="/jobs" search={{}}>
                   Explore Jobs
                 </Link>
               </Button>

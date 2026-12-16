@@ -5,18 +5,20 @@ export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "About JobScope — simpler job discovery" },
+      { title: "About JobsScope — simpler job discovery" },
       {
         name: "description",
         content:
-          "JobScope brings openings from many company career pages into one searchable interface, so job seekers stop checking hundreds of sites.",
+          "JobsScope brings openings from many company career pages into one searchable interface, so job seekers stop checking hundreds of sites.",
       },
-      { property: "og:title", content: "About JobScope" },
+      { property: "og:title", content: "About JobsScope" },
       {
         property: "og:description",
         content: "Our mission, what we do, and how job data is collected.",
       },
+      { property: "og:url", content: "https://jobsscope.in/about" },
     ],
+    links: [{ rel: "canonical", href: "https://jobsscope.in/about" }],
   }),
   component: AboutPage,
 });
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/about")({
 const SECTIONS = [
   {
     title: "Our Mission",
-    body: "Finding a good job should not require checking hundreds of company career pages every day. JobScope exists to remove that repetitive work so people can spend their energy on preparing and applying instead of searching.",
+    body: "Finding a good job should not require checking hundreds of company career pages every day. JobsScope exists to remove that repetitive work so people can spend their energy on preparing and applying instead of searching.",
   },
   {
     title: "What We Do",
@@ -36,7 +38,7 @@ const SECTIONS = [
   },
   {
     title: "Why Official Career Pages Matter",
-    body: "The employer's own site holds the most accurate and current version of a role, and applications submitted there reach the hiring team directly. JobScope always sends you to that page instead of collecting applications itself, which also means no fees, no re-posting and no stale duplicates.",
+    body: "The employer's own site holds the most accurate and current version of a role, and applications submitted there reach the hiring team directly. JobsScope always sends you to that page instead of collecting applications itself, which also means no fees, no re-posting and no stale duplicates.",
   },
 ];
 
@@ -45,7 +47,7 @@ function AboutPage() {
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          About JobScope
+          About JobsScope
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
           A job discovery platform built around one idea: many companies, one search.
@@ -70,14 +72,14 @@ function AboutPage() {
       </section>
 
       <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-        Disclaimer: JobScope is not an employer or a recruitment agency. Job information is
+        Disclaimer: JobsScope is not an employer or a recruitment agency. Job information is
         aggregated from company career pages. Please verify details on the employer's official
         website before applying. All jobs and companies shown in this build are sample data.
       </p>
 
       <div className="mt-10">
         <Button asChild>
-          <Link to="/jobs" search={{ q: "", loc: "" }}>
+          <Link to="/jobs" search={{}}>
             Explore Jobs
           </Link>
         </Button>

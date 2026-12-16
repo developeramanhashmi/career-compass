@@ -6,21 +6,61 @@ export const Route = createFileRoute("/how-it-works")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "How JobScope Works — from career page to your search" },
+      { title: "How JobsScope Works — from career page to your search" },
       {
         name: "description",
         content:
-          "How JobScope discovers openings on company career pages, structures them, keeps them fresh and sends you to the official application.",
+          "How JobsScope discovers openings on company career pages, structures them, keeps them fresh and sends you to the official application.",
       },
-      { property: "og:title", content: "How JobScope Works" },
+      { property: "og:title", content: "How JobsScope Works" },
       {
         property: "og:description",
-        content: "Discover, organise, refresh, search, apply — the five steps behind JobScope.",
+        content: "Discover, organise, refresh, search, apply — the five steps behind JobsScope.",
+      },
+      { property: "og:url", content: "https://jobsscope.in/how-it-works" },
+      {
+        "script:ld+json": {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        },
       },
     ],
+    links: [{ rel: "canonical", href: "https://jobsscope.in/how-it-works" }],
   }),
   component: HowItWorksPage,
 });
+
+const FAQS = [
+  {
+    q: "Do I need an account to search?",
+    a: "No. Searching, filtering and viewing job details are open to everyone. Create a free account if you want to save jobs and see them on any device.",
+  },
+  {
+    q: "Where do the listings come from?",
+    a: "From the official career pages of companies tracked by the platform. Each listing links back to its source.",
+  },
+  {
+    q: "Why is some information missing?",
+    a: "Companies publish different levels of detail. When salary, deadline or work mode is not stated, we say so instead of guessing.",
+  },
+  {
+    q: "Does JobsScope handle my application?",
+    a: "No. You always apply on the employer's own website. JobsScope is a discovery service, not an employer or an agency.",
+  },
+  {
+    q: "Is JobsScope free?",
+    a: "Yes. Searching, saving and applying are free for job seekers. You apply on the company's own website, and JobsScope never charges you a fee.",
+  },
+  {
+    q: "How often are jobs updated?",
+    a: "Company career pages are checked automatically every day. Jobs that are taken down are removed, and jobs without a closing date are hidden 30 days after they first appear.",
+  },
+];
 
 const STEPS = [
   {
@@ -46,7 +86,7 @@ const STEPS = [
   {
     icon: ExternalLink,
     title: "You Apply",
-    body: "Applications happen directly on the company's official website. JobScope never sits between you and the employer.",
+    body: "Applications happen directly on the company's official website. JobsScope never sits between you and the employer.",
   },
 ];
 
@@ -55,7 +95,7 @@ function HowItWorksPage() {
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
       <header className="max-w-2xl">
         <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          How JobScope Works
+          How JobsScope Works
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
           A discovery layer over official company career pages. Here is what happens between a
@@ -81,24 +121,7 @@ function HowItWorksPage() {
       <section className="mt-14 rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <h2 className="text-lg font-semibold text-foreground">Common questions</h2>
         <dl className="mt-5 space-y-5">
-          {[
-            {
-              q: "Do I need an account to search?",
-              a: "No. Searching, filtering and viewing job details are open to everyone. Saved jobs are kept in your browser for now.",
-            },
-            {
-              q: "Where do the listings come from?",
-              a: "From the official career pages of companies tracked by the platform. Each listing links back to its source.",
-            },
-            {
-              q: "Why is some information missing?",
-              a: "Companies publish different levels of detail. When salary, deadline or work mode is not stated, we say so instead of guessing.",
-            },
-            {
-              q: "Does JobScope handle my application?",
-              a: "No. You always apply on the employer's own website. JobScope is a discovery service, not an employer or an agency.",
-            },
-          ].map((item) => (
+          {FAQS.map((item) => (
             <div key={item.q}>
               <dt className="text-sm font-semibold text-foreground">{item.q}</dt>
               <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.a}</dd>
@@ -109,7 +132,7 @@ function HowItWorksPage() {
 
       <div className="mt-10 flex flex-wrap gap-3">
         <Button asChild>
-          <Link to="/jobs" search={{ q: "", loc: "" }}>
+          <Link to="/jobs" search={{}}>
             Start searching
           </Link>
         </Button>

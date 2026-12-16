@@ -110,7 +110,7 @@ export function Navbar() {
         <div className="ml-auto flex items-center gap-1.5">
           <Link
             to="/jobs"
-            search={{ q: "", loc: "" }}
+            search={{}}
             aria-label="Search jobs"
             className={cn(
               "grid h-10 w-10 place-items-center rounded-full transition-colors md:hidden",
@@ -164,7 +164,7 @@ export function Navbar() {
           )}
           <Link
             to="/jobs"
-            search={{ q: "", loc: "" }}
+            search={{}}
             className={cn(
               "group hidden h-10 items-center gap-1.5 rounded-full px-5 text-sm font-bold transition-all sm:inline-flex",
               dark
@@ -322,7 +322,7 @@ export function Navbar() {
                   )}
                   <Link
                     to="/jobs"
-                    search={{ q: "", loc: "" }}
+                    search={{}}
                     onClick={() => setOpen(false)}
                     className="grid h-12 place-items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-sm font-bold text-white shadow-md shadow-primary/25 active:scale-[0.98]"
                   >

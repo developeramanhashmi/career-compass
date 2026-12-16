@@ -92,7 +92,7 @@ export function JobErrorState({ onRetry }: { onRetry?: () => void }) {
       description="This opportunity couldn't be opened. It may have been removed from the company's career page."
       action={
         <Button asChild variant="outline">
-          <Link to="/jobs" search={{ q: "", loc: "" }}>
+          <Link to="/jobs" search={{}}>
             Back to jobs
           </Link>
         </Button>

@@ -20,6 +20,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
+import { SITE_URL } from "@/lib/job-seo";
 
 function NotFoundComponent() {
   return (
@@ -84,7 +85,7 @@ function NotFoundComponent() {
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild size="lg">
-            <Link to="/jobs" search={{ q: "", loc: "" }}>
+            <Link to="/jobs" search={{}}>
               <Search className="h-4 w-4" aria-hidden="true" />
               Back to Jobs
             </Link>
@@ -145,17 +146,57 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "JobsScope — Jobs that match you, from companies that reply" },
+      { title: "JobsScope — Jobs posted directly by companies in India" },
       {
         name: "description",
         content:
-          "JobsScope matches you with verified companies hiring now. Build your profile once, see only relevant jobs, and track every application.",
+          "JobsScope collects fresh job openings from the official career pages of companies hiring in India. Search for free and apply on the employer's own site.",
       },
+      { name: "theme-color", content: "#1f3d72" },
       { property: "og:site_name", content: "JobsScope" },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "JobsScope — jobs posted directly by companies in India" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       { name: "google-site-verification", content: "W4YBjl6O1XJN0g27XUQjFvZYwCNM8f-Eyf3xk5V5zI0" },
       { name: "msvalidate.01", content: "7B72A89B8A5B985523D8BAA475964C2C" },
+      // Tells Google, Bing and AI assistants who runs the site and how to search it.
+      {
+        "script:ld+json": {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": `${SITE_URL}/#organization`,
+              name: "JobsScope",
+              url: `${SITE_URL}/`,
+              logo: `${SITE_URL}/logo-512.png`,
+              description:
+                "JobsScope is a free job search site for India that lists openings taken directly from companies' official career pages.",
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              name: "JobsScope",
+              url: `${SITE_URL}/`,
+              inLanguage: "en-IN",
+              publisher: { "@id": `${SITE_URL}/#organization` },
+              potentialAction: {
+                "@type": "SearchAction",
+                target: {
+                  "@type": "EntryPoint",
+                  urlTemplate: `${SITE_URL}/jobs?q={search_term_string}&loc=`,
+                },
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ],
+        },
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -166,6 +207,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/logo-512.png" },
     ],
   }),
   shellComponent: RootShell,

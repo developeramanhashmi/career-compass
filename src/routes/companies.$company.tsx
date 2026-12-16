@@ -22,9 +22,10 @@ const JobDetailsModal = lazy(() =>
 
 export const Route = createFileRoute("/companies/$company")({
   staticData: { sitemap: true },
+  // Loaded on the server too, so Google and AI crawlers see the company and its jobs in the HTML.
   loader: async ({ params }) => {
     const detail = await getCompany(params.company).catch(() => null);
-    return { name: detail?.company.name ?? null, openJobs: detail?.jobs.length ?? 0 };
+    return { name: detail?.company.name ?? null, openJobs: detail?.jobs.length ?? 0, detail };
   },
   head: ({ params, loaderData }) => {
     const name =
@@ -34,13 +35,36 @@ export const Route = createFileRoute("/companies/$company")({
         { title: `${name} jobs in India${loaderData?.openJobs ? ` (${loaderData.openJobs} open)` : ""} — JobsScope` },
         {
           name: "description",
-          content: `Open roles at ${name} discovered from their official career page, with direct links to apply.`,
+          content: loaderData?.openJobs
+            ? `${loaderData.openJobs} open jobs at ${name} in India, taken from ${name}'s official career page and updated daily. Apply directly on the company's site.`
+            : `Open roles at ${name} discovered from their official career page, with direct links to apply.`,
         },
         { property: "og:title", content: `${name} jobs — JobsScope` },
         {
           property: "og:description",
           content: `Current openings at ${name}, linked to the official career page.`,
         },
+        { property: "og:url", content: `https://jobsscope.in/companies/${params.company}` },
+        ...(loaderData?.detail
+          ? [
+              {
+                "script:ld+json": {
+                  "@context": "https://schema.org",
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "Home", item: "https://jobsscope.in/" },
+                    { "@type": "ListItem", position: 2, name: "Companies", item: "https://jobsscope.in/companies" },
+                    {
+                      "@type": "ListItem",
+                      position: 3,
+                      name: `${name} jobs`,
+                      item: `https://jobsscope.in/companies/${params.company}`,
+                    },
+                  ],
+                },
+              },
+            ]
+          : []),
       ],
       links: [{ rel: "canonical", href: `https://jobsscope.in/companies/${params.company}` }],
     };
@@ -50,11 +74,13 @@ export const Route = createFileRoute("/companies/$company")({
 
 function CompanyDetailsPage() {
   const { company: companyId } = Route.useParams();
+  const loaded = Route.useLoaderData();
   const [activeJob, setActiveJob] = useState<Job | null>(null);
 
   const detail = useQuery({
     queryKey: ["company", companyId],
     queryFn: () => getCompany(companyId),
+    initialData: loaded.detail ?? undefined,
   });
 
   if (detail.isLoading) {
@@ -178,7 +204,7 @@ function CompanyDetailsPage() {
               description="We re-check this career page regularly. Try browsing other companies meanwhile."
               action={
                 <Button asChild variant="outline">
-                  <Link to="/jobs" search={{ q: "", loc: "" }}>
+                  <Link to="/jobs" search={{}}>
                     Explore Jobs
                   </Link>
                 </Button>

@@ -41,10 +41,12 @@ interface JobsSearch {
 
 export const Route = createFileRoute("/jobs/")({
   staticData: { sitemap: true },
-  validateSearch: (search: Record<string, unknown>): JobsSearch => ({
-    q: typeof search["q"] === "string" ? (search["q"] as string) : "",
-    loc: typeof search["loc"] === "string" ? (search["loc"] as string) : "",
-  }),
+  // Empty values are left out so plain /jobs stays /jobs (no redirect, one clean URL for Google).
+  validateSearch: (search: Record<string, unknown>): JobsSearch => {
+    const q = typeof search["q"] === "string" ? (search["q"] as string) : "";
+    const loc = typeof search["loc"] === "string" ? (search["loc"] as string) : "";
+    return { ...(q ? { q } : {}), ...(loc ? { loc } : {}) };
+  },
   head: () => ({
     meta: [
       { title: "Search Jobs — JobsScope" },
@@ -58,7 +60,9 @@ export const Route = createFileRoute("/jobs/")({
         property: "og:description",
         content: "Filter thousands of openings by skill, experience, location and work mode.",
       },
+      { property: "og:url", content: "https://jobsscope.in/jobs" },
     ],
+    links: [{ rel: "canonical", href: "https://jobsscope.in/jobs" }],
   }),
   component: JobsPage,
 });
