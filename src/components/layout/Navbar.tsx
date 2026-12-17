@@ -21,6 +21,7 @@ import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { displayName, useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
+import { WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
 
 const links = [
   { to: "/jobs", label: "Jobs", icon: Briefcase },
@@ -290,6 +291,7 @@ export function Navbar() {
               </nav>
 
               <div className="mt-auto shrink-0 space-y-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <WhatsAppChannelCompact onClick={() => setOpen(false)} />
                 <div className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/50 p-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[oklch(0.64_0.12_188)]/15 text-[oklch(0.5_0.12_188)]">
                     <BadgeCheck className="h-5 w-5" aria-hidden="true" />

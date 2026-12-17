@@ -44,6 +44,7 @@ import { JobCardSkeletonList, JobsErrorState } from "@/components/common/states"
 import { CompanyAvatar } from "@/components/jobs/badges";
 import { listCompanies, listFeaturedJobs, listJobs } from "@/services/jobService";
 import { CONTACT } from "@/config/contact";
+import { WhatsAppChannelBanner } from "@/components/common/WhatsAppJoin";
 import { cn } from "@/lib/utils";
 import { relativeTime } from "@/lib/job-utils";
 import type { Company, Job } from "@/types";
@@ -1032,6 +1033,11 @@ function Home() {
             )}
           </div>
         </div>
+      </section>
+
+      {/* ========================= WHATSAPP CHANNEL ========================= */}
+      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+        <WhatsAppChannelBanner />
       </section>
 
       {/* ========================== WHY JOBSSCOPE ========================== */}

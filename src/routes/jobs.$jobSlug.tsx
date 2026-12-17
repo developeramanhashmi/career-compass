@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
+import { WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -212,6 +213,7 @@ function JobPage() {
               their website, JobsScope never asks you for money.
             </p>
           </div>
+          <WhatsAppChannelCompact className="mt-4" />
         </aside>
       </div>
 

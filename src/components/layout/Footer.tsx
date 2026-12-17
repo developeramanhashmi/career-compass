@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Facebook, Instagram, Linkedin, Mail, ShieldCh
 import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { CONTACT } from "@/config/contact";
+import { WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 
 type Column = { title: string; items: { label: string; to: string }[] };
 
@@ -44,6 +45,7 @@ const columns: Column[] = [
 
 const socialLinks = [
   { label: "Email", href: `mailto:${CONTACT.email}`, icon: Mail, placeholder: false },
+  { label: "WhatsApp Channel", href: CONTACT.whatsappChannel, icon: WhatsAppIcon, placeholder: true },
   { label: "LinkedIn", href: CONTACT.socials.linkedin, icon: Linkedin, placeholder: true },
   { label: "Instagram", href: CONTACT.socials.instagram, icon: Instagram, placeholder: true },
   { label: "Facebook", href: CONTACT.socials.facebook, icon: Facebook, placeholder: true },

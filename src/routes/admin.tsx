@@ -36,6 +36,7 @@ import { Field, NativeSelect } from "@/components/admin/fields";
 import { CompanyFormDialog } from "@/components/admin/CompanyFormDialog";
 import { JobFormDialog, JOB_STATUS_OPTIONS } from "@/components/admin/JobFormDialog";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
+import { WhatsAppPostPanel } from "@/components/admin/WhatsAppPostPanel";
 import { clearLiveCache } from "@/services/liveData";
 import {
   adminDb,
@@ -273,6 +274,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         <TabsList>
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
           <TabsTrigger value="companies">Companies</TabsTrigger>
+          <TabsTrigger value="whatsapp">WhatsApp post</TabsTrigger>
         </TabsList>
 
         <TabsContent value="jobs" className="mt-4">
@@ -299,6 +301,10 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             onEdit={(company) => setCompanyDialog({ open: true, company })}
             onDelete={(company) => setToDelete({ kind: "company", item: company })}
           />
+        </TabsContent>
+
+        <TabsContent value="whatsapp" className="mt-4">
+          <WhatsAppPostPanel jobs={jobs} companyName={companyName} />
         </TabsContent>
       </Tabs>
 
