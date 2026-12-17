@@ -38,7 +38,6 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobCardSkeletonList, JobsErrorState } from "@/components/common/states";
 import { CompanyAvatar } from "@/components/jobs/badges";
@@ -65,7 +64,10 @@ export const Route = createFileRoute("/")({
         content:
           "Search fresh jobs in India collected daily from the official career pages of top companies. Free for job seekers, and you apply directly on the employer's site.",
       },
-      { property: "og:title", content: "JobsScope — Fresh jobs in India, direct from company career pages" },
+      {
+        property: "og:title",
+        content: "JobsScope — Fresh jobs in India, direct from company career pages",
+      },
       {
         property: "og:description",
         content: "Verified employers, clear salaries, fresh listings. Free for job seekers.",
@@ -345,7 +347,7 @@ function AutoRail({
   return (
     <div
       ref={ref}
-      className="flex gap-4 overflow-x-auto px-4 pb-2 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
+      className="flex gap-3 overflow-x-auto px-4 pb-2 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
     >
       {loop.map((item, i) => (
         <CompanyJobsCard
@@ -375,10 +377,10 @@ function CompanyJobsCard({
   return (
     <article
       aria-hidden={hidden || undefined}
-      className="group flex w-[272px] shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:w-[320px]"
+      className="group flex w-[252px] shrink-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_oklch(0.2_0.02_260/0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover sm:w-[296px]"
     >
       {/* cover */}
-      <div className={cn("relative h-20 bg-gradient-to-br", theme)}>
+      <div className={cn("relative h-14 bg-gradient-to-br", theme)}>
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-30"
@@ -390,26 +392,26 @@ function CompanyJobsCard({
         <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[oklch(0.35_0.1_255)]">
           <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Verified
         </span>
-        <div className="absolute -bottom-6 left-4 rounded-2xl bg-card p-1 shadow-md">
+        <div className="absolute -bottom-5 left-3.5 rounded-xl bg-card p-0.5 shadow-md">
           <CompanyAvatar label={company.logo} />
         </div>
       </div>
 
       {/* body */}
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-8">
-        <h3 className="truncate text-base font-extrabold text-foreground">{company.name}</h3>
-        <p className="truncate text-xs text-muted-foreground">
+      <div className="flex flex-1 flex-col px-3.5 pb-3 pt-7">
+        <h3 className="truncate text-[15px] font-extrabold text-foreground">{company.name}</h3>
+        <p className="truncate text-[11.5px] text-muted-foreground">
           {[company.industry, company.headquarters].filter(Boolean).join(" · ")}
         </p>
 
-        <ul className="mt-3 flex-1 space-y-1.5">
+        <ul className="mt-2.5 flex-1 space-y-1">
           {jobs.slice(0, 3).map((job) => (
             <li key={job.id}>
               <button
                 type="button"
                 tabIndex={hidden ? -1 : undefined}
                 onClick={() => onOpenJob(job)}
-                className="flex w-full items-center gap-2 rounded-xl bg-secondary/60 px-3 py-2 text-left transition-colors hover:bg-accent"
+                className="flex w-full items-center gap-2 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-left transition-colors hover:bg-accent"
               >
                 <Briefcase className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
@@ -434,7 +436,7 @@ function CompanyJobsCard({
           )}
         </ul>
 
-        <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
+        <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-2.5">
           <span className="text-xs font-bold text-foreground">
             {company.activeJobsCount} open role{company.activeJobsCount === 1 ? "" : "s"}
           </span>
@@ -787,64 +789,46 @@ function Home() {
         />
       </section>
 
-      <section className="relative">
-        {/* ===================== COMPANIES HIRING (auto-scroll) ===================== */}
-        <div className="relative pb-14 pt-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-[oklch(0.95_0.05_150)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[oklch(0.42_0.12_155)]">
-                  <span className="relative flex h-2 w-2">
-                    <span className="js-ping absolute inline-flex h-full w-full rounded-full bg-[oklch(0.62_0.17_150)]" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[oklch(0.55_0.17_150)]" />
-                  </span>
-                  Hiring now
-                </span>
-                <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                  Top companies hiring
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Verified employers and their latest open roles.
-                </p>
-              </div>
-              <Link
-                to="/companies"
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-background px-4 py-2 text-xs font-bold text-foreground shadow-card transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
-              >
-                View all <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          {companyRail.length > 0 ? (
-            <div className="mt-7 space-y-4">
-              <AutoRail items={companyRail} onOpenJob={setActiveJob} />
-              {companyRail.length >= 4 && (
-                <div className="hidden md:block">
-                  <AutoRail items={[...companyRail].reverse()} onOpenJob={setActiveJob} reverse />
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="mx-auto mt-7 flex max-w-7xl gap-4 overflow-hidden px-4 sm:px-6 lg:px-8">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="h-[300px] w-[280px] shrink-0 animate-pulse rounded-3xl bg-secondary"
-                />
-              ))}
-            </div>
-          )}
+      {/* ===================== COMPANIES HIRING (auto-scroll) ===================== */}
+      <section className="relative py-10 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHead
+            eyebrow="Hiring now"
+            title="Top companies hiring"
+            subtitle="Verified employers and their latest open roles."
+            action={<ViewAll to="/companies">All companies</ViewAll>}
+          />
         </div>
+
+        {companyRail.length > 0 ? (
+          <div className="mt-6 space-y-3 sm:mt-8 sm:space-y-4">
+            <AutoRail items={companyRail} onOpenJob={setActiveJob} />
+            {companyRail.length >= 4 && (
+              <div className="hidden md:block">
+                <AutoRail items={[...companyRail].reverse()} onOpenJob={setActiveJob} reverse />
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="mx-auto mt-6 flex max-w-7xl gap-3 overflow-hidden px-4 sm:px-6 lg:px-8">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-[236px] w-[252px] shrink-0 animate-pulse rounded-2xl bg-secondary"
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ============================ CATEGORIES ============================ */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
         <SectionHead
+          eyebrow="Explore"
           title="Browse by category"
           subtitle="Jump straight to the kind of work you want."
         />
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3 lg:grid-cols-4">
           {CATEGORIES.map((c) => {
             const count = categoryCounts.data?.[c.label];
             return (
@@ -852,38 +836,23 @@ function Home() {
                 key={c.label}
                 type="button"
                 onClick={() => search(c.q)}
-                className="group relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-4 text-left shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover active:scale-[0.98] sm:min-h-[148px] sm:p-5"
+                className="group relative flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 text-left shadow-[0_1px_2px_oklch(0.2_0.02_260/0.04)] ring-1 ring-transparent transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-card-hover hover:ring-primary/10 active:scale-[0.98] sm:gap-3.5 sm:p-4"
               >
                 <span
-                  aria-hidden="true"
                   className={cn(
-                    "absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-60 blur-2xl transition-opacity group-hover:opacity-100",
+                    "grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11",
                     c.tint,
                   )}
-                />
-                <span className="relative flex items-start justify-between gap-2">
-                  <span
-                    className={cn(
-                      "grid h-11 w-11 shrink-0 place-items-center rounded-2xl transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12",
-                      c.tint,
-                    )}
-                  >
-                    <c.icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-                  </span>
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <ArrowRight
-                      className="h-4 w-4 -rotate-45 transition-transform group-hover:rotate-0"
-                      aria-hidden="true"
-                    />
-                  </span>
+                >
+                  <c.icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true" />
                 </span>
-                <span className="relative mt-4 block">
-                  <span className="block text-[15px] font-bold leading-snug text-foreground sm:text-base">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13.5px] font-bold leading-tight text-foreground sm:text-[15px]">
                     {c.label}
                   </span>
-                  <span className="mt-0.5 block text-xs font-medium text-muted-foreground">
+                  <span className="mt-0.5 block text-[11.5px] font-medium text-muted-foreground sm:text-xs">
                     {count === undefined ? (
-                      <span className="inline-block h-3 w-14 animate-pulse rounded bg-secondary align-middle" />
+                      <span className="inline-block h-2.5 w-12 animate-pulse rounded bg-secondary align-middle" />
                     ) : count > 0 ? (
                       `${count} open ${count === 1 ? "job" : "jobs"}`
                     ) : (
@@ -891,6 +860,10 @@ function Home() {
                     )}
                   </span>
                 </span>
+                <ChevronRight
+                  className="hidden h-4 w-4 shrink-0 text-muted-foreground/60 transition-all group-hover:translate-x-0.5 group-hover:text-primary sm:block"
+                  aria-hidden="true"
+                />
               </button>
             );
           })}
@@ -898,54 +871,65 @@ function Home() {
       </section>
 
       {/* ============================ FRESH JOBS ============================ */}
-      <section className="bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <SectionHead
-            title="Fresh jobs"
-            subtitle="Recently posted roles. Every listing has an expiry date."
-            action={
-              <Button asChild variant="outline" className="rounded-full">
-                <Link to="/jobs" search={{}}>
-                  Browse all jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            }
-          />
-          <div className="mt-8">
-            {featured.isLoading && <JobCardSkeletonList count={6} />}
-            {featured.isError && <JobsErrorState onRetry={() => featured.refetch()} />}
+      <section className="border-y border-border/60 bg-surface">
+        <div className="mx-auto max-w-7xl py-10 sm:px-6 sm:py-14 lg:px-8">
+          <div className="px-4 sm:px-0">
+            <SectionHead
+              eyebrow="Just in"
+              title="Fresh jobs"
+              subtitle="Recently posted roles. Every listing has an expiry date."
+              action={
+                <ViewAll to="/jobs" search={{}}>
+                  All jobs
+                </ViewAll>
+              }
+            />
+          </div>
+          <div className="mt-6 sm:mt-8">
+            {featured.isLoading && (
+              <div className="px-4 sm:px-0">
+                <JobCardSkeletonList count={3} />
+              </div>
+            )}
+            {featured.isError && (
+              <div className="px-4 sm:px-0">
+                <JobsErrorState onRetry={() => featured.refetch()} />
+              </div>
+            )}
             {featured.data && (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3 [&::-webkit-scrollbar]:hidden">
                 {featured.data.map((job) => (
-                  <JobCard key={job.id} job={job} onViewDetails={setActiveJob} />
+                  <div key={job.id} className="w-[86%] shrink-0 snap-start sm:w-auto">
+                    <JobCard job={job} onViewDetails={setActiveJob} />
+                  </div>
                 ))}
               </div>
+            )}
+            {featured.data && featured.data.length > 1 && (
+              <p className="mt-3 px-4 text-center text-[11px] font-medium text-muted-foreground sm:hidden">
+                Swipe for more →
+              </p>
             )}
           </div>
         </div>
       </section>
 
       {/* =========================== HOW IT WORKS =========================== */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[oklch(0.3_0.1_258)] via-[oklch(0.25_0.09_265)] to-[oklch(0.3_0.08_205)] p-5 text-white sm:rounded-[36px] sm:p-10">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-[oklch(0.22_0.07_265)] p-5 text-white sm:p-8 lg:p-10">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[oklch(0.6_0.15_255)] opacity-30 blur-3xl"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_20rem_at_0%_0%,oklch(0.5_0.18_268/0.45),transparent),radial-gradient(36rem_22rem_at_100%_100%,oklch(0.62_0.12_195/0.35),transparent)]"
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[oklch(0.7_0.12_188)] opacity-25 blur-3xl"
-          />
-
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white/80">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Simple and free
-              </span>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[oklch(0.85_0.11_188)]">
+                Simple and free
+              </p>
+              <h2 className="mt-1.5 text-[1.6rem] font-extrabold leading-tight tracking-tight sm:text-3xl">
                 How JobsScope works
               </h2>
-              <p className="mt-2 max-w-md text-sm text-white/70">
+              <p className="mt-1.5 max-w-md text-sm text-white/65">
                 {audience === "seekers"
                   ? "Real jobs from company career pages, in one place."
                   : "Your openings in front of job seekers, with zero extra work."}
@@ -954,7 +938,7 @@ function Home() {
             <div
               role="tablist"
               aria-label="Choose audience"
-              className="grid w-full grid-cols-2 rounded-full bg-white/10 p-1 backdrop-blur sm:inline-grid sm:w-auto"
+              className="grid w-full grid-cols-2 rounded-full bg-white/10 p-1 ring-1 ring-white/10 sm:inline-grid sm:w-auto"
             >
               {(
                 [
@@ -969,10 +953,10 @@ function Home() {
                   aria-selected={audience === tab.id}
                   onClick={() => setAudience(tab.id)}
                   className={cn(
-                    "whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition-all",
+                    "whitespace-nowrap rounded-full px-5 py-2 text-[13px] font-semibold transition-all",
                     audience === tab.id
-                      ? "bg-white text-[oklch(0.25_0.07_260)] shadow-lg"
-                      : "text-white/75 hover:text-white",
+                      ? "bg-white text-[oklch(0.25_0.07_260)] shadow"
+                      : "text-white/70 hover:text-white",
                   )}
                 >
                   {tab.label}
@@ -983,42 +967,44 @@ function Home() {
 
           <ol
             key={audience}
-            className="relative mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
+            className="relative mt-6 grid gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4"
           >
             {STEPS[audience].map((s, i) => (
               <li
                 key={s.title}
-                className="js-in group relative flex gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition-colors hover:bg-white/[0.1] sm:flex-col sm:gap-0 sm:p-5"
-                style={{ animationDelay: `${i * 0.08}s` }}
+                className="js-in flex items-start gap-3.5 bg-[oklch(0.24_0.07_265)] p-4 sm:flex-col sm:gap-0 sm:p-5"
+                style={{ animationDelay: `${i * 0.06}s` }}
               >
-                <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[oklch(0.86_0.11_188)] to-[oklch(0.75_0.12_220)] text-[oklch(0.22_0.07_260)] shadow-lg">
-                  <s.icon className="h-5 w-5" aria-hidden="true" />
-                  <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-white text-[10px] font-extrabold text-[oklch(0.25_0.07_260)] ring-2 ring-[oklch(0.27_0.09_259)]">
-                    {i + 1}
+                <span className="flex shrink-0 items-center gap-2.5">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[oklch(0.86_0.11_188)] to-[oklch(0.74_0.12_225)] text-[oklch(0.22_0.07_260)]">
+                    <s.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                  <span className="hidden text-[11px] font-bold tabular-nums tracking-wider text-white/40 sm:inline">
+                    0{i + 1}
                   </span>
                 </span>
                 <span className="min-w-0">
-                  <h3 className="text-base font-bold leading-snug sm:mt-4 sm:text-lg">{s.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-white/70">{s.body}</p>
+                  <h3 className="text-[15px] font-bold leading-snug sm:mt-4">{s.title}</h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-white/65">{s.body}</p>
                 </span>
               </li>
             ))}
           </ol>
 
-          <div className="relative mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+          <div className="relative mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row">
             {audience === "seekers" ? (
               <>
                 <Link
                   to="/jobs"
                   search={{}}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.25_0.07_260)] transition-transform hover:scale-[1.03]"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[oklch(0.25_0.07_260)] transition-transform hover:scale-[1.02]"
                 >
                   Start searching <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/login"
                   search={{ mode: "signup", next: "/profile" }}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white ring-1 ring-white/25 transition-colors hover:bg-white/10"
                 >
                   Create free account
                 </Link>
@@ -1026,7 +1012,7 @@ function Home() {
             ) : (
               <a
                 href={`mailto:${CONTACT.email}?subject=Add%20our%20career%20page%20to%20JobsScope`}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.25_0.07_260)] transition-transform hover:scale-[1.03]"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[oklch(0.25_0.07_260)] transition-transform hover:scale-[1.02]"
               >
                 Send us your career page <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -1035,40 +1021,42 @@ function Home() {
         </div>
       </section>
 
-      {/* ========================= WHATSAPP CHANNEL ========================= */}
-      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <WhatsAppChannelBanner />
-      </section>
-
       {/* ========================== WHY JOBSSCOPE ========================== */}
-      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
         <SectionHead
-          title="Why job seekers choose JobsScope"
-          subtitle="Built to fix fake listings, ghost jobs and paid placement scams."
+          eyebrow="Why JobsScope"
+          title="Built for honest job hunting"
+          subtitle="No fake listings, no ghost jobs, no paid placement scams."
         />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3 lg:grid-cols-4">
           {PROMISES.map((p) => (
             <div
               key={p.title}
-              className="rounded-2xl border border-border bg-card p-6 shadow-card transition-all hover:-translate-y-1 hover:shadow-card-hover"
+              className="rounded-2xl border border-border/80 bg-card p-3.5 shadow-[0_1px_2px_oklch(0.2_0.02_260/0.04)] sm:p-5"
             >
-              <span className={cn("grid h-12 w-12 place-items-center rounded-xl", p.tint)}>
-                <p.icon className="h-6 w-6" aria-hidden="true" />
+              <span
+                className={cn("grid h-9 w-9 place-items-center rounded-lg sm:h-10 sm:w-10", p.tint)}
+              >
+                <p.icon className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
-              <h3 className="mt-5 text-base font-bold text-foreground">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+              <h3 className="mt-3 text-[13.5px] font-bold leading-snug text-foreground sm:text-[15px]">
+                {p.title}
+              </h3>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground sm:text-[13px]">
+                {p.body}
+              </p>
             </div>
           ))}
         </div>
 
-        {/* safety band */}
-        <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-[oklch(0.85_0.1_60)] bg-[oklch(0.97_0.03_75)] p-5 sm:flex-row sm:items-center">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[oklch(0.7_0.16_55)] text-white">
-            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <p className="text-sm text-[oklch(0.35_0.06_55)]">
+        <div className="mt-3 flex items-start gap-3 rounded-2xl border border-[oklch(0.88_0.08_70)] bg-[oklch(0.98_0.025_80)] px-4 py-3 sm:items-center">
+          <ShieldAlert
+            className="mt-0.5 h-4 w-4 shrink-0 text-[oklch(0.62_0.16_55)] sm:mt-0"
+            aria-hidden="true"
+          />
+          <p className="text-[12.5px] leading-relaxed text-[oklch(0.38_0.06_55)]">
             <span className="font-bold">Stay safe:</span> JobsScope never asks for money to apply or
-            get a job. If anyone asks you to pay in our name, do not pay and report it to{" "}
+            get a job. If anyone asks you to pay in our name, report it to{" "}
             <a href={`mailto:${CONTACT.email}`} className="font-semibold underline">
               {CONTACT.email}
             </a>
@@ -1077,75 +1065,48 @@ function Home() {
         </div>
       </section>
 
-      {/* =========================== FOR EMPLOYERS =========================== */}
-      <section id="employers" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[oklch(0.38_0.14_290)] to-[oklch(0.25_0.09_280)] p-8 text-white sm:p-10">
-            <div
-              aria-hidden="true"
-              className="js-spin absolute -bottom-20 -right-20 h-64 w-64 rounded-full border-[24px] border-white/10"
-            />
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">
+      {/* ===================== WHATSAPP + EMPLOYERS (compact) ===================== */}
+      <section
+        id="employers"
+        className="mx-auto grid max-w-7xl scroll-mt-28 gap-3 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-4 lg:px-8"
+      >
+        <WhatsAppChannelBanner stacked className="h-full" />
+
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[oklch(0.25_0.09_285)] p-6 text-white sm:p-8">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(28rem_16rem_at_100%_0%,oklch(0.55_0.17_300/0.5),transparent)]"
+          />
+          <div className="relative">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[oklch(0.85_0.09_310)]">
               <Building2 className="h-3.5 w-3.5" aria-hidden="true" /> For employers
-            </span>
-            <h2 className="mt-5 text-2xl font-extrabold leading-tight sm:text-3xl">
+            </p>
+            <h2 className="mt-2 text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
               Hire people who actually want the role.
             </h2>
-            <ul className="mt-6 space-y-2.5">
+            <ul className="mt-4 grid gap-x-4 gap-y-2 sm:grid-cols-2">
               {[
-                "Jobs synced from your careers page daily",
-                "Applications go to your own hiring system",
+                "Synced from your careers page daily",
+                "Applications go to your own system",
                 "Closed roles removed automatically",
                 "Free during launch",
               ].map((t) => (
-                <li key={t} className="flex items-center gap-2.5 text-sm text-white/85">
+                <li key={t} className="flex items-start gap-2 text-[13px] text-white/80">
                   <Check
-                    className="h-4 w-4 shrink-0 text-[oklch(0.85_0.1_320)]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[oklch(0.85_0.1_320)]"
                     aria-hidden="true"
-                  />{" "}
+                  />
                   {t}
                 </li>
               ))}
             </ul>
-            <a
-              href={`mailto:${CONTACT.email}?subject=Hiring%20on%20JobsScope`}
-              className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.3_0.1_285)] transition-transform hover:scale-[1.03]"
-            >
-              Talk to us about hiring <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
           </div>
-
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[oklch(0.42_0.1_190)] to-[oklch(0.28_0.07_210)] p-8 text-white sm:p-10">
-            <div
-              aria-hidden="true"
-              className="js-spin absolute -bottom-20 -right-20 h-64 w-64 rounded-full border-[24px] border-white/10"
-            />
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">
-              <Briefcase className="h-3.5 w-3.5" aria-hidden="true" /> For job seekers
-            </span>
-            <h2 className="mt-5 text-2xl font-extrabold leading-tight sm:text-3xl">
-              Your next job is one search away.
-            </h2>
-            <p className="mt-4 max-w-md text-sm text-white/80">
-              Search by skill, experience, city and work mode. Apply to verified employers in
-              minutes, completely free.
-            </p>
-            <div className="relative mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/jobs"
-                search={{}}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[oklch(0.3_0.08_205)] transition-transform hover:scale-[1.03]"
-              >
-                Explore jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/companies"
-                className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
-              >
-                Explore companies
-              </Link>
-            </div>
-          </div>
+          <a
+            href={`mailto:${CONTACT.email}?subject=Hiring%20on%20JobsScope`}
+            className="relative mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[oklch(0.3_0.1_285)] transition-transform hover:scale-[1.02] sm:w-auto sm:self-start"
+          >
+            Talk to us about hiring <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </section>
 
@@ -1163,27 +1124,56 @@ function Home() {
 }
 
 function SectionHead({
+  eyebrow,
   title,
   subtitle,
   action,
 }: {
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-          <span
-            aria-hidden="true"
-            className="h-7 w-1.5 rounded-full bg-gradient-to-b from-primary to-[oklch(0.64_0.12_188)]"
-          />
+    <div className="flex items-end justify-between gap-4">
+      <div className="min-w-0">
+        {eyebrow && (
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+            {eyebrow}
+          </p>
+        )}
+        <h2 className="mt-1 text-[1.45rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-[2rem]">
           {title}
         </h2>
-        {subtitle && <p className="mt-2 pl-[18px] text-sm text-muted-foreground">{subtitle}</p>}
+        {subtitle && (
+          <p className="mt-1 text-[13px] text-muted-foreground sm:text-sm">{subtitle}</p>
+        )}
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
+  );
+}
+
+function ViewAll({
+  to,
+  search,
+  children,
+}: {
+  to: "/jobs" | "/companies";
+  search?: Record<string, never>;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      to={to}
+      search={search as never}
+      className="group inline-flex items-center gap-1 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:text-[13px]"
+    >
+      {children}
+      <ArrowRight
+        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </Link>
   );
 }

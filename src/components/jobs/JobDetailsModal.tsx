@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, Bookmark, Briefcase, Building2, ExternalLink, IndianRupee, MapPin } from "lucide-react";
+import {
+  BadgeCheck,
+  Bookmark,
+  Briefcase,
+  Building2,
+  ExternalLink,
+  IndianRupee,
+  MapPin,
+} from "lucide-react";
 import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { toast } from "sonner";
 import {
@@ -47,7 +55,11 @@ function DetailsSkeleton() {
   return (
     <div className="space-y-2" aria-label="Loading job details" role="status">
       {[100, 92, 96, 70, 88, 60].map((w, i) => (
-        <div key={i} className="h-3 animate-pulse rounded-full bg-muted" style={{ width: `${w}%` }} />
+        <div
+          key={i}
+          className="h-3 animate-pulse rounded-full bg-muted"
+          style={{ width: `${w}%` }}
+        />
       ))}
     </div>
   );
@@ -134,7 +146,10 @@ export function JobDetailsModal({
                 >
                   {job.companyName}
                 </Link>
-                <BadgeCheck className="h-4 w-4 text-[oklch(0.82_0.12_188)]" aria-label="Verified employer" />
+                <BadgeCheck
+                  className="h-4 w-4 text-[oklch(0.82_0.12_188)]"
+                  aria-label="Verified employer"
+                />
               </DialogDescription>
             </div>
           </div>
@@ -142,7 +157,10 @@ export function JobDetailsModal({
             {[
               { icon: MapPin, label: job.location },
               { icon: Briefcase, label: job.experience },
-              { icon: Building2, label: `${job.workMode ?? "Work mode not specified"} · ${job.jobType}` },
+              {
+                icon: Building2,
+                label: `${job.workMode ?? "Work mode not specified"} · ${job.jobType}`,
+              },
               { icon: IndianRupee, label: job.salary ?? "Salary not disclosed" },
             ].map(({ icon: Icon, label }) => (
               <span
@@ -201,7 +219,13 @@ export function JobDetailsModal({
         <div className="border-t border-border bg-surface p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button asChild size="lg" className="rounded-full sm:flex-1">
-              <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                href={job.sourceUrl}
+                data-track="apply"
+                data-job-id={job.id}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Apply on Employer Website
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -228,8 +252,8 @@ export function JobDetailsModal({
               Open full job page
             </a>
             {" · "}
-            You will be redirected to the company's official application page. Verify all
-            details on the employer's website before applying.
+            You will be redirected to the company's official application page. Verify all details on
+            the employer's website before applying.
           </p>
         </div>
       </DialogContent>

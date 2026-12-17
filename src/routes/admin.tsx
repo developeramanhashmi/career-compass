@@ -37,6 +37,7 @@ import { CompanyFormDialog } from "@/components/admin/CompanyFormDialog";
 import { JobFormDialog, JOB_STATUS_OPTIONS } from "@/components/admin/JobFormDialog";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { WhatsAppPostPanel } from "@/components/admin/WhatsAppPostPanel";
+import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { clearLiveCache } from "@/services/liveData";
 import {
   adminDb,
@@ -271,8 +272,9 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       <CrawlerPanel jobs={jobs} companies={companies} onChanged={refresh} />
 
       <Tabs defaultValue="jobs" className="mt-8">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="companies">Companies</TabsTrigger>
           <TabsTrigger value="whatsapp">WhatsApp post</TabsTrigger>
         </TabsList>
@@ -289,6 +291,10 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             onDelete={(job) => setToDelete({ kind: "job", item: job })}
             onChanged={refresh}
           />
+        </TabsContent>
+
+        <TabsContent value="analytics" className="mt-4">
+          <AnalyticsPanel />
         </TabsContent>
 
         <TabsContent value="companies" className="mt-4">

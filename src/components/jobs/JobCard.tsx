@@ -111,6 +111,8 @@ export function JobCard({ job, onViewDetails, compact }: JobCardProps) {
         </div>
         <a
           href={job.sourceUrl}
+          data-track="apply"
+          data-job-id={job.id}
           target="_blank"
           rel="noopener noreferrer"
           className="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:gap-1.5 hover:shadow-md"

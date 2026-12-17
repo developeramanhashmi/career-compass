@@ -63,11 +63,11 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="relative mt-24 overflow-hidden text-white" style={{ backgroundImage: HERO_GRADIENT }}>
+    <footer className="relative mt-12 overflow-hidden sm:mt-16 text-white" style={{ backgroundImage: HERO_GRADIENT }}>
       <GradientGlow />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* CTA band */}
-        <div className="flex flex-col items-start gap-5 border-b border-white/10 py-12 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col items-start gap-5 border-b border-white/10 py-9 sm:flex-row sm:items-center sm:justify-between sm:py-12">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
               Your next job is one search away.
@@ -86,8 +86,8 @@ export function Footer() {
           </Link>
         </div>
 
-        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.45fr_repeat(5,minmax(0,1fr))] lg:gap-8">
-          <div className="max-w-xs">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:gap-10 sm:py-14 lg:grid-cols-[1.45fr_repeat(5,minmax(0,1fr))] lg:gap-8">
+          <div className="col-span-2 max-w-xs lg:col-span-1">
             <JobScopeLogo tone="light" />
             <p className="mt-4 text-sm leading-relaxed text-white/65">
               Jobs that match you, from verified companies that actually reply.
@@ -98,7 +98,7 @@ export function Footer() {
               <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">
                 {col.title}
               </h3>
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
                 {col.items.map((item) => (
                   <li key={item.label}>
                     <Link
@@ -113,7 +113,7 @@ export function Footer() {
               </ul>
             </div>
           ))}
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">
               Connect With Us
             </h3>

@@ -14,7 +14,14 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 const WA_GREEN = "bg-[#25D366]";
 
 /** Big homepage band inviting visitors to follow the channel. */
-export function WhatsAppChannelBanner({ className }: { className?: string }) {
+export function WhatsAppChannelBanner({
+  className,
+  stacked = false,
+}: {
+  className?: string;
+  /** Always stack text above the button (for half-width placements). */
+  stacked?: boolean;
+}) {
   return (
     <div
       className={cn(
@@ -26,7 +33,12 @@ export function WhatsAppChannelBanner({ className }: { className?: string }) {
         aria-hidden="true"
         className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#25D366]/15 blur-3xl"
       />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className={cn(
+          "relative flex h-full flex-col gap-5",
+          stacked ? "justify-center" : "sm:flex-row sm:items-center sm:justify-between",
+        )}
+      >
         <div className="flex items-start gap-4">
           <span
             className={cn(
@@ -54,7 +66,8 @@ export function WhatsAppChannelBanner({ className }: { className?: string }) {
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-lg shadow-[#25D366]/30 transition-all hover:gap-3 hover:brightness-95 active:scale-[0.98]",
+            "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-lg shadow-[#25D366]/30 transition-all hover:gap-3 hover:brightness-95 active:scale-[0.98]",
+            stacked && "w-full sm:w-auto sm:self-start",
             WA_GREEN,
           )}
         >

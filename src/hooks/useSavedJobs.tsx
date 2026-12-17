@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { useAuth } from "@/hooks/useAuth";
 import { addSavedJobs, listSavedJobIds, removeSavedJob } from "@/services/userAuth";
 
@@ -102,6 +103,7 @@ export function SavedJobsProvider({ children }: { children: ReactNode }) {
       const next = nowSaved ? [id, ...idsRef.current] : idsRef.current.filter((x) => x !== id);
       idsRef.current = next;
       setSavedIds(next);
+      if (nowSaved) track("save_job", { jobId: id });
 
       if (userId) {
         const op = nowSaved ? addSavedJobs(userId, [id]) : removeSavedJob(userId, id);

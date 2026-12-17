@@ -190,7 +190,13 @@ function JobPage() {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
             <Button asChild size="lg" className="w-full rounded-full">
-              <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                href={job.sourceUrl}
+                data-track="apply"
+                data-job-id={job.id}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Apply on company website
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -209,8 +215,8 @@ function JobPage() {
               {saved ? "Saved" : "Save job"}
             </Button>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-              This job comes straight from {job.companyName}'s own careers page. You apply on
-              their website, JobsScope never asks you for money.
+              This job comes straight from {job.companyName}'s own careers page. You apply on their
+              website, JobsScope never asks you for money.
             </p>
           </div>
           <WhatsAppChannelCompact className="mt-4" />
@@ -221,7 +227,13 @@ function JobPage() {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-5xl gap-2">
           <Button asChild size="lg" className="flex-1 rounded-full">
-            <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer">
+            <a
+              href={job.sourceUrl}
+              data-track="apply"
+              data-job-id={job.id}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Apply now
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -245,7 +257,9 @@ function JobPage() {
       {otherJobs.length > 0 && (
         <section className="mx-auto max-w-5xl px-4 pb-14 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-foreground">More jobs at {job.companyName}</h2>
+            <h2 className="text-lg font-extrabold text-foreground">
+              More jobs at {job.companyName}
+            </h2>
             <Link
               to="/companies/$company"
               params={{ company: job.companyId }}

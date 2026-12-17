@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -21,6 +22,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { SITE_URL } from "@/lib/job-seo";
+import { installClickTracking, trackPageView } from "@/lib/analytics";
 
 function NotFoundComponent() {
   return (
@@ -245,6 +247,15 @@ function RootComponent() {
       window.history.replaceState(window.history.state, "", url.toString());
     }
   }, []);
+
+  // JobsScope's own analytics: one page view per route change + click tracking.
+  const locationKey = useRouterState({
+    select: (s) => s.location.pathname + s.location.searchStr,
+  });
+  useEffect(() => installClickTracking(), []);
+  useEffect(() => {
+    trackPageView();
+  }, [locationKey]);
 
   return (
     <QueryClientProvider client={queryClient}>
