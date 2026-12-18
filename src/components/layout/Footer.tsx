@@ -1,9 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, Facebook, Instagram, Linkedin, Mail, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { CONTACT } from "@/config/contact";
-import { WhatsAppIcon } from "@/components/common/WhatsAppJoin";
+import { TelegramIcon, WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 
 type Column = { title: string; items: { label: string; to: string }[] };
 
@@ -45,7 +53,18 @@ const columns: Column[] = [
 
 const socialLinks = [
   { label: "Email", href: `mailto:${CONTACT.email}`, icon: Mail, placeholder: false },
-  { label: "WhatsApp Channel", href: CONTACT.whatsappChannel, icon: WhatsAppIcon, placeholder: true },
+  {
+    label: "WhatsApp Channel",
+    href: CONTACT.whatsappChannel,
+    icon: WhatsAppIcon,
+    placeholder: true,
+  },
+  {
+    label: "Telegram Channel",
+    href: CONTACT.telegramChannel,
+    icon: TelegramIcon,
+    placeholder: true,
+  },
   { label: "LinkedIn", href: CONTACT.socials.linkedin, icon: Linkedin, placeholder: true },
   { label: "Instagram", href: CONTACT.socials.instagram, icon: Instagram, placeholder: true },
   { label: "Facebook", href: CONTACT.socials.facebook, icon: Facebook, placeholder: true },
@@ -63,7 +82,10 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="relative mt-12 overflow-hidden sm:mt-16 text-white" style={{ backgroundImage: HERO_GRADIENT }}>
+    <footer
+      className="relative mt-12 overflow-hidden sm:mt-16 text-white"
+      style={{ backgroundImage: HERO_GRADIENT }}
+    >
       <GradientGlow />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* CTA band */}
@@ -106,7 +128,10 @@ export function Footer() {
                       className="group/link inline-flex items-center gap-1 text-sm text-white/75 transition-colors hover:text-white"
                     >
                       {item.label}
-                      <ArrowUpRight className="h-3 w-3 translate-y-0.5 opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:translate-y-0 group-hover/link:opacity-70 motion-reduce:transform-none" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="h-3 w-3 translate-y-0.5 opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:translate-y-0 group-hover/link:opacity-70 motion-reduce:transform-none"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </li>
                 ))}
@@ -141,9 +166,12 @@ export function Footer() {
         </div>
 
         <p className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-4 text-xs leading-relaxed text-white/70 backdrop-blur">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[oklch(0.82_0.12_188)]" aria-hidden="true" />
-          Jobs on JobsScope are posted directly by verified employers. JobsScope never charges
-          job seekers, and no genuine employer will ask you to pay for a job offer.
+          <ShieldCheck
+            className="mt-0.5 h-4 w-4 shrink-0 text-[oklch(0.82_0.12_188)]"
+            aria-hidden="true"
+          />
+          Jobs on JobsScope are posted directly by verified employers. JobsScope never charges job
+          seekers, and no genuine employer will ask you to pay for a job offer.
         </p>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">

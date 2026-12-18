@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
-import { WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
+import { TelegramChannelCompact, WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -222,6 +222,7 @@ function JobPage() {
             </p>
           </div>
           <WhatsAppChannelCompact className="mt-4" />
+          <TelegramChannelCompact className="mt-2" />
         </aside>
       </div>
 

@@ -21,7 +21,7 @@ import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { displayName, useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
-import { WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
+import { TelegramChannelCompact, WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
 
 const links = [
   { to: "/jobs", label: "Jobs", icon: Briefcase },
@@ -80,14 +80,19 @@ export function Navbar() {
           : "border-b border-border/70 bg-background/80 shadow-[0_10px_30px_-18px_oklch(0.3_0.1_258/0.35)] backdrop-blur-xl",
       )}
     >
-      <nav aria-label="Main" className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+      <nav
+        aria-label="Main"
+        className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8"
+      >
         <JobScopeLogo tone={dark ? "light" : "default"} />
 
         {/* desktop links in a pill */}
         <ul
           className={cn(
             "ml-8 hidden items-center gap-0.5 rounded-full p-1 transition-colors md:flex",
-            dark ? "border border-white/10 bg-white/[0.06]" : "border border-border bg-secondary/60",
+            dark
+              ? "border border-white/10 bg-white/[0.06]"
+              : "border border-border bg-secondary/60",
           )}
         >
           {links.map((l) => (
@@ -96,10 +101,14 @@ export function Navbar() {
                 to={l.to}
                 className={cn(
                   "block rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-200",
-                  dark ? "text-white/70 hover:text-white" : "text-muted-foreground hover:text-foreground",
+                  dark
+                    ? "text-white/70 hover:text-white"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
                 activeProps={{
-                  className: dark ? "bg-white/15 !text-white" : "bg-background !text-foreground shadow-sm",
+                  className: dark
+                    ? "bg-white/15 !text-white"
+                    : "bg-background !text-foreground shadow-sm",
                 }}
               >
                 {l.label}
@@ -125,7 +134,9 @@ export function Navbar() {
             to="/saved-jobs"
             className={cn(
               "hidden h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors sm:inline-flex",
-              dark ? "text-white/80 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+              dark
+                ? "text-white/80 hover:bg-white/10 hover:text-white"
+                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
             <Bookmark className="h-4 w-4" aria-hidden="true" />
@@ -157,7 +168,9 @@ export function Navbar() {
               search={{ mode: "signin", next: "/profile" }}
               className={cn(
                 "hidden h-10 rounded-full px-3.5 text-sm font-semibold transition-colors lg:inline-flex lg:items-center",
-                dark ? "text-white/80 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                dark
+                  ? "text-white/80 hover:bg-white/10 hover:text-white"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}
             >
               Sign in
@@ -174,7 +187,10 @@ export function Navbar() {
             )}
           >
             Get started
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
 
           <Sheet open={open} onOpenChange={setOpen}>
@@ -184,7 +200,9 @@ export function Navbar() {
                 aria-label="Open menu"
                 className={cn(
                   "relative grid h-10 w-10 place-items-center rounded-full border transition-colors md:hidden",
-                  dark ? "border-white/20 text-white hover:bg-white/10" : "border-border text-foreground hover:bg-secondary",
+                  dark
+                    ? "border-white/20 text-white hover:bg-white/10"
+                    : "border-border text-foreground hover:bg-secondary",
                 )}
               >
                 <Menu className="h-5 w-5" />
@@ -200,9 +218,18 @@ export function Navbar() {
               className="flex w-[88vw] max-w-sm flex-col gap-0 overflow-y-auto border-l-0 bg-background p-0"
             >
               {/* Header: back + close, brand and quick search */}
-              <div className="relative shrink-0 overflow-hidden px-4 pb-5 pt-4 text-white" style={{ backgroundImage: HERO_GRADIENT }}>
-                <div aria-hidden="true" className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[oklch(0.62_0.13_188)] opacity-40 blur-3xl" />
-                <div aria-hidden="true" className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-[oklch(0.55_0.2_290)] opacity-30 blur-3xl" />
+              <div
+                className="relative shrink-0 overflow-hidden px-4 pb-5 pt-4 text-white"
+                style={{ backgroundImage: HERO_GRADIENT }}
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[oklch(0.62_0.13_188)] opacity-40 blur-3xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-[oklch(0.55_0.2_290)] opacity-30 blur-3xl"
+                />
 
                 <div className="relative flex items-center justify-between">
                   <button
@@ -227,10 +254,15 @@ export function Navbar() {
                 <SheetTitle className="relative mt-5 text-left">
                   <JobScopeLogo linked={false} tone="light" />
                 </SheetTitle>
-                <p className="relative mt-1.5 text-sm text-white/70">Jobs straight from company career pages.</p>
+                <p className="relative mt-1.5 text-sm text-white/70">
+                  Jobs straight from company career pages.
+                </p>
 
                 <form onSubmit={submitSearch} role="search" className="relative mt-4">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" aria-hidden="true" />
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60"
+                    aria-hidden="true"
+                  />
                   <input
                     value={menuQuery}
                     onChange={(e) => setMenuQuery(e.target.value)}
@@ -243,7 +275,9 @@ export function Navbar() {
               </div>
 
               <nav aria-label="Mobile" className="shrink-0 p-3">
-                <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Explore</p>
+                <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  Explore
+                </p>
                 <ul className="flex flex-col gap-1">
                   {[...links, ...mobileExtra].map((l) => {
                     const active = pathname === l.to || pathname.startsWith(`${l.to}/`);
@@ -263,7 +297,9 @@ export function Navbar() {
                           <span
                             className={cn(
                               "grid h-10 w-10 place-items-center rounded-xl transition-colors",
-                              active ? "bg-white/15 text-white" : "bg-secondary text-primary group-hover:bg-background",
+                              active
+                                ? "bg-white/15 text-white"
+                                : "bg-secondary text-primary group-hover:bg-background",
                             )}
                           >
                             <l.icon className="h-5 w-5" aria-hidden="true" />
@@ -273,14 +309,19 @@ export function Navbar() {
                             <span
                               className={cn(
                                 "rounded-full px-2 py-0.5 text-xs font-bold",
-                                active ? "bg-white text-primary" : "bg-[oklch(0.64_0.12_188)] text-white",
+                                active
+                                  ? "bg-white text-primary"
+                                  : "bg-[oklch(0.64_0.12_188)] text-white",
                               )}
                             >
                               {savedIds.length}
                             </span>
                           )}
                           <ChevronRight
-                            className={cn("h-4 w-4 transition-transform group-hover:translate-x-0.5", active ? "text-white/80" : "text-muted-foreground")}
+                            className={cn(
+                              "h-4 w-4 transition-transform group-hover:translate-x-0.5",
+                              active ? "text-white/80" : "text-muted-foreground",
+                            )}
                             aria-hidden="true"
                           />
                         </Link>
@@ -292,6 +333,7 @@ export function Navbar() {
 
               <div className="mt-auto shrink-0 space-y-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <WhatsAppChannelCompact onClick={() => setOpen(false)} />
+                <TelegramChannelCompact onClick={() => setOpen(false)} />
                 <div className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/50 p-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[oklch(0.64_0.12_188)]/15 text-[oklch(0.5_0.12_188)]">
                     <BadgeCheck className="h-5 w-5" aria-hidden="true" />

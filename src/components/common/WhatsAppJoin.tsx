@@ -12,6 +12,16 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 const WA_GREEN = "bg-[#25D366]";
+const TG_BLUE = "bg-[#229ED9]";
+
+/** Telegram paper-plane glyph (inherits currentColor). */
+export function TelegramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.35-1.79.84l-4.94-3.64-2.38 2.3c-.26.26-.48.48-.99.48l.35-5.03 9.15-8.27c.4-.35-.09-.55-.62-.2L6.17 13.2l-4.87-1.52c-1.06-.33-1.08-1.06.22-1.57L20.55 2.8c.88-.32 1.65.2 1.39 1.5Z" />
+    </svg>
+  );
+}
 
 /** Big homepage band inviting visitors to follow the channel. */
 export function WhatsAppChannelBanner({
@@ -53,28 +63,46 @@ export function WhatsAppChannelBanner({
               Free daily job alerts
             </p>
             <h2 className="mt-1 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-              Get new jobs on WhatsApp, every day
+              Get new jobs on WhatsApp or Telegram
             </h2>
             <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Follow the JobsScope channel for a short daily list of fresh openings from real
-              company career pages. No spam, no calls, and your number stays private.
+              Follow the free JobsScope channels for fresh openings from real company career pages.
+              No spam, no calls, and your number stays private.
             </p>
           </div>
         </div>
-        <a
-          href={CONTACT.whatsappChannel}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(
-            "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-lg shadow-[#25D366]/30 transition-all hover:gap-3 hover:brightness-95 active:scale-[0.98]",
-            stacked && "w-full sm:w-auto sm:self-start",
-            WA_GREEN,
-          )}
+        <div
+          className={cn("flex shrink-0 flex-col gap-2.5 sm:flex-row", stacked && "sm:self-start")}
         >
-          <WhatsAppIcon className="h-5 w-5" />
-          Follow channel
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </a>
+          <a
+            href={CONTACT.whatsappChannel}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-lg shadow-[#25D366]/30 transition-all hover:gap-3 hover:brightness-95 active:scale-[0.98]",
+              stacked && "w-full sm:w-auto",
+              WA_GREEN,
+            )}
+          >
+            <WhatsAppIcon className="h-5 w-5" />
+            WhatsApp
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href={CONTACT.telegramChannel}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-lg shadow-[#229ED9]/30 transition-all hover:gap-3 hover:brightness-95 active:scale-[0.98]",
+              stacked && "w-full sm:w-auto",
+              TG_BLUE,
+            )}
+          >
+            <TelegramIcon className="h-5 w-5" />
+            Join Telegram
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -112,6 +140,42 @@ export function WhatsAppChannelCompact({
       </span>
       <ArrowRight
         className="h-4 w-4 shrink-0 text-[#128C7E] transition-transform group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </a>
+  );
+}
+
+/** Small Telegram card, shown under the WhatsApp one. */
+export function TelegramChannelCompact({
+  className,
+  onClick,
+}: {
+  className?: string;
+  onClick?: () => void;
+}) {
+  return (
+    <a
+      href={CONTACT.telegramChannel}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onClick}
+      className={cn(
+        "group flex items-center gap-3 rounded-2xl border border-[#229ED9]/30 bg-[#229ED9]/[0.07] p-3 transition-colors hover:bg-[#229ED9]/[0.12] active:scale-[0.99]",
+        className,
+      )}
+    >
+      <span
+        className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white", TG_BLUE)}
+      >
+        <TelegramIcon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold text-foreground">New jobs on Telegram</span>
+        <span className="block text-xs text-muted-foreground">Join the free JobsScope channel</span>
+      </span>
+      <ArrowRight
+        className="h-4 w-4 shrink-0 text-[#229ED9] transition-transform group-hover:translate-x-0.5"
         aria-hidden="true"
       />
     </a>
