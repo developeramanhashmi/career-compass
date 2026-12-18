@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import type { Job } from "@/types";
 import { jobPath } from "@/lib/job-seo";
+import { ShareJobButton } from "./ShareJobButton";
 import { CompanyAvatar, DeadlineBadge, FreshnessBadge, StatusBadge } from "./badges";
 
 interface JobCardProps {
@@ -54,25 +55,28 @@ export function JobCard({ job, onViewDetails, compact }: JobCardProps) {
             {job.companyName}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            const nowSaved = toggleSaved(job.id);
-            toast(nowSaved ? "Saved to your list" : "Removed from saved jobs", {
-              description: job.title,
-            });
-          }}
-          aria-pressed={saved}
-          aria-label={saved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
-          className={cn(
-            "relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-all duration-150 active:scale-90",
-            saved
-              ? "border-primary/30 bg-primary text-primary-foreground"
-              : "border-border text-muted-foreground hover:border-primary/30 hover:text-primary",
-          )}
-        >
-          <Bookmark className={cn("h-4 w-4", saved && "fill-current")} aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <ShareJobButton job={job} />
+          <button
+            type="button"
+            onClick={() => {
+              const nowSaved = toggleSaved(job.id);
+              toast(nowSaved ? "Saved to your list" : "Removed from saved jobs", {
+                description: job.title,
+              });
+            }}
+            aria-pressed={saved}
+            aria-label={saved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+            className={cn(
+              "relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-all duration-150 active:scale-90",
+              saved
+                ? "border-primary/30 bg-primary text-primary-foreground"
+                : "border-border text-muted-foreground hover:border-primary/30 hover:text-primary",
+            )}
+          >
+            <Bookmark className={cn("h-4 w-4", saved && "fill-current")} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2">

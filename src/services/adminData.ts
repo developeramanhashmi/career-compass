@@ -220,6 +220,33 @@ export async function runCrawl(
   return data as CrawlRun;
 }
 
+/** Posts the newest not-yet-posted jobs to the Telegram channel right now. */
+export async function postToTelegram(): Promise<{
+  posted?: number;
+  skipped?: boolean;
+  reason?: string;
+  error?: string;
+}> {
+  const { data, error } = await adminDb().functions.invoke("telegram-post", { body: {} });
+  if (error) {
+    let message = error.message;
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx instanceof Response) {
+      try {
+        const body = (await ctx.json()) as { error?: string };
+        if (body.error) message = body.error;
+      } catch {
+        /* keep default message */
+      }
+    }
+    if (/failed to send|not found|404/i.test(message)) {
+      message = "The telegram-post function is not deployed yet in Supabase";
+    }
+    return { error: message };
+  }
+  return data as { posted?: number; skipped?: boolean; reason?: string };
+}
+
 /** Deletes every job and company marked as demo data. */
 export async function deleteDemoData() {
   const db = adminDb();

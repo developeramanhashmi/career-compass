@@ -26,6 +26,7 @@ import { formatDate, relativeTime, salaryLabel, workModeLabel } from "@/lib/job-
 import type { Job } from "@/types";
 import { jobPath } from "@/lib/job-seo";
 import { SkillBadge } from "./badges";
+import { ShareJobButton } from "./ShareJobButton";
 import { needsJobDetails } from "@/services/liveData";
 import { getJobPage } from "@/services/jobService";
 
@@ -243,6 +244,7 @@ export function JobDetailsModal({
               <Bookmark className={cn("h-4 w-4", saved && "fill-current")} aria-hidden="true" />
               {saved ? "Saved" : "Save job"}
             </Button>
+            <ShareJobButton job={job} className="self-center" />
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             <a

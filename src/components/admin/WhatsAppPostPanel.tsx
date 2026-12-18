@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, ExternalLink, RefreshCw } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, RefreshCw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, NativeSelect } from "@/components/admin/fields";
 import { WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 import { CONTACT } from "@/config/contact";
 import { SITE_URL, jobSlug } from "@/lib/job-seo";
-import { isJobLive, type AdminJob } from "@/services/adminData";
+import { isJobLive, postToTelegram, type AdminJob } from "@/services/adminData";
 
 type Theme = "latest" | "freshers" | "remote" | "city";
 
@@ -109,6 +109,7 @@ export function WhatsAppPostPanel({
   jobs: AdminJob[];
   companyName: Map<string, string>;
 }) {
+  const [tgBusy, setTgBusy] = useState(false);
   const [theme, setTheme] = useState<Theme>("latest");
   const [city, setCity] = useState<string>("Bengaluru");
   const [count, setCount] = useState("8");
@@ -177,12 +178,34 @@ export function WhatsAppPostPanel({
             </p>
           </div>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <a href={CONTACT.whatsappChannel} target="_blank" rel="noopener noreferrer">
-            Open my channel
-            <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={tgBusy}
+            onClick={async () => {
+              setTgBusy(true);
+              const r = await postToTelegram();
+              setTgBusy(false);
+              if (r.error) toast.error(r.error);
+              else if (r.skipped) toast(r.reason ?? "Nothing to post");
+              else toast.success(`Posted ${r.posted ?? 0} jobs to Telegram`);
+            }}
+          >
+            {tgBusy ? (
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="mr-1.5 h-3.5 w-3.5 text-[#229ED9]" aria-hidden="true" />
+            )}
+            Post to Telegram now
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href={CONTACT.whatsappChannel} target="_blank" rel="noopener noreferrer">
+              Open my channel
+              <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </Button>
+        </div>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">

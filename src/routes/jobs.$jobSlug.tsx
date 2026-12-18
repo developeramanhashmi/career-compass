@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
+import { ShareJobButton } from "@/components/jobs/ShareJobButton";
 import { WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -124,7 +125,7 @@ function JobPage() {
             >
               {job.companyLogo}
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">{job.title}</h1>
               <p className="mt-1.5 flex items-center gap-1.5 text-white/80">
                 <Link
@@ -140,6 +141,7 @@ function JobPage() {
                 />
               </p>
             </div>
+            <ShareJobButton job={job} tone="dark" className="mt-1" />
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             {chips.map(({ icon: Icon, label }) => (
