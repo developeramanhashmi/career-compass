@@ -37,6 +37,7 @@ import { CompanyFormDialog } from "@/components/admin/CompanyFormDialog";
 import { JobFormDialog, JOB_STATUS_OPTIONS } from "@/components/admin/JobFormDialog";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { WhatsAppPostPanel } from "@/components/admin/WhatsAppPostPanel";
+import { LinkedInPostPanel } from "@/components/admin/LinkedInPostPanel";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { clearLiveCache } from "@/services/liveData";
 import {
@@ -277,6 +278,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="companies">Companies</TabsTrigger>
           <TabsTrigger value="whatsapp">WhatsApp post</TabsTrigger>
+          <TabsTrigger value="linkedin">LinkedIn post</TabsTrigger>
         </TabsList>
 
         <TabsContent value="jobs" className="mt-4">
@@ -311,6 +313,10 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
 
         <TabsContent value="whatsapp" className="mt-4">
           <WhatsAppPostPanel jobs={jobs} companyName={companyName} />
+        </TabsContent>
+
+        <TabsContent value="linkedin" className="mt-4">
+          <LinkedInPostPanel jobs={jobs} companyName={companyName} />
         </TabsContent>
       </Tabs>
 
