@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,8 +17,14 @@ import {
   ShieldCheck,
   Trash2,
   Zap,
+  BarChart3,
+  MessageCircle,
+  Linkedin,
+  Globe,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,7 +41,6 @@ import {
 import { Field, NativeSelect } from "@/components/admin/fields";
 import { CompanyFormDialog } from "@/components/admin/CompanyFormDialog";
 import { JobFormDialog, JOB_STATUS_OPTIONS } from "@/components/admin/JobFormDialog";
-import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { WhatsAppPostPanel } from "@/components/admin/WhatsAppPostPanel";
 import { LinkedInPostPanel } from "@/components/admin/LinkedInPostPanel";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
@@ -87,7 +92,7 @@ function AdminPage() {
 
   return (
     <div className="min-h-[70vh]">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
         {!ready ? (
           <p className="py-20 text-center text-sm text-muted-foreground">Loading…</p>
         ) : !isAdminConfigured() ? (
@@ -218,8 +223,8 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
     void qc.invalidateQueries();
   };
 
-  const jobs = jobsQ.data ?? [];
-  const companies = companiesQ.data ?? [];
+  const jobs = useMemo(() => jobsQ.data ?? [], [jobsQ.data]);
+  const companies = useMemo(() => companiesQ.data ?? [], [companiesQ.data]);
   const companyName = useMemo(() => new Map(companies.map((c) => [c.id, c.name])), [companies]);
   const liveCount = jobs.filter(isJobLive).length;
 
@@ -239,47 +244,106 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <JobScopeLogo variant="compact" linked={false} />
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Admin panel</h1>
-            <p className="text-xs text-muted-foreground">{email}</p>
+      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[oklch(0.3_0.12_265)] via-[oklch(0.36_0.14_285)] to-[oklch(0.45_0.11_200)] p-4 text-white shadow-card sm:p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[oklch(0.75_0.14_185)]/30 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[oklch(0.6_0.2_300)]/25 blur-3xl"
+        />
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">
+                JobsScope
+              </p>
+              <h1 className="text-lg font-semibold leading-tight tracking-tight sm:text-2xl">
+                Admin panel
+              </h1>
+              <p className="truncate text-xs text-white/70">{email}</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Button
+              asChild
+              size="sm"
+              variant="ghost"
+              className="h-9 rounded-full bg-white/10 px-3 text-white hover:bg-white/20 hover:text-white"
+            >
+              <Link to="/" aria-label="View site">
+                <Globe className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+                <span className="hidden sm:inline">View site</span>
+              </Link>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              className="h-9 rounded-full bg-white/10 px-3 text-white hover:bg-white/20 hover:text-white"
+            >
+              <LogOut className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Sign out</span>
+            </Button>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={onSignOut}>
-          <LogOut className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          Sign out
-        </Button>
-      </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
-          icon={<Zap className="h-4 w-4" />}
-          label="Live on site"
-          value={liveCount}
-          tone="text-emerald-600"
-        />
-        <Stat icon={<Briefcase className="h-4 w-4" />} label="All jobs" value={jobs.length} />
-        <Stat
-          icon={<EyeOff className="h-4 w-4" />}
-          label="Hidden / expired"
-          value={jobs.length - liveCount}
-          tone="text-amber-600"
-        />
-        <Stat icon={<Building2 className="h-4 w-4" />} label="Companies" value={companies.length} />
-      </div>
+        <div className="relative mt-5 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+          <Stat
+            icon={<Zap className="h-4 w-4" />}
+            label="Live on site"
+            value={liveCount}
+            dot="bg-emerald-400"
+          />
+          <Stat
+            icon={<Briefcase className="h-4 w-4" />}
+            label="All jobs"
+            value={jobs.length}
+            dot="bg-sky-300"
+          />
+          <Stat
+            icon={<EyeOff className="h-4 w-4" />}
+            label="Hidden / expired"
+            value={jobs.length - liveCount}
+            dot="bg-amber-300"
+          />
+          <Stat
+            icon={<Building2 className="h-4 w-4" />}
+            label="Companies"
+            value={companies.length}
+            dot="bg-fuchsia-300"
+          />
+        </div>
+      </header>
 
       <CrawlerPanel jobs={jobs} companies={companies} onChanged={refresh} />
 
-      <Tabs defaultValue="jobs" className="mt-8">
-        <TabsList className="h-auto flex-wrap">
-          <TabsTrigger value="jobs">Jobs</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="companies">Companies</TabsTrigger>
-          <TabsTrigger value="whatsapp">WhatsApp post</TabsTrigger>
-          <TabsTrigger value="linkedin">LinkedIn post</TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="jobs" className="mt-6">
+        <div className="sticky top-16 z-20 -mx-3 bg-background/85 px-3 py-2 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <TabsList className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl border border-border bg-muted/60 p-1 sm:w-auto sm:inline-flex">
+            {[
+              { v: "jobs", label: "Jobs", icon: Briefcase },
+              { v: "analytics", label: "Analytics", icon: BarChart3 },
+              { v: "companies", label: "Companies", icon: Building2 },
+              { v: "whatsapp", label: "WhatsApp", icon: MessageCircle },
+              { v: "linkedin", label: "LinkedIn", icon: Linkedin },
+            ].map(({ v, label, icon: Icon }) => (
+              <TabsTrigger
+                key={v}
+                value={v}
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm"
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         <TabsContent value="jobs" className="mt-4">
           <JobsPanel
@@ -431,8 +495,8 @@ function CrawlerPanel({
   };
 
   return (
-    <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center">
+    <section className="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+      <div className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
             <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -452,7 +516,7 @@ function CrawlerPanel({
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:w-full sm:[&>button]:w-auto [&>button:last-child:nth-child(odd)]:col-span-2">
           {(demoJobs > 0 || demoCompanies > 0) && (
             <Button variant="outline" onClick={() => setConfirmDemo(true)} disabled={deleting}>
               <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
@@ -488,11 +552,15 @@ function CrawlerPanel({
       </div>
 
       {last && last.summary.length > 0 && (
-        <details className="border-t border-border px-5 py-3 text-sm">
-          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+        <details className="group border-t border-border px-4 py-3 text-sm sm:px-5">
+          <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
             Details of last run
+            <ChevronDown
+              className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
           </summary>
-          <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+          <ul className="mt-2 grid max-h-72 gap-1 overflow-y-auto pr-1 sm:grid-cols-2">
             {last.summary.map((s) => (
               <li key={s.company} className="flex justify-between gap-3 text-xs">
                 <span className="truncate">{s.company}</span>
@@ -557,20 +625,23 @@ function Stat({
   icon,
   label,
   value,
-  tone = "text-foreground",
+  dot,
 }: {
   icon: React.ReactNode;
   label: string;
   value: number;
-  tone?: string;
+  dot: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-background p-4 shadow-card">
-      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        {icon}
-        {label}
+    <div className="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur sm:p-4">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/70 sm:text-xs">
+        <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden="true" />
+        <span className="truncate">{label}</span>
+        <span className="ml-auto text-white/50">{icon}</span>
       </div>
-      <p className={`mt-2 text-2xl font-semibold ${tone}`}>{value}</p>
+      <p className="mt-1.5 text-xl font-semibold tabular-nums tracking-tight sm:text-3xl">
+        {value.toLocaleString("en-IN")}
+      </p>
     </div>
   );
 }
@@ -604,21 +675,33 @@ function JobsPanel({
   const [search, setSearch] = useState("");
   const [company, setCompany] = useState("");
   const [show, setShow] = useState("all");
+  const [limit, setLimit] = useState(PAGE);
+  const term = useDeferredValue(search.trim().toLowerCase());
+  useEffect(() => setLimit(PAGE), [term, company, show]);
 
-  const filtered = jobs.filter((j) => {
-    const term = search.trim().toLowerCase();
-    if (
-      term &&
-      !`${j.title} ${companyName.get(j.company_id) ?? ""} ${j.location}`
-        .toLowerCase()
-        .includes(term)
-    )
-      return false;
-    if (company && j.company_id !== company) return false;
-    if (show === "live" && !isJobLive(j)) return false;
-    if (show === "hidden" && isJobLive(j)) return false;
-    return true;
-  });
+  const counts = useMemo(() => {
+    const live = jobs.filter(isJobLive).length;
+    return { all: jobs.length, live, hidden: jobs.length - live };
+  }, [jobs]);
+
+  const filtered = useMemo(
+    () =>
+      jobs.filter((j) => {
+        if (
+          term &&
+          !`${j.title} ${companyName.get(j.company_id) ?? ""} ${j.location}`
+            .toLowerCase()
+            .includes(term)
+        )
+          return false;
+        if (company && j.company_id !== company) return false;
+        if (show === "live" && !isJobLive(j)) return false;
+        if (show === "hidden" && isJobLive(j)) return false;
+        return true;
+      }),
+    [jobs, term, company, show, companyName],
+  );
+  const visible = filtered.slice(0, limit);
 
   const changeStatus = async (job: AdminJob, status: string) => {
     try {
@@ -631,20 +714,62 @@ function JobsPanel({
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-background shadow-card">
-      <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search title, company, city"
-            className="pl-9"
-            aria-label="Search jobs"
-          />
+    <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-card">
+      <div className="space-y-3 border-b border-border bg-muted/30 p-3 sm:p-4">
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search title, company, city"
+              className="h-10 rounded-xl bg-background pl-9"
+              aria-label="Search jobs"
+            />
+          </div>
+          <Button
+            onClick={onAdd}
+            className="h-10 shrink-0 rounded-xl px-3 sm:px-4"
+            aria-label="Add job"
+          >
+            <Plus className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Add job</span>
+          </Button>
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:flex">
-          <div className="lg:w-48">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
+            {(
+              [
+                ["all", "All"],
+                ["live", "Live"],
+                ["hidden", "Hidden"],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setShow(v)}
+                aria-pressed={show === v}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                  show === v
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-[10px] tabular-nums",
+                    show === v ? "bg-white/20" : "bg-muted",
+                  )}
+                >
+                  {counts[v].toLocaleString("en-IN")}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="sm:ml-auto sm:w-56">
             <NativeSelect
               id="f-company"
               value={company}
@@ -653,23 +778,7 @@ function JobsPanel({
               options={companies.map((c) => ({ value: c.id, label: c.name }))}
             />
           </div>
-          <div className="lg:w-40">
-            <NativeSelect
-              id="f-show"
-              value={show}
-              onChange={setShow}
-              options={[
-                { value: "all", label: "All jobs" },
-                { value: "live", label: "Live only" },
-                { value: "hidden", label: "Hidden / expired" },
-              ]}
-            />
-          </div>
         </div>
-        <Button onClick={onAdd}>
-          <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          Add job
-        </Button>
       </div>
 
       {loading && <p className="p-8 text-center text-sm text-muted-foreground">Loading jobs…</p>}
@@ -677,36 +786,73 @@ function JobsPanel({
       {!loading && !error && filtered.length === 0 && (
         <p className="p-8 text-center text-sm text-muted-foreground">No jobs match.</p>
       )}
+      {!loading && filtered.length > 0 && (
+        <p className="px-4 pt-3 text-xs text-muted-foreground">
+          Showing {visible.length.toLocaleString("en-IN")} of{" "}
+          {filtered.length.toLocaleString("en-IN")}
+        </p>
+      )}
 
       <ul className="divide-y divide-border">
-        {filtered.map((job) => {
+        {visible.map((job) => {
           const live = isJobLive(job);
           return (
-            <li key={job.id} className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
+            <li
+              key={job.id}
+              className="flex flex-col gap-3 p-3 transition-colors hover:bg-muted/30 sm:p-4 md:flex-row md:items-center"
+            >
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate font-medium">{job.title}</p>
-                  {live ? (
-                    <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
-                      Live
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary">Hidden</Badge>
-                  )}
-                  {job.is_demo && <Badge variant="outline">Demo</Badge>}
-                  {job.source && job.source !== "manual" && (
-                    <Badge variant="outline" className="border-primary/30 text-primary">
-                      Auto
-                    </Badge>
-                  )}
+                <div className="flex items-start gap-2">
+                  <span
+                    className={cn(
+                      "mt-1.5 h-2 w-2 shrink-0 rounded-full",
+                      live ? "bg-emerald-500" : "bg-muted-foreground/40",
+                    )}
+                    aria-label={live ? "Live" : "Hidden"}
+                  />
+                  <div className="min-w-0">
+                    <p className="line-clamp-2 font-medium leading-snug md:line-clamp-1">
+                      {job.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground/80">
+                        {companyName.get(job.company_id) ?? job.company_id}
+                      </span>{" "}
+                      · {job.location || "—"}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                      {live ? (
+                        <Badge className="h-5 bg-emerald-100 px-1.5 text-[10px] text-emerald-700 hover:bg-emerald-100">
+                          Live
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                          Hidden
+                        </Badge>
+                      )}
+                      {job.is_demo && (
+                        <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                          Demo
+                        </Badge>
+                      )}
+                      {job.source && job.source !== "manual" && (
+                        <Badge
+                          variant="outline"
+                          className="h-5 border-primary/30 px-1.5 text-[10px] text-primary"
+                        >
+                          Auto
+                        </Badge>
+                      )}
+                      <span>Posted {fmtDate(job.posted_at)}</span>
+                      {job.application_deadline && (
+                        <span>· Deadline {fmtDate(job.application_deadline)}</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {companyName.get(job.company_id) ?? job.company_id} · {job.location || "—"} ·
-                  Posted {fmtDate(job.posted_at)} · Deadline {fmtDate(job.application_deadline)}
-                </p>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-36">
+              <div className="flex items-center gap-1 pl-4 md:pl-0">
+                <div className="min-w-0 flex-1 md:w-36 md:flex-none">
                   <NativeSelect
                     id={`s-${job.id}`}
                     value={job.status}
@@ -741,9 +887,22 @@ function JobsPanel({
           );
         })}
       </ul>
+      {filtered.length > limit && (
+        <div className="border-t border-border p-3 text-center">
+          <Button
+            variant="outline"
+            className="w-full rounded-xl sm:w-auto"
+            onClick={() => setLimit((l) => l + PAGE)}
+          >
+            Show {Math.min(PAGE, filtered.length - limit)} more
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
+
+const PAGE = 50;
 
 function CompaniesPanel({
   companies,
@@ -763,26 +922,44 @@ function CompaniesPanel({
   onDelete: (c: AdminCompany) => void;
 }) {
   const [search, setSearch] = useState("");
-  const filtered = companies.filter((c) =>
-    `${c.name} ${c.industry}`.toLowerCase().includes(search.trim().toLowerCase()),
+  const [limit, setLimit] = useState(PAGE);
+  const term = useDeferredValue(search.trim().toLowerCase());
+  useEffect(() => setLimit(PAGE), [term]);
+  const stats = useMemo(() => {
+    const m = new Map<string, { total: number; live: number }>();
+    for (const j of jobs) {
+      const e = m.get(j.company_id) ?? { total: 0, live: 0 };
+      e.total++;
+      if (isJobLive(j)) e.live++;
+      m.set(j.company_id, e);
+    }
+    return m;
+  }, [jobs]);
+  const filtered = useMemo(
+    () => companies.filter((c) => `${c.name} ${c.industry}`.toLowerCase().includes(term)),
+    [companies, term],
   );
 
   return (
-    <div className="rounded-2xl border border-border bg-background shadow-card">
-      <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center">
+    <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-card">
+      <div className="flex gap-2 border-b border-border bg-muted/30 p-3 sm:p-4">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search companies"
-            className="pl-9"
+            className="h-10 rounded-xl bg-background pl-9"
             aria-label="Search companies"
           />
         </div>
-        <Button onClick={onAdd}>
-          <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          Add company
+        <Button
+          onClick={onAdd}
+          className="h-10 shrink-0 rounded-xl px-3 sm:px-4"
+          aria-label="Add company"
+        >
+          <Plus className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+          <span className="hidden sm:inline">Add company</span>
         </Button>
       </div>
 
@@ -794,15 +971,24 @@ function CompaniesPanel({
       )}
 
       <ul className="divide-y divide-border">
-        {filtered.map((c) => {
-          const total = jobs.filter((j) => j.company_id === c.id);
-          const live = total.filter(isJobLive).length;
+        {filtered.slice(0, limit).map((c) => {
+          const st = stats.get(c.id) ?? { total: 0, live: 0 };
+          const live = st.live;
+          const total = { length: st.total };
           return (
-            <li key={c.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+            <li
+              key={c.id}
+              className="flex items-center gap-2 p-3 transition-colors hover:bg-muted/30 sm:gap-3 sm:p-4"
+            >
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
                   {c.logo.startsWith("http") ? (
-                    <img src={c.logo} alt="" className="h-10 w-10 rounded-xl object-contain" />
+                    <img
+                      src={c.logo}
+                      alt=""
+                      loading="lazy"
+                      className="h-10 w-10 rounded-xl bg-white object-contain p-1"
+                    />
                   ) : (
                     c.logo || c.name.slice(0, 2)
                   )}
@@ -818,8 +1004,10 @@ function CompaniesPanel({
                       </Badge>
                     )}
                   </div>
+                  <p className="truncate text-xs text-muted-foreground">{c.industry || "—"}</p>
                   <p className="text-xs text-muted-foreground">
-                    {c.industry || "—"} · {live} live / {total.length} jobs
+                    <span className="font-medium text-foreground/80">{live} live</span> /{" "}
+                    {total.length} jobs
                     {c.crawl_enabled && c.last_crawled_at && (
                       <>
                         {" "}
@@ -836,10 +1024,10 @@ function CompaniesPanel({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" asChild>
+              <div className="flex shrink-0 items-center">
+                <Button variant="ghost" size="icon" asChild aria-label="View company page">
                   <Link to="/companies/$company" params={{ company: c.id }}>
-                    View
+                    <ExternalLink className="h-4 w-4" />
                   </Link>
                 </Button>
                 <Button
@@ -864,6 +1052,17 @@ function CompaniesPanel({
           );
         })}
       </ul>
+      {filtered.length > limit && (
+        <div className="border-t border-border p-3 text-center">
+          <Button
+            variant="outline"
+            className="w-full rounded-xl sm:w-auto"
+            onClick={() => setLimit((l) => l + PAGE)}
+          >
+            Show {Math.min(PAGE, filtered.length - limit)} more
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

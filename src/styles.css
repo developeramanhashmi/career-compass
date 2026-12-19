@@ -190,3 +190,10 @@
     0 2px 4px oklch(0.19 0.02 258 / 5%),
     0 16px 40px -16px oklch(0.19 0.02 258 / 16%);
 }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
