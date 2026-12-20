@@ -44,12 +44,37 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Pages that depend on who is signed in, or that change on every action, are never
+// cached. Everything else (home, jobs, companies, city/role pages, sitemap, llms.txt)
+// is the same for every visitor, so Vercel's CDN may keep a copy for a few minutes.
+const PRIVATE_PATHS = /^\/(admin|profile|saved-jobs|login|reset-password|_serverFn|api)(\/|$)/;
+const CACHEABLE_TYPES = /text\/html|application\/xml|text\/xml|text\/plain/;
+
+function withEdgeCache(request: Request, response: Response): Response {
+  if (request.method !== "GET" || response.status !== 200) return response;
+  const url = new URL(request.url);
+  if (PRIVATE_PATHS.test(url.pathname)) return response;
+  if (response.headers.has("set-cookie")) return response;
+  if (!CACHEABLE_TYPES.test(response.headers.get("content-type") ?? "")) return response;
+  const headers = new Headers(response.headers);
+  // Browsers always re-check; the CDN serves a cached copy for 5 minutes and
+  // refreshes it in the background for up to a day, so pages open instantly.
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  headers.set("CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+  headers.set("Vercel-CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withEdgeCache(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
