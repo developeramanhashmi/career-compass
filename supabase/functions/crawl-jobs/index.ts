@@ -10,6 +10,9 @@
 //   * the daily schedule (or anyone else) - only if there was no crawl in
 //     the last 20 hours, so it can't be abused to hammer the boards.
 //
+// After each run, new job pages are sent to IndexNow (Bing, Yandex and others)
+// so they are picked up quickly. That step can never fail the crawl.
+//
 // Two separate groups, each its own call (body {"group": "workday"}):
 //   * "boards"  - Greenhouse, Lever, Ashby, SmartRecruiters (fast APIs), daily
 //   * "workday" - Workday career sites. Workday is slow and rate-limited, so
@@ -29,6 +32,10 @@ const WORKDAY_COOLDOWN_HOURS = 2;
 const TIME_BUDGET_MS = 120_000;
 const MAX_DESCRIPTION = 6000;
 const USER_AGENT = "JobsScopeBot/1.0 (+https://jobsscope.in)";
+const SITE_URL = "https://jobsscope.in";
+/** Public IndexNow key; the same value is served at https://jobsscope.in/<key>.txt */
+const INDEXNOW_KEY = "ba668140b4d3101bba6bc955088692eb";
+const INDEXNOW_MAX_URLS = 1000;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -580,6 +587,64 @@ async function crawlCompany(db: SupabaseClient, c: CompanyRow, now: number, dead
   }
 }
 
+// ---------------------------------------------------------------- IndexNow
+
+/** Same rule as jobSlug() in src/lib/job-seo.ts, so the URL matches the page's canonical link. */
+function jobPath(id: string, title: string, companyName: string): string {
+  const words = `${title} ${companyName}`
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
+  return `/jobs/${words ? `${words}--${id}` : id}`;
+}
+
+/**
+ * Tells Bing, Yandex and other IndexNow search engines about job pages added in this run.
+ * Runs after the crawl is saved, never throws, and gives up after 10 seconds,
+ * so it can't slow the website or break a crawl.
+ */
+async function pingIndexNow(
+  db: SupabaseClient,
+  since: string,
+  companyNames: Map<string, string>,
+): Promise<{ sent: number; status: number | string }> {
+  try {
+    const { data, error } = await db
+      .from("jobs")
+      .select("id, title, company_id")
+      .gte("created_at", since)
+      .in("status", ["active", "closing-soon"])
+      .eq("is_demo", false)
+      .order("created_at", { ascending: false })
+      .limit(INDEXNOW_MAX_URLS);
+    if (error) return { sent: 0, status: `query failed: ${error.message.slice(0, 100)}` };
+    const rows = data ?? [];
+    if (rows.length === 0) return { sent: 0, status: "nothing new" };
+
+    const urls = rows.map((r) => SITE_URL + jobPath(r.id as string, r.title as string, companyNames.get(r.company_id as string) ?? ""));
+    const companyPages = [...new Set(rows.map((r) => `${SITE_URL}/companies/${r.company_id}`))];
+    const urlList = [...new Set([`${SITE_URL}/`, `${SITE_URL}/jobs`, ...companyPages, ...urls])].slice(0, INDEXNOW_MAX_URLS);
+
+    const res = await fetch("https://api.indexnow.org/indexnow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({
+        host: "jobsscope.in",
+        key: INDEXNOW_KEY,
+        keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
+        urlList,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return { sent: urlList.length, status: res.status };
+  } catch (e) {
+    return { sent: 0, status: e instanceof Error ? e.message.slice(0, 100) : "failed" };
+  }
+}
+
 async function isAdminRequest(req: Request): Promise<boolean> {
   const auth = req.headers.get("Authorization") ?? "";
   if (!auth.startsWith("Bearer ") || auth.slice(7) === ANON_KEY) return false;
@@ -663,5 +728,9 @@ Deno.serve(async (req) => {
   if (run?.id) {
     await db.from("crawl_runs").update({ status, finished_at: new Date().toISOString(), summary, ...totals }).eq("id", run.id);
   }
-  return json({ status, group, companies: summary.length, waiting: list.length - summary.length, ...totals, summary });
+  // Only after everything is saved: tell search engines about the new job pages.
+  const indexnow = totals.jobs_added > 0
+    ? await pingIndexNow(db, new Date(now - 60_000).toISOString(), new Map(list.map((c) => [c.id, c.name])))
+    : { sent: 0, status: "nothing new" };
+  return json({ status, group, companies: summary.length, waiting: list.length - summary.length, ...totals, indexnow, summary });
 });
