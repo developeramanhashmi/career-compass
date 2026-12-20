@@ -87,18 +87,27 @@ export async function listAdminCompanies(): Promise<AdminCompany[]> {
 const ADMIN_PAGE_ROWS = 1000;
 const ADMIN_MAX_JOBS = 30_000;
 
+/**
+ * Columns the admin lists, counters and post generators need. The long text
+ * fields (description, responsibilities, requirements, benefits) are left out
+ * so the panel downloads a fraction of the data; they load only when a job is
+ * opened for editing (getAdminJob).
+ */
+const ADMIN_LIST_COLUMNS =
+  "id,company_id,title,location,country,experience,job_type,work_mode,domain,skills,salary,posted_at,application_deadline,source_url,status,is_demo,source";
+
 export async function listAdminJobs(): Promise<AdminJob[]> {
   const page = (from: number, withCount = false) =>
     adminDb()
       .from("jobs")
-      .select("*", withCount ? { count: "exact" } : undefined)
+      .select(ADMIN_LIST_COLUMNS, withCount ? { count: "exact" } : undefined)
       .order("posted_at", { ascending: false })
       .order("id", { ascending: true }) // stable order so pages never overlap or skip
       .range(from, from + ADMIN_PAGE_ROWS - 1);
 
   const first = await page(0, true);
   if (first.error) fail("Could not load jobs", first.error.message);
-  const rows = [...((first.data ?? []) as AdminJob[])];
+  const rows = [...((first.data ?? []) as unknown as AdminJob[])];
   const total = Math.min(first.count ?? rows.length, ADMIN_MAX_JOBS);
 
   // Remaining pages in parallel (a few at a time) to keep the admin panel fast.
@@ -108,10 +117,24 @@ export async function listAdminJobs(): Promise<AdminJob[]> {
     const results = await Promise.all(starts.slice(i, i + 4).map((from) => page(from)));
     for (const r of results) {
       if (r.error) fail("Could not load jobs", r.error.message);
-      rows.push(...((r.data ?? []) as AdminJob[]));
+      rows.push(...((r.data ?? []) as unknown as AdminJob[]));
     }
   }
+  for (const j of rows) {
+    j.description ??= "";
+    j.responsibilities ??= [];
+    j.requirements ??= [];
+    j.benefits ??= [];
+    j.skills ??= [];
+  }
   return rows;
+}
+
+/** Full job (with long text) for the edit form. */
+export async function getAdminJob(id: string): Promise<AdminJob> {
+  const { data, error } = await adminDb().from("jobs").select("*").eq("id", id).single();
+  if (error) fail("Could not load job", error.message);
+  return data as AdminJob;
 }
 
 export async function saveCompany(input: CompanyInput, isNew: boolean) {
@@ -185,7 +208,7 @@ export async function listCrawlRuns(): Promise<CrawlRun[]> {
     .from("crawl_runs")
     .select("*")
     .order("started_at", { ascending: false })
-    .limit(10);
+    .limit(1); // only the latest run is shown
   if (error) {
     // Table is created by phase4_crawler.sql; before that just show nothing.
     if (error.code === "42P01" || error.code === "PGRST205") return [];

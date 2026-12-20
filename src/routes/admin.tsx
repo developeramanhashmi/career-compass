@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -41,10 +41,24 @@ import {
 import { Field, NativeSelect } from "@/components/admin/fields";
 import { CompanyFormDialog } from "@/components/admin/CompanyFormDialog";
 import { JobFormDialog, JOB_STATUS_OPTIONS } from "@/components/admin/JobFormDialog";
-import { WhatsAppPostPanel } from "@/components/admin/WhatsAppPostPanel";
-import { LinkedInPostPanel } from "@/components/admin/LinkedInPostPanel";
-import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { clearLiveCache } from "@/services/liveData";
+
+// Heavier tabs load only when opened, so the admin panel itself opens faster.
+const AnalyticsPanel = lazy(() =>
+  import("@/components/admin/AnalyticsPanel").then((m) => ({ default: m.AnalyticsPanel })),
+);
+const WhatsAppPostPanel = lazy(() =>
+  import("@/components/admin/WhatsAppPostPanel").then((m) => ({ default: m.WhatsAppPostPanel })),
+);
+const LinkedInPostPanel = lazy(() =>
+  import("@/components/admin/LinkedInPostPanel").then((m) => ({ default: m.LinkedInPostPanel })),
+);
+
+const TabFallback = () => (
+  <div className="grid place-items-center rounded-2xl border border-border bg-card py-16 text-sm text-muted-foreground">
+    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+  </div>
+);
 import {
   adminDb,
   checkIsAdmin,
@@ -55,6 +69,7 @@ import {
   isJobLive,
   listAdminCompanies,
   listAdminJobs,
+  getAdminJob,
   listCrawlRuns,
   runCrawl,
   type CrawlGroup,
@@ -218,6 +233,21 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
   }>({ open: false, company: null });
   const [toDelete, setToDelete] = useState<Pending>(null);
 
+  const openJobEditor = async (job: AdminJob) => {
+    const t = toast.loading("Opening job…");
+    try {
+      const full = await qc.fetchQuery({
+        queryKey: ["admin-job", job.id],
+        queryFn: () => getAdminJob(job.id),
+        staleTime: 30_000,
+      });
+      toast.dismiss(t);
+      setJobDialog({ open: true, job: full });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not open job", { id: t });
+    }
+  };
+
   const refresh = () => {
     clearLiveCache();
     void qc.invalidateQueries();
@@ -353,14 +383,16 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             companies={companies}
             companyName={companyName}
             onAdd={() => setJobDialog({ open: true, job: null })}
-            onEdit={(job) => setJobDialog({ open: true, job })}
+            onEdit={(job) => void openJobEditor(job)}
             onDelete={(job) => setToDelete({ kind: "job", item: job })}
             onChanged={refresh}
           />
         </TabsContent>
 
         <TabsContent value="analytics" className="mt-4">
-          <AnalyticsPanel />
+          <Suspense fallback={<TabFallback />}>
+            <AnalyticsPanel />
+          </Suspense>
         </TabsContent>
 
         <TabsContent value="companies" className="mt-4">
@@ -376,11 +408,15 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         </TabsContent>
 
         <TabsContent value="whatsapp" className="mt-4">
-          <WhatsAppPostPanel jobs={jobs} companyName={companyName} />
+          <Suspense fallback={<TabFallback />}>
+            <WhatsAppPostPanel jobs={jobs} companyName={companyName} />
+          </Suspense>
         </TabsContent>
 
         <TabsContent value="linkedin" className="mt-4">
-          <LinkedInPostPanel jobs={jobs} companyName={companyName} />
+          <Suspense fallback={<TabFallback />}>
+            <LinkedInPostPanel jobs={jobs} companyName={companyName} />
+          </Suspense>
         </TabsContent>
       </Tabs>
 
@@ -507,7 +543,7 @@ function CrawlerPanel({
               {crawlCompanies} companies · {autoLive} live jobs · daily at 6:00 AM
               {workdayCompanies > 0 ? " · Workday every 3 hours" : ""}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 break-words text-xs text-muted-foreground">
               {runsQ.isPending
                 ? "Loading last run…"
                 : last
@@ -516,11 +552,11 @@ function CrawlerPanel({
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:w-full sm:[&>button]:w-auto [&>button:last-child:nth-child(odd)]:col-span-2">
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap md:w-auto md:shrink-0 md:justify-end [&>button]:h-auto [&>button]:min-h-10 [&>button]:w-full [&>button]:whitespace-normal [&>button]:rounded-xl [&>button]:py-2 [&>button]:text-center [&>button]:leading-tight sm:[&>button]:w-auto">
           {(demoJobs > 0 || demoCompanies > 0) && (
             <Button variant="outline" onClick={() => setConfirmDemo(true)} disabled={deleting}>
-              <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
-              Delete demo data
+              <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Delete demo data</span>
             </Button>
           )}
           {workdayCompanies > 0 && (
@@ -530,11 +566,16 @@ function CrawlerPanel({
               disabled={crawling !== null}
             >
               {crawling === "workday" ? (
-                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
               ) : (
-                <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
-              {crawling === "workday" ? "Reading Workday…" : `Crawl Workday (${workdayCompanies})`}
+              <span>{crawling === "workday" ? "Reading Workday…" : "Crawl Workday"}</span>
+              {crawling !== "workday" && (
+                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                  {workdayCompanies}
+                </span>
+              )}
             </Button>
           )}
           <Button
@@ -542,11 +583,11 @@ function CrawlerPanel({
             disabled={crawling !== null || crawlCompanies === 0}
           >
             {crawling === "boards" ? (
-              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
             ) : (
-              <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
             )}
-            {crawling === "boards" ? "Crawling…" : "Crawl now"}
+            <span>{crawling === "boards" ? "Crawling…" : "Crawl now"}</span>
           </Button>
         </div>
       </div>
