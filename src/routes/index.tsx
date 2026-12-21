@@ -41,7 +41,12 @@ import {
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobCardSkeletonList, JobsErrorState } from "@/components/common/states";
 import { CompanyAvatar } from "@/components/jobs/badges";
-import { listCompanies, listFeaturedJobs, listJobs } from "@/services/jobService";
+import {
+  listCompanies,
+  listFeaturedJobs,
+  listJobs,
+  prefetchJobDetails,
+} from "@/services/jobService";
 import { CONTACT } from "@/config/contact";
 import { WhatsAppChannelBanner } from "@/components/common/WhatsAppJoin";
 import { cn } from "@/lib/utils";
@@ -377,8 +382,12 @@ function CompanyJobsCard({
   return (
     <article
       aria-hidden={hidden || undefined}
-      className="group flex w-[252px] shrink-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_oklch(0.2_0.02_260/0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover sm:w-[296px]"
+      className="group border-gradient relative flex w-[252px] shrink-0 flex-col overflow-hidden rounded-2xl shadow-[0_1px_2px_oklch(0.2_0.02_260/0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover sm:w-[296px]"
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 z-10 h-1 origin-left scale-x-0 bg-gradient-to-r from-[oklch(0.55_0.2_268)] via-[oklch(0.6_0.16_230)] to-[oklch(0.72_0.14_190)] transition-transform duration-300 group-hover:scale-x-100"
+      />
       {/* cover */}
       <div className={cn("relative h-14 bg-gradient-to-br", theme)}>
         <div
@@ -411,6 +420,8 @@ function CompanyJobsCard({
                 type="button"
                 tabIndex={hidden ? -1 : undefined}
                 onClick={() => onOpenJob(job)}
+                onPointerEnter={() => prefetchJobDetails(job)}
+                onTouchStart={() => prefetchJobDetails(job)}
                 className="flex w-full items-center gap-2 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-left transition-colors hover:bg-accent"
               >
                 <Briefcase className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
@@ -687,6 +698,8 @@ function Home() {
                           type="button"
                           tabIndex={i >= feedJobs.length ? -1 : undefined}
                           onClick={() => setActiveJob(job)}
+                          onPointerEnter={() => prefetchJobDetails(job)}
+                          onTouchStart={() => prefetchJobDetails(job)}
                           className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3 text-left transition-colors hover:border-white/25 hover:bg-white/[0.12]"
                         >
                           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-xs font-bold text-[oklch(0.3_0.1_258)]">
@@ -836,8 +849,12 @@ function Home() {
                 key={c.label}
                 type="button"
                 onClick={() => search(c.q)}
-                className="group relative flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 text-left shadow-[0_1px_2px_oklch(0.2_0.02_260/0.04)] ring-1 ring-transparent transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-card-hover hover:ring-primary/10 active:scale-[0.98] sm:gap-3.5 sm:p-4"
+                className="group border-gradient relative flex items-center gap-3 overflow-hidden rounded-2xl p-3 text-left shadow-[0_1px_2px_oklch(0.2_0.02_260/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover active:scale-[0.98] sm:gap-3.5 sm:p-4"
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[oklch(0.55_0.2_268)] via-[oklch(0.6_0.16_230)] to-[oklch(0.72_0.14_190)] transition-transform duration-300 group-hover:scale-x-100"
+                />
                 <span
                   className={cn(
                     "grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11",
@@ -900,7 +917,7 @@ function Home() {
               <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3 [&::-webkit-scrollbar]:hidden">
                 {featured.data.map((job) => (
                   <div key={job.id} className="w-[86%] shrink-0 snap-start sm:w-auto">
-                    <JobCard job={job} onViewDetails={setActiveJob} />
+                    <JobCard job={job} onViewDetails={setActiveJob} gradientBorder />
                   </div>
                 ))}
               </div>
@@ -1032,8 +1049,12 @@ function Home() {
           {PROMISES.map((p) => (
             <div
               key={p.title}
-              className="rounded-2xl border border-border/80 bg-card p-3.5 shadow-[0_1px_2px_oklch(0.2_0.02_260/0.04)] sm:p-5"
+              className="group border-gradient relative overflow-hidden rounded-2xl p-3.5 shadow-[0_1px_2px_oklch(0.2_0.02_260/0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover sm:p-5"
             >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[oklch(0.55_0.2_268)] via-[oklch(0.6_0.16_230)] to-[oklch(0.72_0.14_190)] transition-transform duration-300 group-hover:scale-x-100"
+              />
               <span
                 className={cn("grid h-9 w-9 place-items-center rounded-lg sm:h-10 sm:w-10", p.tint)}
               >

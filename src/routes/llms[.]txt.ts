@@ -1,7 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { listCompanies, listVisibleJobs } from "@/services/jobService";
 import { SITE_URL } from "@/lib/job-seo";
-import { CITY_PAGES, ROLE_PAGES, landingCounts, landingPath } from "@/lib/landing-pages";
+import {
+  CITY_PAGES,
+  COMBO_PAGES,
+  ROLE_PAGES,
+  comboCounts,
+  landingCounts,
+  landingPath,
+} from "@/lib/landing-pages";
 
 // /llms.txt — a plain-text guide to the site for AI assistants (ChatGPT, Perplexity, Gemini, Claude).
 // Built from live data, so the counts match what visitors see.
@@ -14,14 +21,22 @@ export const Route = createFileRoute("/llms.txt")({
           listVisibleJobs().catch(() => []),
           listCompanies().catch(() => []),
         ]);
+        const n = (v: number) => v.toLocaleString("en-IN");
         const counts = landingCounts(jobs);
+        const combos = comboCounts(jobs);
+        const comboLines = COMBO_PAGES.filter((p) => combos[landingPath(p)])
+          .sort((a, b) => (combos[landingPath(b)] ?? 0) - (combos[landingPath(a)] ?? 0))
+          .slice(0, 40)
+          .map(
+            (p) =>
+              `- [${p.heading}](${SITE_URL}${landingPath(p)}): ${n(combos[landingPath(p)] ?? 0)} open jobs`,
+          );
         const today = new Date().toLocaleDateString("en-IN", {
           day: "numeric",
           month: "long",
           year: "numeric",
           timeZone: "Asia/Kolkata",
         });
-        const n = (v: number) => v.toLocaleString("en-IN");
         const pageLines = (pages: typeof CITY_PAGES) =>
           pages
             .filter((p) => (counts[landingPath(p)] ?? 0) > 0)
@@ -61,6 +76,7 @@ export const Route = createFileRoute("/llms.txt")({
           "## Jobs by role",
           ...pageLines(ROLE_PAGES),
           "",
+          ...(comboLines.length ? ["## Popular searches (role + city)", ...comboLines, ""] : []),
           "## Companies hiring the most",
           ...hiring,
           "",

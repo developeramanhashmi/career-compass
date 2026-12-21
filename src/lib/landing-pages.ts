@@ -5,9 +5,14 @@ import type { Job } from "@/types";
  * Each page is a fixed address Google can rank, filled with live jobs.
  *   /jobs/in/<city>   - cities (and Remote)
  *   /jobs/role/<role> - skills, job areas and experience levels
+ *   /jobs/in/<city>/<role> - both at once ("Python jobs in Pune"); only pages
+ *     with at least MIN_COMBO_JOBS open jobs are listed for search engines.
  */
 
-export type LandingKind = "city" | "role";
+export type LandingKind = "city" | "role" | "combo";
+
+/** A city + role page needs this many open jobs before search engines may index it. */
+export const MIN_COMBO_JOBS = 5;
 
 export interface LandingPage {
   kind: LandingKind;
@@ -224,15 +229,55 @@ export const LANDING_PAGES: LandingPage[] = [
 export const CITY_PAGES = LANDING_PAGES.filter((p) => p.kind === "city");
 export const ROLE_PAGES = LANDING_PAGES.filter((p) => p.kind === "role");
 
-export const findLandingPage = (kind: LandingKind, slug: string) =>
-  LANDING_PAGES.find((p) => p.kind === kind && p.slug === slug.toLowerCase());
+const lowerFirst = (s: string) =>
+  /^(Python|Java|React|DevOps|UI\/UX|HR)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+
+/** City + role pages, e.g. slug "pune/python" → "Python jobs in Pune". */
+export const COMBO_PAGES: (LandingPage & { city: LandingPage; role: LandingPage })[] =
+  CITY_PAGES.flatMap((c) =>
+    ROLE_PAGES.map((r) => ({
+      kind: "combo" as const,
+      slug: `${c.slug}/${r.slug}`,
+      label: c.slug === "remote" ? `Remote ${lowerFirst(r.heading)}` : `${r.heading} in ${c.label}`,
+      heading:
+        c.slug === "remote" ? `Remote ${lowerFirst(r.heading)}` : `${r.heading} in ${c.label}`,
+      intro: `${r.intro.replace(/\.$/, "")}${c.slug === "remote" ? ", working remotely" : ` in ${c.label}`}. Posted directly by the companies; apply on the employer's own page.`,
+      search: { q: r.search.q, loc: c.search.loc },
+      match: (job: Job) => c.match(job) && r.match(job),
+      city: c,
+      role: r,
+    })),
+  );
+
+export const findLandingPage = (kind: LandingKind, slug: string): LandingPage | undefined => {
+  const s = slug.toLowerCase();
+  if (kind === "combo") return COMBO_PAGES.find((p) => p.slug === s);
+  return LANDING_PAGES.find((p) => p.kind === kind && p.slug === s);
+};
+
+export const findComboPage = (slug: string) =>
+  COMBO_PAGES.find((p) => p.slug === slug.toLowerCase());
 
 export const landingPath = (p: Pick<LandingPage, "kind" | "slug">) =>
-  p.kind === "city" ? `/jobs/in/${p.slug}` : `/jobs/role/${p.slug}`;
+  p.kind === "city"
+    ? `/jobs/in/${p.slug}`
+    : p.kind === "role"
+      ? `/jobs/role/${p.slug}`
+      : `/jobs/in/${p.slug}`;
 
-/** How many open jobs each landing page has right now. */
+/** How many open jobs each city and role page has right now. */
 export function landingCounts(jobs: Job[]): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const p of LANDING_PAGES) counts[landingPath(p)] = jobs.filter(p.match).length;
+  return counts;
+}
+
+/** City + role pages with enough open jobs to be worth a search result. */
+export function comboCounts(jobs: Job[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const p of COMBO_PAGES) {
+    const n = jobs.filter(p.match).length;
+    if (n >= MIN_COMBO_JOBS) counts[landingPath(p)] = n;
+  }
   return counts;
 }

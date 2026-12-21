@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { listCompanies, listVisibleJobs } from "@/services/jobService";
 import { jobPath } from "@/lib/job-seo";
-import { landingCounts } from "@/lib/landing-pages";
+import { comboCounts, landingCounts } from "@/lib/landing-pages";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -48,6 +48,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         for (const [path, count] of Object.entries(landingCounts(jobs))) {
           if (count > 0) entries.push({ path, lastmod: today });
         }
+        // City + role pages ("Python jobs in Pune") with enough jobs to be useful.
+        for (const path of Object.keys(comboCounts(jobs))) entries.push({ path, lastmod: today });
 
         if (entries.length === 0) {
           return new Response("No public pages are included in the sitemap", {

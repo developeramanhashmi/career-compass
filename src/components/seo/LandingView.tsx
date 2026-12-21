@@ -8,7 +8,10 @@ import { EmptyState } from "@/components/common/states";
 import { SITE_URL, jobPath } from "@/lib/job-seo";
 import {
   CITY_PAGES,
+  COMBO_PAGES,
+  MIN_COMBO_JOBS,
   ROLE_PAGES,
+  findComboPage,
   findLandingPage,
   landingCounts,
   landingPath,
@@ -32,7 +35,6 @@ const KEEP_CAPS = /^(Python|Java|React|DevOps|UI\/UX|HR)\b/;
 export const inSentence = (heading: string) =>
   KEEP_CAPS.test(heading) ? heading : heading.charAt(0).toLowerCase() + heading.slice(1);
 
-
 export interface LandingData {
   kind: LandingKind;
   slug: string;
@@ -44,6 +46,8 @@ export interface LandingData {
   topCompanies: { id: string; name: string; count: number }[];
   /** Day the numbers were counted, e.g. "16 December 2026". */
   updatedOn: string;
+  /** Linked city + role pages with enough jobs, e.g. "Python jobs in Pune". */
+  related: { path: string; label: string; count: number }[];
 }
 
 /** Loader for /jobs/in/$city and /jobs/role/$role. Returns null when the page doesn't exist. */
@@ -54,6 +58,19 @@ export async function loadLanding(kind: LandingKind, slug: string): Promise<Land
   const matched = all
     .filter(page.match)
     .sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  // City + role pages to link to from here (only ones with enough jobs).
+  const combo = findComboPage(page.slug);
+  const relatedPages = COMBO_PAGES.filter((p) => {
+    if (p.slug === page.slug) return false;
+    if (page.kind === "city") return p.city.slug === page.slug;
+    if (page.kind === "role") return p.role.slug === page.slug;
+    return p.city.slug === combo?.city.slug || p.role.slug === combo?.role.slug;
+  });
+  const related = relatedPages
+    .map((p) => ({ path: landingPath(p), label: p.heading, count: all.filter(p.match).length }))
+    .filter((r) => r.count >= MIN_COMBO_JOBS)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 16);
   const perCompany = new Map<string, { id: string; name: string; count: number }>();
   for (const j of matched) {
     const c = perCompany.get(j.companyId) ?? { id: j.companyId, name: j.companyName, count: 0 };
@@ -68,6 +85,7 @@ export async function loadLanding(kind: LandingKind, slug: string): Promise<Land
     jobs: matched.slice(0, SHOW),
     counts: landingCounts(all),
     topCompanies: [...perCompany.values()].sort((a, b) => b.count - a.count).slice(0, 8),
+    related,
     updatedOn: new Date().toLocaleDateString("en-IN", {
       day: "numeric",
       month: "long",
@@ -112,6 +130,9 @@ export function landingHead(data: LandingData | undefined) {
   if (!data || !page) return { meta: [{ title: "Page not found — JobsScope" }] };
   const count = data.total > 0 ? `${data.total.toLocaleString("en-IN")} ` : "";
   const title = `${count}${page.heading}${page.kind === "role" ? " in India" : ""} — JobsScope`;
+  const combo = findComboPage(page.slug);
+  // Thin pages stay out of search results until they have enough jobs.
+  const thin = data.total === 0 || (page.kind === "combo" && data.total < MIN_COMBO_JOBS);
   const description =
     data.total > 0
       ? `${data.total.toLocaleString("en-IN")} open ${inSentence(page.heading)} from ${data.companies} companies, updated daily. ${page.intro}`
@@ -126,7 +147,7 @@ export function landingHead(data: LandingData | undefined) {
       { property: "og:description", content: description.slice(0, 200) },
       { property: "og:url", content: url },
       // An empty page shouldn't be shown in Google until jobs arrive.
-      ...(data.total === 0 ? [{ name: "robots", content: "noindex, follow" }] : []),
+      ...(thin ? [{ name: "robots", content: "noindex, follow" }] : []),
       {
         "script:ld+json": {
           "@context": "https://schema.org",
@@ -134,7 +155,17 @@ export function landingHead(data: LandingData | undefined) {
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
             { "@type": "ListItem", position: 2, name: "Jobs", item: `${SITE_URL}/jobs` },
-            { "@type": "ListItem", position: 3, name: page.heading, item: url },
+            ...(combo
+              ? [
+                  {
+                    "@type": "ListItem",
+                    position: 3,
+                    name: combo.city.heading,
+                    item: `${SITE_URL}${landingPath(combo.city)}`,
+                  },
+                  { "@type": "ListItem", position: 4, name: page.heading, item: url },
+                ]
+              : [{ "@type": "ListItem", position: 3, name: page.heading, item: url }]),
           ],
         },
       },
@@ -174,6 +205,7 @@ export function landingHead(data: LandingData | undefined) {
 
 export function LandingView({ data }: { data: LandingData }) {
   const page = findLandingPage(data.kind, data.slug) as LandingPage;
+  const combo = findComboPage(page.slug);
   const [activeJob, setActiveJob] = useState<Job | null>(null);
 
   return (
@@ -210,6 +242,14 @@ export function LandingView({ data }: { data: LandingData }) {
             Jobs
           </Link>
           <span className="mx-1.5">/</span>
+          {combo && (
+            <>
+              <a href={landingPath(combo.city)} className="hover:text-foreground">
+                {combo.city.heading}
+              </a>
+              <span className="mx-1.5">/</span>
+            </>
+          )}
           <span className="text-foreground">{page.heading}</span>
         </nav>
 
@@ -221,7 +261,8 @@ export function LandingView({ data }: { data: LandingData }) {
             from {data.companies} companies, as of {data.updatedOn}.
             {data.topCompanies.length > 0 && (
               <>
-                {" "}Top hiring:{" "}
+                {" "}
+                Top hiring:{" "}
                 {data.topCompanies.slice(0, 5).map((c, i, list) => (
                   <span key={c.id}>
                     <Link
@@ -272,7 +313,10 @@ export function LandingView({ data }: { data: LandingData }) {
         )}
 
         {data.total > 0 && (
-          <section aria-labelledby="landing-faq" className="mt-12 rounded-3xl border border-border bg-card p-5 sm:p-6">
+          <section
+            aria-labelledby="landing-faq"
+            className="mt-12 rounded-3xl border border-border bg-card p-5 sm:p-6"
+          >
             <h2 id="landing-faq" className="text-lg font-bold text-foreground">
               Common questions
             </h2>
@@ -287,7 +331,36 @@ export function LandingView({ data }: { data: LandingData }) {
           </section>
         )}
 
-        <BrowseLinks counts={data.counts} current={landingPath(page)} className="mt-8" />
+        {data.related.length > 0 && (
+          <section aria-labelledby="landing-related" className="mt-8">
+            <h2 id="landing-related" className="text-sm font-bold text-foreground">
+              {page.kind === "city"
+                ? `Popular searches in ${page.label}`
+                : page.kind === "role"
+                  ? `${page.heading} by city`
+                  : "Related searches"}
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {data.related.map((r) => (
+                <li key={r.path}>
+                  <a
+                    href={r.path}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
+                  >
+                    {r.label}
+                    <span className="tabular-nums text-muted-foreground">{r.count}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <BrowseLinks
+          counts={data.counts}
+          current={landingPath(combo?.city ?? page)}
+          className="mt-8"
+        />
       </div>
 
       {activeJob && (

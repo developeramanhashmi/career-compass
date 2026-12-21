@@ -5,6 +5,7 @@ import {
   fetchLiveJob,
   fetchLiveJobs,
   isLiveDataEnabled,
+  needsJobDetails,
   type LiveJobPage,
 } from "@/services/liveData";
 import type { Company, Job, JobQuery, Paged } from "@/types";
@@ -61,13 +62,7 @@ export function filterJobs(all: Job[], query: JobQuery): Job[] {
   if (keyword) {
     const terms = keyword.split(/\s+/);
     result = result.filter((job) => {
-      const haystack = [
-        job.title,
-        job.companyName,
-        job.domain,
-        job.location,
-        ...job.skills,
-      ]
+      const haystack = [job.title, job.companyName, job.domain, job.location, ...job.skills]
         .join(" ")
         .toLowerCase();
       return terms.every((t) => haystack.includes(t));
@@ -149,6 +144,15 @@ export async function getJobPage(id: string): Promise<LiveJobPage | null> {
   return { job, companyWebsite: company?.website ?? "" };
 }
 
+/**
+ * Starts loading a job's full text in the background (hover or touch on a card),
+ * so the quick view opens with the description already there. Results are cached.
+ */
+export function prefetchJobDetails(job: Job): void {
+  if (!needsJobDetails(job)) return;
+  void getJobPage(job.id).catch(() => undefined);
+}
+
 /** Sitemap: every visible job, newest first. */
 export async function listVisibleJobs(): Promise<Job[]> {
   return filterJobs(await loadJobs(), { sort: "newest" });
@@ -168,9 +172,8 @@ export async function listFeaturedJobs(limit = 6): Promise<Job[]> {
 /** Keeps the card counter in sync with the jobs actually visible in search. */
 const withLiveJobCount = (company: Company, all: Job[]): Company => ({
   ...company,
-  activeJobsCount: all.filter(
-    (j) => j.companyId === company.id && VISIBLE_STATUSES.has(j.status),
-  ).length,
+  activeJobsCount: all.filter((j) => j.companyId === company.id && VISIBLE_STATUSES.has(j.status))
+    .length,
 });
 
 export async function listCompanies(search = ""): Promise<Company[]> {
@@ -178,16 +181,13 @@ export async function listCompanies(search = ""): Promise<Company[]> {
   const term = search.trim().toLowerCase();
   const result = term
     ? companies.filter(
-        (c) =>
-          c.name.toLowerCase().includes(term) || c.industry.toLowerCase().includes(term),
+        (c) => c.name.toLowerCase().includes(term) || c.industry.toLowerCase().includes(term),
       )
     : companies;
   return result.map((c) => withLiveJobCount(c, all));
 }
 
-export async function getCompany(
-  id: string,
-): Promise<{ company: Company; jobs: Job[] } | null> {
+export async function getCompany(id: string): Promise<{ company: Company; jobs: Job[] } | null> {
   const [all, companies] = await Promise.all([loadJobs(), loadCompanies()]);
   const company = companies.find((c) => c.id === id);
   if (!company) return null;

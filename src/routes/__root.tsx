@@ -22,6 +22,16 @@ import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { SITE_URL } from "@/lib/job-seo";
+import { CONTACT } from "@/config/contact";
+
+const JOBS_DB_ORIGIN = (() => {
+  try {
+    const url = import.meta.env["VITE_JOBSSCOPE_DB_URL"] as string | undefined;
+    return url ? new URL(url).origin : "";
+  } catch {
+    return "";
+  }
+})();
 import { installClickTracking, trackPageView } from "@/lib/analytics";
 
 function NotFoundComponent() {
@@ -161,7 +171,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image", content: `${SITE_URL}/og-image.png` },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "JobsScope — jobs posted directly by companies in India" },
+      {
+        property: "og:image:alt",
+        content: "JobsScope — jobs posted directly by companies in India",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       { name: "google-site-verification", content: "W4YBjl6O1XJN0g27XUQjFvZYwCNM8f-Eyf3xk5V5zI0" },
@@ -177,6 +190,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               name: "JobsScope",
               url: `${SITE_URL}/`,
               logo: `${SITE_URL}/logo-512.png`,
+              email: CONTACT.email,
+              sameAs: [CONTACT.whatsappChannel, CONTACT.telegramChannel],
               description:
                 "JobsScope is a free job search site for India that lists openings taken directly from companies' official career pages.",
             },
@@ -202,6 +217,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      // Job data comes from here: open the connection early so lists and quick views load sooner.
+      ...(JOBS_DB_ORIGIN
+        ? [{ rel: "preconnect", href: JOBS_DB_ORIGIN, crossOrigin: "anonymous" as const }]
+        : []),
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

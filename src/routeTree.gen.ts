@@ -25,6 +25,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsJobSlugRouteImport } from './routes/jobs.$jobSlug'
 import { Route as JobsInCityRouteImport } from './routes/jobs.in.$city'
 import { Route as JobsRoleRoleRouteImport } from './routes/jobs.role.$role'
+import { Route as JobsInCityRoleRouteImport } from './routes/jobs.in.$city_.$role'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -106,6 +107,11 @@ const JobsRoleRoleRoute = JobsRoleRoleRouteImport.update({
   path: '/jobs/role/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobsInCityRoleRoute = JobsInCityRoleRouteImport.update({
+  id: '/jobs/in/$city_/$role',
+  path: '/jobs/in/$city/$role',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof JobsIndexRoute
   '/jobs/in/$city': typeof JobsInCityRoute
   '/jobs/role/$role': typeof JobsRoleRoleRoute
+  '/jobs/in/$city/$role': typeof JobsInCityRoleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsIndexRoute
   '/jobs/in/$city': typeof JobsInCityRoute
   '/jobs/role/$role': typeof JobsRoleRoleRoute
+  '/jobs/in/$city/$role': typeof JobsInCityRoleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/jobs/': typeof JobsIndexRoute
   '/jobs/in/$city': typeof JobsInCityRoute
   '/jobs/role/$role': typeof JobsRoleRoleRoute
+  '/jobs/in/$city_/$role': typeof JobsInCityRoleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/jobs/in/$city'
     | '/jobs/role/$role'
+    | '/jobs/in/$city/$role'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/jobs/in/$city'
     | '/jobs/role/$role'
+    | '/jobs/in/$city/$role'
   id:
     | '__root__'
     | '/'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/jobs/in/$city'
     | '/jobs/role/$role'
+    | '/jobs/in/$city_/$role'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   JobsIndexRoute: typeof JobsIndexRoute
   JobsInCityRoute: typeof JobsInCityRoute
   JobsRoleRoleRoute: typeof JobsRoleRoleRoute
+  JobsInCityRoleRoute: typeof JobsInCityRoleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsRoleRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobs/in/$city_/$role': {
+      id: '/jobs/in/$city_/$role'
+      path: '/jobs/in/$city/$role'
+      fullPath: '/jobs/in/$city/$role'
+      preLoaderRoute: typeof JobsInCityRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -372,6 +392,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsIndexRoute: JobsIndexRoute,
   JobsInCityRoute: JobsInCityRoute,
   JobsRoleRoleRoute: JobsRoleRoleRoute,
+  JobsInCityRoleRoute: JobsInCityRoleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

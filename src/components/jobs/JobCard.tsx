@@ -2,6 +2,7 @@ import { ArrowUpRight, Bookmark, Briefcase, Building2, IndianRupee, MapPin } fro
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
+import { prefetchJobDetails } from "@/services/jobService";
 import type { Job } from "@/types";
 import { jobPath } from "@/lib/job-seo";
 import { ShareJobButton } from "./ShareJobButton";
@@ -11,6 +12,8 @@ interface JobCardProps {
   job: Job;
   onViewDetails: (job: Job) => void;
   compact?: boolean;
+  /** Soft gradient border (used on the homepage). */
+  gradientBorder?: boolean;
 }
 
 function Meta({ icon: Icon, children }: { icon: typeof MapPin; children: React.ReactNode }) {
@@ -22,12 +25,20 @@ function Meta({ icon: Icon, children }: { icon: typeof MapPin; children: React.R
   );
 }
 
-export function JobCard({ job, onViewDetails, compact }: JobCardProps) {
+export function JobCard({ job, onViewDetails, compact, gradientBorder }: JobCardProps) {
   const { isSaved, toggleSaved } = useSavedJobs();
   const saved = isSaved(job.id);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-card-hover motion-reduce:transform-none">
+    <article
+      onPointerEnter={() => prefetchJobDetails(job)}
+      onTouchStart={() => prefetchJobDetails(job)}
+      onFocusCapture={() => prefetchJobDetails(job)}
+      className={cn(
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover motion-reduce:transform-none",
+        gradientBorder ? "border-gradient" : "border border-border bg-card hover:border-primary/25",
+      )}
+    >
       {/* gradient accent on hover */}
       <span
         aria-hidden="true"
