@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
+import { Route as CampusAmbassadorRouteImport } from './routes/campus-ambassador'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
@@ -46,6 +47,11 @@ const AdminRoute = AdminRouteImport.update({
 const AdvertiseRoute = AdvertiseRouteImport.update({
   id: '/advertise',
   path: '/advertise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampusAmbassadorRoute = CampusAmbassadorRouteImport.update({
+  id: '/campus-ambassador',
+  path: '/campus-ambassador',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
+  '/campus-ambassador': typeof CampusAmbassadorRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
+  '/campus-ambassador': typeof CampusAmbassadorRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
+  '/campus-ambassador': typeof CampusAmbassadorRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/advertise'
+    | '/campus-ambassador'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/advertise'
+    | '/campus-ambassador'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/advertise'
+    | '/campus-ambassador'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   AdvertiseRoute: typeof AdvertiseRoute
+  CampusAmbassadorRoute: typeof CampusAmbassadorRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/advertise'
       fullPath: '/advertise'
       preLoaderRoute: typeof AdvertiseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campus-ambassador': {
+      id: '/campus-ambassador'
+      path: '/campus-ambassador'
+      fullPath: '/campus-ambassador'
+      preLoaderRoute: typeof CampusAmbassadorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -400,6 +420,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   AdvertiseRoute: AdvertiseRoute,
+  CampusAmbassadorRoute: CampusAmbassadorRoute,
   HowItWorksRoute: HowItWorksRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
