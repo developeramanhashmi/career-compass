@@ -201,7 +201,10 @@ function Card({
 }) {
   return (
     <section
-      className={cn("rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5", className)}
+      className={cn(
+        "min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5",
+        className,
+      )}
     >
       <div className="mb-3">
         <h3 className="text-sm font-semibold">{title}</h3>
@@ -231,8 +234,8 @@ function BarList({
             className="absolute inset-y-0 left-0 rounded-lg bg-primary/[0.08]"
             style={{ width: `${Math.max(4, (r.value / max) * 100)}%` }}
           />
-          <div className="relative flex items-center justify-between gap-3 px-2.5 py-1.5">
-            <span className="min-w-0">
+          <div className="relative flex min-w-0 items-center justify-between gap-3 px-2.5 py-1.5">
+            <span className="min-w-0 flex-1">
               {r.href ? (
                 <a
                   href={r.href}
@@ -293,7 +296,7 @@ export function AnalyticsPanel() {
   const ppv = s && s.totals.sessions ? (s.totals.pageviews / s.totals.sessions).toFixed(1) : "0";
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* toolbar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3 px-1">
@@ -357,7 +360,7 @@ export function AnalyticsPanel() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6 [&>*]:min-w-0">
         {q.isPending
           ? Array.from({ length: 6 }, (_, i) => (
               <div key={i} className="h-[124px] animate-pulse rounded-2xl bg-secondary" />
@@ -506,7 +509,7 @@ export function AnalyticsPanel() {
             </div>
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             <Card title="Where visitors come from" subtitle="First page of each visit">
               <BarList
                 empty="No visits yet"
@@ -553,7 +556,7 @@ export function AnalyticsPanel() {
             </Card>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3 [&>*]:min-w-0">
             <Card title="Devices">
               <ul className="space-y-3">
                 {s.devices.length === 0 && (
@@ -608,14 +611,14 @@ export function AnalyticsPanel() {
       )}
 
       <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-border p-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl">
+        <p className="min-w-0 max-w-2xl break-words">
           <Search className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
           JobsScope's own analytics. No Google Analytics, no cookies banner needed: we store no
           names, emails or IP addresses, only a random ID per browser. Bots and admin pages are not
           counted. Tip: add <code className="rounded bg-secondary px-1">?ref=instagram</code> to
           links you share to see them here as a source.
         </p>
-        <label className="inline-flex shrink-0 items-center gap-2 font-medium text-foreground">
+        <label className="inline-flex items-center gap-2 font-medium text-foreground sm:shrink-0">
           <Switch
             checked={excluded}
             onCheckedChange={(v) => {
