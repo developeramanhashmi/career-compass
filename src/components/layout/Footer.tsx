@@ -44,6 +44,7 @@ const columns: Column[] = [
   {
     title: "Company",
     items: [
+      { label: "For Employers", to: "/advertise" },
       { label: "Contact", to: "/about" },
       { label: "About", to: "/about" },
       { label: "Profile", to: "/profile" },

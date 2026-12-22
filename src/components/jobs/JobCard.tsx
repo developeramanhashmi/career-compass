@@ -6,7 +6,7 @@ import { prefetchJobDetails } from "@/services/jobService";
 import type { Job } from "@/types";
 import { jobPath } from "@/lib/job-seo";
 import { ShareJobButton } from "./ShareJobButton";
-import { CompanyAvatar, DeadlineBadge, FreshnessBadge, StatusBadge } from "./badges";
+import { CompanyAvatar, DeadlineBadge, FeaturedBadge, FreshnessBadge, StatusBadge } from "./badges";
 
 interface JobCardProps {
   job: Job;
@@ -37,6 +37,7 @@ export function JobCard({ job, onViewDetails, compact, gradientBorder }: JobCard
       className={cn(
         "group relative flex h-full flex-col overflow-hidden rounded-2xl p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover motion-reduce:transform-none",
         gradientBorder ? "border-gradient" : "border border-border bg-card hover:border-primary/25",
+        job.featured && "ring-1 ring-amber-300/70",
       )}
     >
       {/* gradient accent on hover */}
@@ -65,6 +66,7 @@ export function JobCard({ job, onViewDetails, compact, gradientBorder }: JobCard
           <p className="mt-0.5 truncate text-sm font-medium text-muted-foreground">
             {job.companyName}
           </p>
+          <FeaturedBadge job={job} className="mt-1.5" />
         </div>
         <div className="flex items-center gap-1.5">
           <ShareJobButton job={job} />

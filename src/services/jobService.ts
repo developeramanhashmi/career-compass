@@ -1,6 +1,7 @@
 import { jobs as mockJobs, DOMAINS } from "@/data/jobs";
 import { companies as mockCompanies } from "@/data/companies";
 import {
+  fetchFeaturedIds,
   fetchLiveCompanies,
   fetchLiveJob,
   fetchLiveJobs,
@@ -23,8 +24,17 @@ import type { Company, Job, JobQuery, Paged } from "@/types";
 const resolveData = <T>(value: T): Promise<T> => Promise.resolve(value);
 
 async function loadJobs(): Promise<Job[]> {
-  return isLiveDataEnabled() ? fetchLiveJobs() : mockJobs;
+  if (!isLiveDataEnabled()) return mockJobs;
+  const [all, featured] = await Promise.all([fetchLiveJobs(), fetchFeaturedIds()]);
+  if (!featured.size) return all;
+  return all.map((j) => (featured.has(j.id) ? { ...j, featured: true } : j));
 }
+
+/** Featured (paid) jobs first, keeping the existing order inside each group. */
+const featuredFirst = (list: Job[]): Job[] =>
+  list.some((j) => j.featured)
+    ? [...list.filter((j) => j.featured), ...list.filter((j) => !j.featured)]
+    : list;
 
 async function loadCompanies(): Promise<Company[]> {
   return isLiveDataEnabled() ? fetchLiveCompanies() : mockCompanies;
@@ -105,11 +115,13 @@ export function filterJobs(all: Job[], query: JobQuery): Job[] {
   if (sort === "newest") sorted.sort((a, b) => posted(b) - posted(a));
   else if (sort === "oldest") sorted.sort((a, b) => posted(a) - posted(b));
   else if (sort === "closing") sorted.sort((a, b) => deadline(a) - deadline(b));
-  else
+  else {
     sorted.sort((a, b) => {
       const rank = (j: Job) => (j.status === "closing-soon" ? 1 : 0);
       return rank(b) - rank(a) || posted(b) - posted(a);
     });
+    return featuredFirst(sorted);
+  }
 
   return sorted;
 }
@@ -166,7 +178,7 @@ export async function getJobsByIds(ids: string[]): Promise<Job[]> {
 }
 
 export async function listFeaturedJobs(limit = 6): Promise<Job[]> {
-  return filterJobs(await loadJobs(), { sort: "newest" }).slice(0, limit);
+  return featuredFirst(filterJobs(await loadJobs(), { sort: "newest" })).slice(0, limit);
 }
 
 /** Keeps the card counter in sync with the jobs actually visible in search. */
@@ -191,7 +203,9 @@ export async function getCompany(id: string): Promise<{ company: Company; jobs: 
   const [all, companies] = await Promise.all([loadJobs(), loadCompanies()]);
   const company = companies.find((c) => c.id === id);
   if (!company) return null;
-  const companyJobs = filterJobs(all, { sort: "newest" }).filter((j) => j.companyId === id);
+  const companyJobs = featuredFirst(
+    filterJobs(all, { sort: "newest" }).filter((j) => j.companyId === id),
+  );
   return { company: withLiveJobCount(company, all), jobs: companyJobs };
 }
 

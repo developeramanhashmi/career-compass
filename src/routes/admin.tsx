@@ -22,12 +22,21 @@ import {
   Linkedin,
   Globe,
   ChevronDown,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -74,6 +83,8 @@ import {
   runCrawl,
   type CrawlGroup,
   setJobStatus,
+  listFeaturedJobMap,
+  setJobFeatured,
   type AdminCompany,
   type AdminJob,
   type Session,
@@ -720,10 +731,26 @@ function JobsPanel({
   const term = useDeferredValue(search.trim().toLowerCase());
   useEffect(() => setLimit(PAGE), [term, company, show]);
 
+  const featuredQuery = useQuery({
+    queryKey: ["admin", "featured"],
+    queryFn: listFeaturedJobMap,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+  const featuredUntil = (id: string) => {
+    const until = featuredQuery.data?.get(id);
+    return until && new Date(until).getTime() > Date.now() ? until : null;
+  };
+
   const counts = useMemo(() => {
     const live = jobs.filter(isJobLive).length;
-    return { all: jobs.length, live, hidden: jobs.length - live };
-  }, [jobs]);
+    const map = featuredQuery.data;
+    const now = Date.now();
+    const featured = map
+      ? [...map.values()].filter((until) => new Date(until).getTime() > now).length
+      : 0;
+    return { all: jobs.length, live, hidden: jobs.length - live, featured };
+  }, [jobs, featuredQuery.data]);
 
   const filtered = useMemo(
     () =>
@@ -738,11 +765,24 @@ function JobsPanel({
         if (company && j.company_id !== company) return false;
         if (show === "live" && !isJobLive(j)) return false;
         if (show === "hidden" && isJobLive(j)) return false;
+        if (show === "featured" && !featuredUntil(j.id)) return false;
         return true;
       }),
-    [jobs, term, company, show, companyName],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [jobs, term, company, show, companyName, featuredQuery.data],
   );
   const visible = filtered.slice(0, limit);
+
+  const changeFeatured = async (job: AdminJob, days: number | null) => {
+    try {
+      await setJobFeatured(job.id, days);
+      toast.success(days ? `Featured for ${days} days` : "Removed from featured");
+      clearLiveCache();
+      await featuredQuery.refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update");
+    }
+  };
 
   const changeStatus = async (job: AdminJob, status: string) => {
     try {
@@ -784,6 +824,7 @@ function JobsPanel({
                 ["all", "All"],
                 ["live", "Live"],
                 ["hidden", "Hidden"],
+                ["featured", "Featured"],
               ] as const
             ).map(([v, label]) => (
               <button
@@ -837,6 +878,7 @@ function JobsPanel({
       <ul className="divide-y divide-border">
         {visible.map((job) => {
           const live = isJobLive(job);
+          const until = featuredUntil(job.id);
           return (
             <li
               key={job.id}
@@ -871,6 +913,12 @@ function JobsPanel({
                           Hidden
                         </Badge>
                       )}
+                      {until && (
+                        <Badge className="h-5 gap-1 bg-amber-100 px-1.5 text-[10px] text-amber-800 hover:bg-amber-100">
+                          <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                          Featured till {fmtDate(until)}
+                        </Badge>
+                      )}
                       {job.is_demo && (
                         <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
                           Demo
@@ -901,6 +949,45 @@ function JobsPanel({
                     options={JOB_STATUS_OPTIONS}
                   />
                 </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={until ? "Featured job options" : "Feature this job"}
+                      className={cn(until && "text-amber-500 hover:text-amber-600")}
+                    >
+                      <Star className={cn("h-4 w-4", until && "fill-current")} />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuLabel className="text-xs">
+                      {until ? `Featured till ${fmtDate(until)}` : "Feature this job"}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {[7, 15, 30].map((d) => (
+                      <DropdownMenuItem key={d} onSelect={() => changeFeatured(job, d)}>
+                        {until ? `Reset to ${d} days` : `Feature for ${d} days`}
+                      </DropdownMenuItem>
+                    ))}
+                    {until && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onSelect={() => changeFeatured(job, null)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          Remove featured
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                    {featuredQuery.data === null && (
+                      <p className="px-2 pb-1.5 pt-1 text-[11px] leading-snug text-muted-foreground">
+                        First run phase11_featured_jobs.sql in Supabase.
+                      </p>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button variant="ghost" size="icon" asChild aria-label="Open apply link">
                   <a href={job.source_url} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-4 w-4" />

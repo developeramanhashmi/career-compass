@@ -69,6 +69,7 @@ export const Route = createFileRoute("/llms.txt")({
           `- [Companies](${SITE_URL}/companies): every company tracked, with open job counts.`,
           `- [How JobsScope works](${SITE_URL}/how-it-works): how jobs are collected and kept fresh.`,
           `- [About](${SITE_URL}/about)`,
+          `- [For employers](${SITE_URL}/advertise): feature a job (clearly labelled "Featured"); candidates still apply free on the employer's site.`,
           "",
           "## Jobs by city",
           ...pageLines(CITY_PAGES),

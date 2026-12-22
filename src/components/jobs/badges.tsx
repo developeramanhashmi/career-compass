@@ -1,15 +1,9 @@
-import { Briefcase, Clock, MapPin, Building2, AlertTriangle, Sparkles } from "lucide-react";
+import { Briefcase, Clock, MapPin, Building2, AlertTriangle, Sparkles, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Job } from "@/types";
 import { daysUntilDeadline, isFresh, relativeTime, workModeLabel } from "@/lib/job-utils";
 
-function Chip({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
+function Chip({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     <span
       className={cn(
@@ -99,6 +93,22 @@ export function DeadlineBadge({ job }: { job: Job }) {
     >
       {urgent && <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
       {days <= 0 ? "Deadline passed" : `Closes in ${days} day${days === 1 ? "" : "s"}`}
+    </span>
+  );
+}
+
+export function FeaturedBadge({ job, className }: { job: Job; className?: string }) {
+  if (!job.featured) return null;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-300/60",
+        className,
+      )}
+      title="Promoted by the employer"
+    >
+      <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+      Featured
     </span>
   );
 }

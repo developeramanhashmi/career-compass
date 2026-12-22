@@ -197,9 +197,36 @@ async function loadLiveJob(id: string): Promise<LiveJobPage | null> {
   return { job: toJob(r), companyWebsite: r.companies?.website ?? "" };
 }
 
+/**
+ * Ids of jobs that are featured right now (featured_until in the future).
+ * Kept as a separate small query so the site keeps working even before the
+ * phase11 SQL adds the column: any error just means "no featured jobs".
+ */
+let featuredCache: { at: number; data: Promise<Set<string>> } | null = null;
+
+export function fetchFeaturedIds(): Promise<Set<string>> {
+  if (featuredCache && Date.now() - featuredCache.at < CACHE_MS) return featuredCache.data;
+  const data = (async () => {
+    try {
+      const { data: rows, error } = await db()
+        .from("jobs")
+        .select("id")
+        .gt("featured_until", new Date().toISOString())
+        .limit(200);
+      if (error) return new Set<string>();
+      return new Set((rows ?? []).map((r) => (r as { id: string }).id));
+    } catch {
+      return new Set<string>();
+    }
+  })();
+  featuredCache = { at: Date.now(), data };
+  return data;
+}
+
 /** Called after admin edits so public pages show fresh data immediately. */
 export function clearLiveCache() {
   jobsCache = null;
   companiesCache = null;
+  featuredCache = null;
   detailCache.clear();
 }

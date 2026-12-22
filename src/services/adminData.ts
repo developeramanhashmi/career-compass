@@ -163,6 +163,35 @@ export async function setJobStatus(id: string, status: string) {
   if (error) fail("Could not update job", error.message);
 }
 
+/**
+ * Featured (paid) jobs: id -> featured_until. Returns null when the
+ * phase11_featured_jobs.sql column doesn't exist yet.
+ */
+export async function listFeaturedJobMap(): Promise<Map<string, string> | null> {
+  const { data, error } = await adminDb()
+    .from("jobs")
+    .select("id, featured_until")
+    .not("featured_until", "is", null)
+    .limit(1000);
+  if (error) return null;
+  return new Map(
+    ((data ?? []) as { id: string; featured_until: string }[]).map((r) => [r.id, r.featured_until]),
+  );
+}
+
+/** Feature a job for `days` days from now, or remove it with null. */
+export async function setJobFeatured(id: string, days: number | null) {
+  const featured_until = days ? new Date(Date.now() + days * 24 * 3600_000).toISOString() : null;
+  const { error } = await adminDb().from("jobs").update({ featured_until }).eq("id", id);
+  if (error)
+    fail(
+      "Could not update featured",
+      /featured_until/.test(error.message)
+        ? "Run supabase/manual/phase11_featured_jobs.sql in Supabase first."
+        : error.message,
+    );
+}
+
 export async function deleteJob(id: string) {
   const { error } = await adminDb().from("jobs").delete().eq("id", id);
   if (error) fail("Could not delete job", error.message);

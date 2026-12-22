@@ -2,13 +2,7 @@ export type JobStatus = "active" | "closing-soon" | "expired" | "removed";
 export type JobType = "Full-time" | "Part-time" | "Internship" | "Contract";
 export type WorkMode = "On-site" | "Hybrid" | "Remote" | null;
 export type ExperienceLevel =
-  | "Fresher"
-  | "0-1 years"
-  | "1-3 years"
-  | "3-5 years"
-  | "5-8 years"
-  | "8+ years"
-  | "Internship";
+  "Fresher" | "0-1 years" | "1-3 years" | "3-5 years" | "5-8 years" | "8+ years" | "Internship";
 
 export interface Job {
   id: string;
@@ -35,6 +29,8 @@ export interface Job {
   sourceCompanyCareerUrl: string;
   status: JobStatus;
   lastCheckedAt: string;
+  /** Paid/promoted listing: shown first with a "Featured" label. */
+  featured?: boolean;
 }
 
 export interface Company {
