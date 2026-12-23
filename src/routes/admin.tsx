@@ -24,6 +24,7 @@ import {
   Globe,
   ChevronDown,
   Star,
+  Link2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -85,6 +86,8 @@ import {
   getAdminJob,
   listCrawlRuns,
   runCrawl,
+  latestLinkCheck,
+  runLinkCheck,
   type CrawlGroup,
   setJobStatus,
   listFeaturedJobMap,
@@ -642,6 +645,8 @@ function CrawlerPanel({
         </details>
       )}
 
+      <LinkCheckRow onChanged={onChanged} />
+
       <AlertDialog open={confirmDemo} onOpenChange={setConfirmDemo}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -664,6 +669,92 @@ function CrawlerPanel({
         </AlertDialogContent>
       </AlertDialog>
     </section>
+  );
+}
+
+/** Apply-link checker: hides jobs whose "Apply" page is gone. */
+function LinkCheckRow({ onChanged }: { onChanged: () => void }) {
+  const lastQ = useQuery({ queryKey: ["admin-link-check"], queryFn: latestLinkCheck });
+  const [checking, setChecking] = useState(false);
+  const last = lastQ.data;
+
+  const checkNow = async () => {
+    setChecking(true);
+    const t = toast.loading("Opening apply links… up to 2 minutes");
+    try {
+      const res = await runLinkCheck();
+      if ("error" in res) toast.error(res.error, { id: t });
+      else
+        toast.success(
+          `Checked ${res.checked} links: ${res.ok} OK, ${res.broken} broken` +
+            (res.hidden ? `, ${res.hidden} jobs hidden` : "") +
+            (res.unknown ? `, ${res.unknown} couldn't open (tried again later)` : ""),
+          { id: t },
+        );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Link check failed", { id: t });
+    } finally {
+      setChecking(false);
+      void lastQ.refetch();
+      onChanged();
+    }
+  };
+
+  return (
+    <div className="border-t border-border px-4 py-3 sm:px-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[oklch(0.95_0.05_188)] text-[oklch(0.42_0.1_195)]">
+            <Link2 className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Apply link check</p>
+            <p className="break-words text-xs text-muted-foreground">
+              {lastQ.isPending
+                ? "Loading…"
+                : last
+                  ? `Last check ${fmtDateTime(last.started_at)} (${last.trigger === "manual" ? "manual" : "automatic"}) · ${last.checked} checked · ${last.broken} broken · ${last.hidden} hidden`
+                  : "Twice a day at 8 AM and 8 PM. A job is hidden after its link is broken on two checks."}
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="outline"
+          onClick={checkNow}
+          disabled={checking}
+          className="h-auto min-h-10 w-full whitespace-normal rounded-xl py-2 leading-tight sm:w-auto sm:shrink-0"
+        >
+          {checking ? (
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+          ) : (
+            <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>{checking ? "Checking links…" : "Check apply links"}</span>
+        </Button>
+      </div>
+      {last && last.summary.length > 0 && (
+        <details className="group mt-2 text-sm">
+          <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
+            Jobs hidden in last check
+            <ChevronDown
+              className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <ul className="mt-2 grid max-h-56 gap-1 overflow-y-auto pr-1">
+            {last.summary.map((j, i) => (
+              <li key={i} className="flex min-w-0 justify-between gap-3 text-xs">
+                <span className="min-w-0 truncate">
+                  {j.title}
+                  {j.company ? ` · ${j.company}` : ""}
+                </span>
+                <span className="shrink-0 text-muted-foreground">{String(j.code)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
 

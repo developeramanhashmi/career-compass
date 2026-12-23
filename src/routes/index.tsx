@@ -59,6 +59,7 @@ const JobDetailsModal = lazy(() =>
   })),
 );
 
+import { findExperienceChoice } from "@/lib/experience";
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
@@ -86,13 +87,14 @@ export const Route = createFileRoute("/")({
 
 /* ---------------------------------- data ---------------------------------- */
 
-const POPULAR = [
+const POPULAR: { label: string; q: string; loc: string; exp?: string }[] = [
+  { label: "Freshers", q: "", loc: "", exp: "fresher" },
+  { label: "Internships", q: "", loc: "", exp: "internship" },
   { label: "Data Analyst", q: "Data Analyst", loc: "" },
   { label: "Python", q: "Python", loc: "" },
   { label: "Software Developer", q: "Software Developer", loc: "" },
-  { label: "Fresher", q: "Fresher", loc: "" },
   { label: "Remote", q: "", loc: "Remote" },
-] as const;
+];
 
 const ROLES = ["Developer", "Data Analyst", "Designer", "Marketing", "Internship", "Remote"];
 const ROLE_MS = 2400;
@@ -142,7 +144,8 @@ const CATEGORIES = [
   },
   {
     label: "Internships",
-    q: "Intern",
+    q: "",
+    exp: "internship",
     icon: GraduationCap,
     tint: "bg-[oklch(0.95_0.05_20)] text-[oklch(0.5_0.17_25)]",
   },
@@ -498,7 +501,13 @@ function Home() {
     queryKey: ["category-counts"],
     queryFn: async () => {
       const totals = await Promise.all(
-        CATEGORIES.map((c) => listJobs({ keyword: c.q, pageSize: 1 })),
+        CATEGORIES.map((c) =>
+          listJobs({
+            keyword: c.q,
+            pageSize: 1,
+            ...("exp" in c ? { experience: findExperienceChoice(c.exp)?.levels ?? [] } : {}),
+          }),
+        ),
       );
       return Object.fromEntries(
         CATEGORIES.map((c, i) => [c.label, totals[i]?.total ?? 0]),
@@ -514,7 +523,8 @@ function Home() {
     return () => window.clearInterval(id);
   }, []);
 
-  const search = (q: string, loc = "") => navigate({ to: "/jobs", search: { q, loc } });
+  const search = (q: string, loc = "", exp?: string) =>
+    navigate({ to: "/jobs", search: exp ? { q, loc, exp } : { q, loc } });
 
   const stats = [
     {
@@ -631,7 +641,7 @@ function Home() {
                 <button
                   key={p.label}
                   type="button"
-                  onClick={() => search(p.q, p.loc)}
+                  onClick={() => search(p.q, p.loc, p.exp)}
                   className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white/80 transition-colors hover:border-white/40 hover:bg-white/15 hover:text-white"
                 >
                   {p.label}
@@ -848,7 +858,7 @@ function Home() {
               <button
                 key={c.label}
                 type="button"
-                onClick={() => search(c.q)}
+                onClick={() => search(c.q, "", "exp" in c ? c.exp : undefined)}
                 className="group border-gradient relative flex items-center gap-3 overflow-hidden rounded-2xl p-3 text-left shadow-[0_1px_2px_oklch(0.2_0.02_260/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover active:scale-[0.98] sm:gap-3.5 sm:p-4"
               >
                 <span

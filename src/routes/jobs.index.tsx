@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { listJobs, listVisibleJobs } from "@/services/jobService";
 import { BrowseLinks } from "@/components/seo/LandingView";
 import { landingCounts } from "@/lib/landing-pages";
+import { EXPERIENCE_CHOICES, findExperienceChoice, matchExperienceChoice } from "@/lib/experience";
 import type { Job, JobQuery } from "@/types";
 
 const JobDetailsModal = lazy(() =>
@@ -37,6 +38,8 @@ const JobDetailsModal = lazy(() =>
 interface JobsSearch {
   q?: string;
   loc?: string;
+  /** Experience shortcut, e.g. "fresher" or "internship" (see src/lib/experience.ts) */
+  exp?: string | undefined;
 }
 
 export const Route = createFileRoute("/jobs/")({
@@ -45,7 +48,10 @@ export const Route = createFileRoute("/jobs/")({
   validateSearch: (search: Record<string, unknown>): JobsSearch => {
     const q = typeof search["q"] === "string" ? (search["q"] as string) : "";
     const loc = typeof search["loc"] === "string" ? (search["loc"] as string) : "";
-    return { ...(q ? { q } : {}), ...(loc ? { loc } : {}) };
+    const exp = findExperienceChoice(
+      typeof search["exp"] === "string" ? (search["exp"] as string) : undefined,
+    )?.slug;
+    return { ...(q ? { q } : {}), ...(loc ? { loc } : {}), ...(exp ? { exp } : {}) };
   },
   head: () => ({
     meta: [
@@ -70,12 +76,15 @@ export const Route = createFileRoute("/jobs/")({
 const PAGE_SIZE = 8;
 
 function JobsPage() {
-  const { q = "", loc = "" } = Route.useSearch();
+  const { q = "", loc = "", exp } = Route.useSearch();
   const navigate = useNavigate({ from: "/jobs/" });
 
   const [keyword, setKeyword] = useState(q);
   const [location, setLocation] = useState(loc);
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [filters, setFilters] = useState<Filters>(() => ({
+    ...emptyFilters,
+    experience: findExperienceChoice(exp)?.levels ?? [],
+  }));
   const [sort, setSort] = useState<NonNullable<JobQuery["sort"]>>("relevant");
   const [page, setPage] = useState(1);
   const [activeJob, setActiveJob] = useState<Job | null>(null);
@@ -86,6 +95,24 @@ function JobsPage() {
     setLocation(loc);
     setPage(1);
   }, [q, loc]);
+
+  // A link like /jobs?exp=fresher opens with that experience already picked.
+  useEffect(() => {
+    const choice = findExperienceChoice(exp);
+    if (choice) setFilters((f) => ({ ...f, experience: choice.levels }));
+  }, [exp]);
+
+  const activeExp = matchExperienceChoice(filters.experience);
+  const pickExperience = (slug: string | null) => {
+    const choice = findExperienceChoice(slug ?? undefined);
+    setFilters((f) => ({ ...f, experience: choice?.levels ?? [] }));
+    setPage(1);
+    navigate({
+      search: (prev) => ({ ...prev, exp: choice?.slug }),
+      replace: true,
+      resetScroll: false,
+    });
+  };
 
   const query = useMemo<JobQuery>(
     () => ({ keyword: q, location: loc, ...filters, sort, page, pageSize: PAGE_SIZE }),
@@ -106,7 +133,7 @@ function JobsPage() {
 
   const submitSearch = () => {
     setPage(1);
-    navigate({ search: { q: keyword, loc: location } });
+    navigate({ search: { q: keyword, loc: location, exp } });
   };
 
   const clearAll = () => {
@@ -132,7 +159,7 @@ function JobsPage() {
       onLocationChange={setLocation}
       onApply={() => {
         setDrawerOpen(false);
-        navigate({ search: { q: keyword, loc: location } });
+        navigate({ search: { q: keyword, loc: location, exp: activeExp?.slug } });
       }}
       onClear={clearAll}
     />
@@ -193,109 +220,138 @@ function JobsPage() {
         </div>
       </PageHero>
 
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col rounded-3xl border border-border bg-card p-5 shadow-card">
-            <h2 className="mb-4 text-sm font-semibold text-foreground">Filters</h2>
-            {sidebar}
-          </div>
-        </aside>
-
-        <section aria-label="Search results">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
-            <p className="min-w-0 truncate text-sm font-medium text-foreground">
-              {jobsQuery.isLoading ? (
-                "Searching…"
-              ) : (
-                <>
-                  <span className="text-lg font-extrabold">{total.toLocaleString()}</span>{" "}
-                  <span className="text-muted-foreground">jobs found{q ? ` for "${q}"` : ""}</span>
-                </>
-              )}
-            </p>
-            <div className="flex shrink-0 items-center gap-2">
-              <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="outline" size="sm" className="lg:hidden">
-                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                    Filters
-                    {activeCount > 0 && (
-                      <span className="ml-1 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
-                        {activeCount}
-                      </span>
-                    )}
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="flex w-[92vw] max-w-sm flex-col p-5">
-                  <SheetTitle className="mb-4 text-left">Filters</SheetTitle>
-                  {sidebar}
-                </SheetContent>
-              </Sheet>
-
-              <Select
-                value={sort}
-                onValueChange={(v) => {
-                  setSort(v as NonNullable<JobQuery["sort"]>);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger className="w-[150px]" aria-label="Sort results">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="relevant">Most Relevant</SelectItem>
-                  <SelectItem value="newest">Newest</SelectItem>
-                  <SelectItem value="oldest">Oldest</SelectItem>
-                  <SelectItem value="closing">Closing Soon</SelectItem>
-                </SelectContent>
-              </Select>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col rounded-3xl border border-border bg-card p-5 shadow-card">
+              <h2 className="mb-4 text-sm font-semibold text-foreground">Filters</h2>
+              {sidebar}
             </div>
-          </div>
+          </aside>
 
-          <div className="mt-5">
-            {jobsQuery.isLoading && <JobCardSkeletonList count={6} />}
-            {jobsQuery.isError && <JobsErrorState onRetry={() => jobsQuery.refetch()} />}
-            {jobsQuery.data && jobsQuery.data.items.length === 0 && (
-              <EmptyState
-                title="No jobs found"
-                description="Try changing your keywords or removing some filters."
-                action={
-                  <Button variant="outline" onClick={clearAll}>
-                    Clear Filters
-                  </Button>
-                }
-              />
-            )}
-            {jobsQuery.data && jobsQuery.data.items.length > 0 && (
-              <div className="grid gap-4 md:grid-cols-2">
-                {jobsQuery.data.items.map((job) => (
-                  <JobCard key={job.id} job={job} onViewDetails={setActiveJob} />
-                ))}
+          <section aria-label="Search results" className="min-w-0">
+            <div className="grid grid-cols-1 items-center gap-2.5 sm:flex sm:justify-between sm:gap-3">
+              <p className="min-w-0 truncate text-sm font-medium text-foreground">
+                {jobsQuery.isLoading ? (
+                  "Searching…"
+                ) : (
+                  <>
+                    <span className="text-lg font-extrabold">{total.toLocaleString()}</span>{" "}
+                    <span className="text-muted-foreground">
+                      jobs found{q ? ` for "${q}"` : ""}
+                    </span>
+                  </>
+                )}
+              </p>
+              <div className="flex shrink-0 items-center gap-2">
+                <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+                  <SheetTrigger asChild>
+                    <Button variant="outline" size="sm" className="lg:hidden">
+                      <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                      Filters
+                      {activeCount > 0 && (
+                        <span className="ml-1 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                          {activeCount}
+                        </span>
+                      )}
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="flex w-[92vw] max-w-sm flex-col p-5">
+                    <SheetTitle className="mb-4 text-left">Filters</SheetTitle>
+                    {sidebar}
+                  </SheetContent>
+                </Sheet>
+
+                <Select
+                  value={sort}
+                  onValueChange={(v) => {
+                    setSort(v as NonNullable<JobQuery["sort"]>);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger className="w-[150px]" aria-label="Sort results">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="relevant">Most Relevant</SelectItem>
+                    <SelectItem value="newest">Newest</SelectItem>
+                    <SelectItem value="oldest">Oldest</SelectItem>
+                    <SelectItem value="closing">Closing Soon</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Experience"
+              className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {[{ slug: null, label: "All levels" }, ...EXPERIENCE_CHOICES].map((c) => {
+                const active =
+                  c.slug === null ? filters.experience.length === 0 : activeExp?.slug === c.slug;
+                return (
+                  <button
+                    key={c.label}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => pickExperience(c.slug)}
+                    className={cn(
+                      "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-card text-foreground/80 hover:border-primary/40 hover:text-foreground",
+                    )}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-5">
+              {jobsQuery.isLoading && <JobCardSkeletonList count={6} />}
+              {jobsQuery.isError && <JobsErrorState onRetry={() => jobsQuery.refetch()} />}
+              {jobsQuery.data && jobsQuery.data.items.length === 0 && (
+                <EmptyState
+                  title="No jobs found"
+                  description="Try changing your keywords or removing some filters."
+                  action={
+                    <Button variant="outline" onClick={clearAll}>
+                      Clear Filters
+                    </Button>
+                  }
+                />
+              )}
+              {jobsQuery.data && jobsQuery.data.items.length > 0 && (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {jobsQuery.data.items.map((job) => (
+                    <JobCard key={job.id} job={job} onViewDetails={setActiveJob} />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {jobsQuery.data && total > 0 && (
+              <div className="mt-8">
+                <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
               </div>
             )}
-          </div>
+          </section>
+        </div>
 
-          {jobsQuery.data && total > 0 && (
-            <div className="mt-8">
-              <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
-            </div>
-          )}
-        </section>
+        <BrowseLinks counts={countsQuery.data} className="mt-12" />
+
+        {activeJob && (
+          <Suspense fallback={null}>
+            <JobDetailsModal
+              job={activeJob}
+              open
+              onOpenChange={(open) => !open && setActiveJob(null)}
+            />
+          </Suspense>
+        )}
       </div>
-
-      <BrowseLinks counts={countsQuery.data} className="mt-12" />
-
-      {activeJob && (
-        <Suspense fallback={null}>
-          <JobDetailsModal
-            job={activeJob}
-            open
-            onOpenChange={(open) => !open && setActiveJob(null)}
-          />
-        </Suspense>
-      )}
-    </div>
     </div>
   );
 }

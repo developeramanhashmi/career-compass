@@ -23,6 +23,8 @@ import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CompaniesIndexRouteImport } from './routes/companies.index'
 import { Route as CompaniesCompanyRouteImport } from './routes/companies.$company'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsJobSlugRouteImport } from './routes/jobs.$jobSlug'
 import { Route as JobsInCityRouteImport } from './routes/jobs.in.$city'
@@ -99,6 +101,16 @@ const CompaniesCompanyRoute = CompaniesCompanyRouteImport.update({
   path: '/companies/$company',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -139,8 +151,10 @@ export interface FileRoutesByFullPath {
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/companies/': typeof CompaniesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/jobs/in/$city': typeof JobsInCityRoute
   '/jobs/role/$role': typeof JobsRoleRoleRoute
@@ -160,8 +174,10 @@ export interface FileRoutesByTo {
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/companies': typeof CompaniesIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/jobs': typeof JobsIndexRoute
   '/jobs/in/$city': typeof JobsInCityRoute
   '/jobs/role/$role': typeof JobsRoleRoleRoute
@@ -182,8 +198,10 @@ export interface FileRoutesById {
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/companies/': typeof CompaniesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/jobs/in/$city': typeof JobsInCityRoute
   '/jobs/role/$role': typeof JobsRoleRoleRoute
@@ -205,8 +223,10 @@ export interface FileRouteTypes {
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
+    | '/guides/$slug'
     | '/jobs/$jobSlug'
     | '/companies/'
+    | '/guides/'
     | '/jobs/'
     | '/jobs/in/$city'
     | '/jobs/role/$role'
@@ -226,8 +246,10 @@ export interface FileRouteTypes {
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
+    | '/guides/$slug'
     | '/jobs/$jobSlug'
     | '/companies'
+    | '/guides'
     | '/jobs'
     | '/jobs/in/$city'
     | '/jobs/role/$role'
@@ -247,8 +269,10 @@ export interface FileRouteTypes {
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
+    | '/guides/$slug'
     | '/jobs/$jobSlug'
     | '/companies/'
+    | '/guides/'
     | '/jobs/'
     | '/jobs/in/$city'
     | '/jobs/role/$role'
@@ -269,8 +293,10 @@ export interface RootRouteChildren {
   SavedJobsRoute: typeof SavedJobsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CompaniesCompanyRoute: typeof CompaniesCompanyRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   JobsJobSlugRoute: typeof JobsJobSlugRoute
   CompaniesIndexRoute: typeof CompaniesIndexRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   JobsIndexRoute: typeof JobsIndexRoute
   JobsInCityRoute: typeof JobsInCityRoute
   JobsRoleRoleRoute: typeof JobsRoleRoleRoute
@@ -377,6 +403,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompaniesCompanyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs/': {
       id: '/jobs/'
       path: '/jobs'
@@ -429,8 +469,10 @@ const rootRouteChildren: RootRouteChildren = {
   SavedJobsRoute: SavedJobsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CompaniesCompanyRoute: CompaniesCompanyRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   JobsJobSlugRoute: JobsJobSlugRoute,
   CompaniesIndexRoute: CompaniesIndexRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   JobsIndexRoute: JobsIndexRoute,
   JobsInCityRoute: JobsInCityRoute,
   JobsRoleRoleRoute: JobsRoleRoleRoute,

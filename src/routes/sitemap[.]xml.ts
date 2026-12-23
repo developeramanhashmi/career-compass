@@ -13,6 +13,7 @@ import {
 
 const BASE_URL = "https://jobsscope.in";
 
+import { GUIDES } from "@/data/guides";
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
   server: {
@@ -42,6 +43,9 @@ export const Route = createFileRoute("/sitemap.xml")({
             lastmod: (job.lastCheckedAt || job.postedDate)?.slice(0, 10),
           });
         }
+
+        // Career guides (static text pages).
+        for (const g of GUIDES) entries.push({ path: `/guides/${g.slug}`, lastmod: g.updated });
 
         // City and role pages ("Jobs in Bengaluru", "Python jobs") that have open jobs.
         const today = new Date().toISOString().slice(0, 10);

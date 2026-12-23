@@ -130,7 +130,9 @@ function extractSkills(text: string): string[] {
 export function guessExperience(title: string, text: string): string {
   const t = title.toLowerCase();
   if (/\bintern(ship)?\b/.test(t)) return "Internship";
-  if (/\b(fresher|graduate|new grad|trainee|entry[- ]level|campus)\b/.test(t)) return "Fresher";
+  // "Campus Recruiter" or "Early Careers Program Manager" are jobs *about* freshers, not for them.
+  const aboutFreshers = /\b(recruit\w*|talent|manager|lead|senior|sr\.?|head|director|partner|coordinator)\b/.test(t);
+  if (!aboutFreshers && /\b(freshers?|graduates?|new grads?|recent grads?|trainees?|apprentices?|apprenticeship|entry[- ]level|early[- ]careers?|campus|university hire)\b/.test(t)) return "Fresher";
   if (/\b(staff|principal|director|head of|vp|vice president|architect|distinguished)\b/.test(t)) return "8+ years";
   if (/\b(senior|sr\.?|lead|manager)\b/.test(t)) return "5-8 years";
   const m = text.match(/(\d{1,2})\s*\+?\s*(?:-|to|–)?\s*(?:\d{1,2}\s*)?(?:years|yrs)/i);
@@ -143,7 +145,9 @@ export function guessExperience(title: string, text: string): string {
     if (y <= 8) return "5-8 years";
     if (y < 30) return "8+ years";
   }
+  if (/\b(freshers? (can|may) apply|no (prior |previous )?experience (is )?required|open to freshers)\b/i.test(text)) return "Fresher";
   if (/\b(junior|jr\.?|associate)\b/.test(t)) return "0-1 years";
+  if (/\b(engineer|developer|analyst|scientist|consultant|specialist)\s+i\b(?!i)/.test(t)) return "0-1 years";
   if (/\b(ii|2)\b/.test(t)) return "1-3 years";
   if (/\b(iii|3)\b/.test(t)) return "3-5 years";
   return "1-3 years";

@@ -272,6 +272,66 @@ export async function runCrawl(
   return data as CrawlRun;
 }
 
+export interface LinkCheckRun {
+  id: number;
+  started_at: string;
+  finished_at: string | null;
+  trigger: "manual" | "schedule";
+  status: "running" | "success" | "failed";
+  checked: number;
+  ok: number;
+  broken: number;
+  hidden: number;
+  unknown: number;
+  summary: { title: string; company: string; code: number | string }[];
+}
+
+/** Latest apply-link check (table from phase13_links_and_freshers.sql). */
+export async function latestLinkCheck(): Promise<LinkCheckRun | null> {
+  const { data, error } = await adminDb()
+    .from("link_check_runs")
+    .select("*")
+    .order("started_at", { ascending: false })
+    .limit(1);
+  if (error) {
+    if (error.code === "42P01" || error.code === "PGRST205") return null;
+    fail("Could not load link checks", error.message);
+  }
+  return ((data ?? [])[0] as LinkCheckRun | undefined) ?? null;
+}
+
+/** Opens the apply links of live jobs and hides the broken ones (check-job-links function). */
+export async function runLinkCheck(): Promise<
+  | {
+      checked: number;
+      ok: number;
+      broken: number;
+      hidden: number;
+      unknown: number;
+      waiting?: number;
+    }
+  | { error: string }
+> {
+  const { data, error } = await adminDb().functions.invoke("check-job-links", { body: {} });
+  if (error) {
+    let message = error.message;
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx instanceof Response) {
+      try {
+        const body = (await ctx.json()) as { error?: string };
+        if (body.error) message = body.error;
+      } catch {
+        /* keep default message */
+      }
+    }
+    if (/failed to send|not found|404/i.test(message)) {
+      message = "The check-job-links function is not deployed yet in Supabase";
+    }
+    return { error: message };
+  }
+  return data as { checked: number; ok: number; broken: number; hidden: number; unknown: number };
+}
+
 /** Posts the newest not-yet-posted jobs to the Telegram channel right now. */
 export async function postToTelegram(): Promise<{
   posted?: number;

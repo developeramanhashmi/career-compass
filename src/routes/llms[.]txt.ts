@@ -12,6 +12,7 @@ import {
 
 // /llms.txt — a plain-text guide to the site for AI assistants (ChatGPT, Perplexity, Gemini, Claude).
 // Built from live data, so the counts match what visitors see.
+import { GUIDES } from "@/data/guides";
 export const Route = createFileRoute("/llms.txt")({
   staticData: { sitemap: false },
   server: {
@@ -63,11 +64,14 @@ export const Route = createFileRoute("/llms.txt")({
           "- Listings are refreshed automatically every day. Jobs that are taken down are removed; jobs without a closing date are hidden 30 days after they first appear.",
           "- JobsScope does not collect applications and never charges job seekers. Users apply on the employer's website.",
           "- Coverage focuses on India: major cities and remote roles.",
+          "- Apply links are checked twice a day; jobs whose application page has been taken down are hidden.",
           "",
           "## Main pages",
           `- [Search all jobs](${SITE_URL}/jobs): filter by keyword, city, experience, job type, work mode and domain.`,
           `- [Companies](${SITE_URL}/companies): every company tracked, with open job counts.`,
           `- [How JobsScope works](${SITE_URL}/how-it-works): how jobs are collected and kept fresh.`,
+          `- [Jobs for freshers](${SITE_URL}/jobs/role/fresher) and [internships](${SITE_URL}/jobs/role/internship)`,
+          `- [Career guides](${SITE_URL}/guides): resumes, ATS, internships, off-campus placement, job scam safety.`,
           `- [About](${SITE_URL}/about)`,
           `- [For employers](${SITE_URL}/advertise): feature a job (clearly labelled "Featured"); candidates still apply free on the employer's site.`,
           "",
@@ -78,6 +82,9 @@ export const Route = createFileRoute("/llms.txt")({
           ...pageLines(ROLE_PAGES),
           "",
           ...(comboLines.length ? ["## Popular searches (role + city)", ...comboLines, ""] : []),
+          "## Career guides for freshers and students",
+          ...GUIDES.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.description}`),
+          "",
           "## Companies hiring the most",
           ...hiring,
           "",

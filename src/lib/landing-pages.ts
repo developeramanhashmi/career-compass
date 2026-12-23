@@ -24,7 +24,7 @@ export interface LandingPage {
   /** One-line intro under the heading */
   intro: string;
   /** Where "see all + filters" goes on the search page */
-  search: { q: string; loc: string };
+  search: { q: string; loc: string; exp?: string };
   match: (job: Job) => boolean;
 }
 
@@ -49,7 +49,16 @@ const role = (
   intro: string,
   q: string,
   match: (job: Job) => boolean,
-): LandingPage => ({ kind: "role", slug, label, heading, intro, search: { q, loc: "" }, match });
+  exp?: string,
+): LandingPage => ({
+  kind: "role",
+  slug,
+  label,
+  heading,
+  intro,
+  search: exp ? { q, loc: "", exp } : { q, loc: "" },
+  match,
+});
 
 export const LANDING_PAGES: LandingPage[] = [
   city("bengaluru", "Bengaluru", /bengaluru|bangalore/, "Bangalore"),
@@ -83,14 +92,16 @@ export const LANDING_PAGES: LandingPage[] = [
     "Entry-level roles for fresh graduates and people with up to 1 year of experience.",
     "",
     (j) => j.experience === "Fresher" || j.experience === "0-1 years",
+    "fresher",
   ),
   role(
     "internship",
     "Internships",
     "Internships",
     "Internships at real companies — apply directly on the company's careers page.",
-    "Intern",
+    "",
     (j) => j.experience === "Internship" || j.jobType === "Internship",
+    "internship",
   ),
   role(
     "software-engineer",
@@ -242,7 +253,9 @@ export const COMBO_PAGES: (LandingPage & { city: LandingPage; role: LandingPage 
       heading:
         c.slug === "remote" ? `Remote ${lowerFirst(r.heading)}` : `${r.heading} in ${c.label}`,
       intro: `${r.intro.replace(/\.$/, "")}${c.slug === "remote" ? ", working remotely" : ` in ${c.label}`}. Posted directly by the companies; apply on the employer's own page.`,
-      search: { q: r.search.q, loc: c.search.loc },
+      search: r.search.exp
+        ? { q: r.search.q, loc: c.search.loc, exp: r.search.exp }
+        : { q: r.search.q, loc: c.search.loc },
       match: (job: Job) => c.match(job) && r.match(job),
       city: c,
       role: r,

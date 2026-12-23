@@ -30,7 +30,7 @@ const columns: Column[] = [
     items: [
       { label: "About", to: "/about" },
       { label: "FAQ", to: "/how-it-works" },
-      { label: "Career Guide", to: "/how-it-works" },
+      { label: "Career Guides", to: "/guides" },
     ],
   },
   {

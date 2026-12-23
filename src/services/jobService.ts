@@ -72,7 +72,20 @@ export function filterJobs(all: Job[], query: JobQuery): Job[] {
   if (keyword) {
     const terms = keyword.split(/\s+/);
     result = result.filter((job) => {
-      const haystack = [job.title, job.companyName, job.domain, job.location, ...job.skills]
+      const haystack = [
+        job.title,
+        job.companyName,
+        job.domain,
+        job.location,
+        job.jobType,
+        job.experience,
+        // so searches like "fresher" or "entry level" find 0-1 year roles too
+        job.experience === "Fresher" || job.experience === "0-1 years"
+          ? "fresher freshers entry level graduate"
+          : "",
+        job.experience === "Internship" || job.jobType === "Internship" ? "intern internship" : "",
+        ...job.skills,
+      ]
         .join(" ")
         .toLowerCase();
       return terms.every((t) => haystack.includes(t));
