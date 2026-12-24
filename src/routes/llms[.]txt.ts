@@ -72,6 +72,8 @@ export const Route = createFileRoute("/llms.txt")({
           `- [How JobsScope works](${SITE_URL}/how-it-works): how jobs are collected and kept fresh.`,
           `- [Jobs for freshers](${SITE_URL}/jobs/role/fresher) and [internships](${SITE_URL}/jobs/role/internship)`,
           `- [Career guides](${SITE_URL}/guides): resumes, ATS, internships, off-campus placement, job scam safety.`,
+          `- [Free ATS resume checker](${SITE_URL}/tools/resume-checker): paste a resume and a job description to see a score, missing keywords and fixes. Runs in the browser; nothing is uploaded.`,
+          `- [Jobs widget for colleges](${SITE_URL}/for-colleges): free auto-updating fresher jobs and internships list that colleges can embed on their website.`,
           `- [About](${SITE_URL}/about)`,
           `- [For employers](${SITE_URL}/advertise): feature a job (clearly labelled "Featured"); candidates still apply free on the employer's site.`,
           "",

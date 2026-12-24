@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as CampusAmbassadorRouteImport } from './routes/campus-ambassador'
+import { Route as ForCollegesRouteImport } from './routes/for-colleges'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
@@ -23,10 +24,12 @@ import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CompaniesIndexRouteImport } from './routes/companies.index'
 import { Route as CompaniesCompanyRouteImport } from './routes/companies.$company'
+import { Route as EmbedJobsRouteImport } from './routes/embed.jobs'
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsJobSlugRouteImport } from './routes/jobs.$jobSlug'
+import { Route as ToolsResumeCheckerRouteImport } from './routes/tools.resume-checker'
 import { Route as JobsInCityRouteImport } from './routes/jobs.in.$city'
 import { Route as JobsRoleRoleRouteImport } from './routes/jobs.role.$role'
 import { Route as JobsInCityRoleRouteImport } from './routes/jobs.in.$city_.$role'
@@ -54,6 +57,11 @@ const AdvertiseRoute = AdvertiseRouteImport.update({
 const CampusAmbassadorRoute = CampusAmbassadorRouteImport.update({
   id: '/campus-ambassador',
   path: '/campus-ambassador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForCollegesRoute = ForCollegesRouteImport.update({
+  id: '/for-colleges',
+  path: '/for-colleges',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -101,6 +109,11 @@ const CompaniesCompanyRoute = CompaniesCompanyRouteImport.update({
   path: '/companies/$company',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmbedJobsRoute = EmbedJobsRouteImport.update({
+  id: '/embed/jobs',
+  path: '/embed/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
   id: '/guides/',
   path: '/guides/',
@@ -119,6 +132,11 @@ const JobsIndexRoute = JobsIndexRouteImport.update({
 const JobsJobSlugRoute = JobsJobSlugRouteImport.update({
   id: '/jobs/$jobSlug',
   path: '/jobs/$jobSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsResumeCheckerRoute = ToolsResumeCheckerRouteImport.update({
+  id: '/tools/resume-checker',
+  path: '/tools/resume-checker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsInCityRoute = JobsInCityRouteImport.update({
@@ -143,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/campus-ambassador': typeof CampusAmbassadorRoute
+  '/for-colleges': typeof ForCollegesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -151,8 +170,10 @@ export interface FileRoutesByFullPath {
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
+  '/embed/jobs': typeof EmbedJobsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
+  '/tools/resume-checker': typeof ToolsResumeCheckerRoute
   '/companies/': typeof CompaniesIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/jobs/': typeof JobsIndexRoute
@@ -166,6 +187,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/campus-ambassador': typeof CampusAmbassadorRoute
+  '/for-colleges': typeof ForCollegesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -174,8 +196,10 @@ export interface FileRoutesByTo {
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
+  '/embed/jobs': typeof EmbedJobsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
+  '/tools/resume-checker': typeof ToolsResumeCheckerRoute
   '/companies': typeof CompaniesIndexRoute
   '/guides': typeof GuidesIndexRoute
   '/jobs': typeof JobsIndexRoute
@@ -190,6 +214,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/campus-ambassador': typeof CampusAmbassadorRoute
+  '/for-colleges': typeof ForCollegesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -198,8 +223,10 @@ export interface FileRoutesById {
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/companies/$company': typeof CompaniesCompanyRoute
+  '/embed/jobs': typeof EmbedJobsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
+  '/tools/resume-checker': typeof ToolsResumeCheckerRoute
   '/companies/': typeof CompaniesIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/jobs/': typeof JobsIndexRoute
@@ -215,6 +242,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/campus-ambassador'
+    | '/for-colleges'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -223,8 +251,10 @@ export interface FileRouteTypes {
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
+    | '/embed/jobs'
     | '/guides/$slug'
     | '/jobs/$jobSlug'
+    | '/tools/resume-checker'
     | '/companies/'
     | '/guides/'
     | '/jobs/'
@@ -238,6 +268,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/campus-ambassador'
+    | '/for-colleges'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -246,8 +277,10 @@ export interface FileRouteTypes {
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
+    | '/embed/jobs'
     | '/guides/$slug'
     | '/jobs/$jobSlug'
+    | '/tools/resume-checker'
     | '/companies'
     | '/guides'
     | '/jobs'
@@ -261,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/campus-ambassador'
+    | '/for-colleges'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -269,8 +303,10 @@ export interface FileRouteTypes {
     | '/saved-jobs'
     | '/sitemap.xml'
     | '/companies/$company'
+    | '/embed/jobs'
     | '/guides/$slug'
     | '/jobs/$jobSlug'
+    | '/tools/resume-checker'
     | '/companies/'
     | '/guides/'
     | '/jobs/'
@@ -285,6 +321,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AdvertiseRoute: typeof AdvertiseRoute
   CampusAmbassadorRoute: typeof CampusAmbassadorRoute
+  ForCollegesRoute: typeof ForCollegesRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
@@ -293,8 +330,10 @@ export interface RootRouteChildren {
   SavedJobsRoute: typeof SavedJobsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CompaniesCompanyRoute: typeof CompaniesCompanyRoute
+  EmbedJobsRoute: typeof EmbedJobsRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   JobsJobSlugRoute: typeof JobsJobSlugRoute
+  ToolsResumeCheckerRoute: typeof ToolsResumeCheckerRoute
   CompaniesIndexRoute: typeof CompaniesIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
   JobsIndexRoute: typeof JobsIndexRoute
@@ -338,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: '/campus-ambassador'
       fullPath: '/campus-ambassador'
       preLoaderRoute: typeof CampusAmbassadorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-colleges': {
+      id: '/for-colleges'
+      path: '/for-colleges'
+      fullPath: '/for-colleges'
+      preLoaderRoute: typeof ForCollegesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -403,6 +449,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompaniesCompanyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/embed/jobs': {
+      id: '/embed/jobs'
+      path: '/embed/jobs'
+      fullPath: '/embed/jobs'
+      preLoaderRoute: typeof EmbedJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/': {
       id: '/guides/'
       path: '/guides'
@@ -429,6 +482,13 @@ declare module '@tanstack/react-router' {
       path: '/jobs/$jobSlug'
       fullPath: '/jobs/$jobSlug'
       preLoaderRoute: typeof JobsJobSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/resume-checker': {
+      id: '/tools/resume-checker'
+      path: '/tools/resume-checker'
+      fullPath: '/tools/resume-checker'
+      preLoaderRoute: typeof ToolsResumeCheckerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs/in/$city': {
@@ -461,6 +521,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AdvertiseRoute: AdvertiseRoute,
   CampusAmbassadorRoute: CampusAmbassadorRoute,
+  ForCollegesRoute: ForCollegesRoute,
   HowItWorksRoute: HowItWorksRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
@@ -469,8 +530,10 @@ const rootRouteChildren: RootRouteChildren = {
   SavedJobsRoute: SavedJobsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CompaniesCompanyRoute: CompaniesCompanyRoute,
+  EmbedJobsRoute: EmbedJobsRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   JobsJobSlugRoute: JobsJobSlugRoute,
+  ToolsResumeCheckerRoute: ToolsResumeCheckerRoute,
   CompaniesIndexRoute: CompaniesIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
   JobsIndexRoute: JobsIndexRoute,

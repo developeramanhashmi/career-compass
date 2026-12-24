@@ -31,6 +31,7 @@ const columns: Column[] = [
       { label: "About", to: "/about" },
       { label: "FAQ", to: "/how-it-works" },
       { label: "Career Guides", to: "/guides" },
+      { label: "Free Resume Checker", to: "/tools/resume-checker" },
     ],
   },
   {
@@ -46,6 +47,7 @@ const columns: Column[] = [
     items: [
       { label: "For Employers", to: "/advertise" },
       { label: "Campus Ambassador", to: "/campus-ambassador" },
+      { label: "For Colleges", to: "/for-colleges" },
       { label: "Contact", to: "/about" },
       { label: "About", to: "/about" },
       { label: "Profile", to: "/profile" },

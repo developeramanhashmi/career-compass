@@ -20,6 +20,7 @@ import {
   BarChart3,
   MessageCircle,
   GraduationCap,
+  Instagram,
   Linkedin,
   Globe,
   ChevronDown,
@@ -63,6 +64,9 @@ const WhatsAppPostPanel = lazy(() =>
 );
 const LinkedInPostPanel = lazy(() =>
   import("@/components/admin/LinkedInPostPanel").then((m) => ({ default: m.LinkedInPostPanel })),
+);
+const InstagramPostPanel = lazy(() =>
+  import("@/components/admin/InstagramPostPanel").then((m) => ({ default: m.InstagramPostPanel })),
 );
 const AmbassadorsPanel = lazy(() =>
   import("@/components/admin/AmbassadorsPanel").then((m) => ({ default: m.AmbassadorsPanel })),
@@ -380,6 +384,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               { v: "companies", label: "Companies", icon: Building2 },
               { v: "whatsapp", label: "WhatsApp", icon: MessageCircle },
               { v: "linkedin", label: "LinkedIn", icon: Linkedin },
+              { v: "instagram", label: "Instagram", icon: Instagram },
               { v: "ambassadors", label: "Ambassadors", icon: GraduationCap },
             ].map(({ v, label, icon: Icon }) => (
               <TabsTrigger
@@ -435,6 +440,12 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         <TabsContent value="linkedin" className="mt-4">
           <Suspense fallback={<TabFallback />}>
             <LinkedInPostPanel jobs={jobs} companyName={companyName} />
+          </Suspense>
+        </TabsContent>
+
+        <TabsContent value="instagram" className="mt-4">
+          <Suspense fallback={<TabFallback />}>
+            <InstagramPostPanel jobs={jobs} companyName={companyName} />
           </Suspense>
         </TabsContent>
 

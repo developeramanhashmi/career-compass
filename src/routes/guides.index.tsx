@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Clock } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, FileSearch } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { GUIDES } from "@/data/guides";
 import { SITE_URL } from "@/lib/job-seo";
@@ -60,6 +60,24 @@ function GuidesIndex() {
         description="Short, practical advice for students and freshers in India. Free to read, no sign-up."
       />
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <Link
+          to="/tools/resume-checker"
+          className="group mb-5 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[oklch(0.45_0.2_268)] to-[oklch(0.5_0.14_210)] p-4 text-white shadow-card transition-transform active:scale-[0.99] sm:p-5"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15">
+            <FileSearch className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold sm:text-base">Free ATS resume checker</span>
+            <span className="block text-xs text-white/80 sm:text-sm">
+              See your score and missing keywords in seconds. No sign-up.
+            </span>
+          </span>
+          <ArrowRight
+            className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1"
+            aria-hidden="true"
+          />
+        </Link>
         <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {GUIDES.map((g) => (
             <li key={g.slug}>
