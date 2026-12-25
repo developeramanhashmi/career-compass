@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   CalendarDays,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Globe2,
   MessageSquare,
@@ -19,6 +20,56 @@ import { Field, NativeSelect } from "@/components/admin/fields";
 import { SITE_URL } from "@/lib/job-seo";
 import { cn } from "@/lib/utils";
 import { isJobLive, type AdminJob } from "@/services/adminData";
+import { CardStylePicker } from "@/components/admin/CardStylePicker";
+import {
+  downloadCanvas,
+  drawSocialCard,
+  ensureCardFonts,
+  jobTag,
+  type CardStyle,
+} from "@/lib/social-card";
+
+/** Image headline for each day's theme. */
+const IMAGE_COPY: Record<
+  Theme,
+  (city: string) => { headline: [string, string]; eyebrow: string; sub: string }
+> = {
+  freshers: () => ({
+    headline: ["Fresher jobs", "hiring this week"],
+    eyebrow: "Off-campus · Freshers",
+    sub: "Entry-level roles and internships at top companies",
+  }),
+  tech: () => ({
+    headline: ["Tech jobs", "open right now"],
+    eyebrow: "Software · Cloud · DevOps",
+    sub: "Engineering roles from official career pages",
+  }),
+  remote: () => ({
+    headline: ["Remote & hybrid", "jobs this week"],
+    eyebrow: "Work from anywhere",
+    sub: "Flexible roles at companies hiring in India",
+  }),
+  city: (c) => ({
+    headline: [`${c} jobs`, "hiring now"],
+    eyebrow: `Jobs in ${c}`,
+    sub: `Fresh openings from companies hiring in ${c}`,
+  }),
+  companies: () => ({
+    headline: ["Top companies", "hiring now"],
+    eyebrow: "Big names · Direct links",
+    sub: "Apply straight on the company's careers page",
+  }),
+  data: () => ({
+    headline: ["Data & AI jobs", "open today"],
+    eyebrow: "Analytics · Data · ML",
+    sub: "Analyst, data science and machine learning roles",
+  }),
+  business: () => ({
+    headline: ["Business roles", "hiring now"],
+    eyebrow: "Product · Marketing · Finance",
+    sub: "Non-tech roles from official career pages",
+  }),
+};
 
 /* ------------------------------------------------------------------ themes */
 
@@ -260,6 +311,10 @@ export function LinkedInPostPanel({
   const [edited, setEdited] = useState<string | null>(null);
   const [copied, setCopied] = useState<"post" | "comment" | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [style, setStyle] = useState<CardStyle>("midnight");
+  const [imgSize, setImgSize] = useState<"post" | "square">("post");
+  const [image, setImage] = useState("");
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const theme = THEMES.find((t) => t.value === themeValue)!;
   const city = CITIES.find((c) => c.slug === citySlug)!;
@@ -301,6 +356,49 @@ export function LinkedInPostPanel({
   const text = edited ?? generated;
   const comment = `Apply here, all links go to the official company career pages:\n${link}\n\nNew jobs are added every day on JobsScope.`;
   const reset = () => setEdited(null);
+
+  const dateLabel = today.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const imageJobs = useMemo(() => picked.slice(0, imgSize === "square" ? 4 : 5), [picked, imgSize]);
+  useEffect(() => {
+    if (!imageJobs.length) {
+      setImage("");
+      return;
+    }
+    let cancelled = false;
+    void ensureCardFonts().then(() => {
+      if (cancelled) return;
+      const canvas = canvasRef.current ?? document.createElement("canvas");
+      canvasRef.current = canvas;
+      const copyText = IMAGE_COPY[theme.value](city.name);
+      drawSocialCard(canvas, {
+        size: imgSize,
+        style,
+        ...copyText,
+        dateLabel,
+        ctaNote: linkPlace === "comment" ? "Link in comments" : "Link in post",
+        jobs: imageJobs.map((j) => ({
+          title: j.title,
+          company: companyName.get(j.company_id) ?? "",
+          location: theme.value === "city" ? city.name : shortLocation(j.location),
+          tag: jobTag(j),
+        })),
+      });
+      setImage(canvas.toDataURL("image/png"));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [imageJobs, imgSize, style, theme, city, companyName, dateLabel, linkPlace]);
+
+  const downloadImage = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    downloadCanvas(
+      canvas,
+      `jobsscope-linkedin-${theme.value}-${today.toISOString().slice(0, 10)}.png`,
+      () => toast.success("Image downloaded. Add it to your LinkedIn post."),
+    );
+  };
 
   const copy = async (what: "post" | "comment") => {
     try {
@@ -459,6 +557,34 @@ export function LinkedInPostPanel({
             </p>
           ) : (
             <>
+              <div className="mt-5 rounded-2xl border border-border bg-muted/30 p-3 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold">Post image</p>
+                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+                    {(["post", "square"] as const).map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setImgSize(sz)}
+                        className={cn(
+                          "rounded-lg px-3 py-1 text-xs font-semibold",
+                          imgSize === sz
+                            ? "bg-background text-foreground shadow-sm"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {sz === "post" ? "Portrait 4:5" : "Square 1:1"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <CardStylePicker value={style} onChange={setStyle} className="mt-3" />
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Posts with an image get far more attention on LinkedIn. Download it and attach it
+                  when you paste the text. Portrait 4:5 fills the most screen on phones.
+                </p>
+              </div>
+
               <Textarea
                 aria-label="LinkedIn post text"
                 value={text}
@@ -488,6 +614,10 @@ export function LinkedInPostPanel({
                     <Copy className="mr-1.5 h-4 w-4" aria-hidden="true" />
                   )}
                   {copied === "post" ? "Copied" : "Copy post"}
+                </Button>
+                <Button variant="outline" onClick={downloadImage} disabled={!image}>
+                  <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  Download image
                 </Button>
                 <Button variant="outline" onClick={openLinkedIn}>
                   Copy & open LinkedIn
@@ -575,6 +705,13 @@ export function LinkedInPostPanel({
                 <p className="text-[#888]">Nothing to preview yet.</p>
               )}
             </div>
+            {image && (
+              <img
+                src={image}
+                alt="LinkedIn post image preview"
+                className="mb-2 w-full border-y border-[#e8e8e8]"
+              />
+            )}
             <div className="mx-3 flex items-center gap-1 border-b border-[#e8e8e8] pb-2 text-xs text-[#666]">
               <span className="grid h-4 w-4 place-items-center rounded-full bg-[#0A66C2] text-white">
                 <ThumbsUp className="h-2.5 w-2.5" aria-hidden="true" />
