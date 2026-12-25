@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import {
   Check,
   Copy,
+  Download,
   ExternalLink,
   GraduationCap,
   Linkedin,
@@ -387,6 +388,33 @@ export function AmbassadorsPanel() {
     list.isError &&
     /ambassador|function|schema cache|does not exist/i.test(String(list.error?.message));
   const refresh = () => void qc.invalidateQueries({ queryKey: ["admin-ambassadors"] });
+  const exportCsv = () => {
+    const cols = [
+      "full_name",
+      "email",
+      "phone",
+      "college",
+      "city",
+      "course",
+      "grad_year",
+      "status",
+      "code",
+      "visitors",
+      "applies",
+      "created_at",
+    ] as const;
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = [
+      [...cols, "link"].join(","),
+      ...rows.map((a) => [...cols.map((c) => esc(a[c])), esc(ambassadorLink(a.code))].join(",")),
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    const el = document.createElement("a");
+    el.href = url;
+    el.download = `jobsscope-ambassadors-${new Date().toISOString().slice(0, 10)}.csv`;
+    el.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
     <div className="min-w-0 space-y-4">
@@ -424,19 +452,31 @@ export function AmbassadorsPanel() {
               <h3 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
                 <Trophy className="h-4 w-4 text-amber-500" aria-hidden="true" /> Leaderboard
               </h3>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-8 rounded-full"
-                onClick={refresh}
-                disabled={list.isFetching}
-              >
-                <RefreshCw
-                  className={cn("h-3.5 w-3.5", list.isFetching && "animate-spin")}
-                  aria-hidden="true"
-                />
-                <span className="sr-only sm:not-sr-only">Refresh</span>
-              </Button>
+              <div className="flex shrink-0 items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 rounded-full"
+                  onClick={exportCsv}
+                  disabled={!rows.length}
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">CSV</span>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 rounded-full"
+                  onClick={refresh}
+                  disabled={list.isFetching}
+                >
+                  <RefreshCw
+                    className={cn("h-3.5 w-3.5", list.isFetching && "animate-spin")}
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only sm:not-sr-only">Refresh</span>
+                </Button>
+              </div>
             </div>
             <div className="no-scrollbar flex gap-1 overflow-x-auto">
               {RANGES.map((r) => (

@@ -60,7 +60,7 @@ interface Palette {
   ring: string;
 }
 
-const PALETTES: Record<CardStyle, Palette> = {
+export const PALETTES: Record<CardStyle, Palette> = {
   midnight: {
     bg: ["#070d1a", "#0b1a2e", "#0d2a3a"],
     glows: ["rgba(16,185,129,0.30)", "rgba(56,189,248,0.22)", "rgba(99,102,241,0.22)"],
@@ -124,7 +124,7 @@ const PALETTES: Record<CardStyle, Palette> = {
 };
 
 const FONT_NAME = '"Plus Jakarta Sans"';
-const FONT = `${FONT_NAME}, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif`;
+export const FONT = `${FONT_NAME}, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif`;
 
 /** Waits (max 1.5s) for the site font so the first image doesn't use a fallback font. */
 export async function ensureCardFonts() {
@@ -137,7 +137,14 @@ export async function ensureCardFonts() {
 
 /* --------------------------------------------------------------- helpers */
 
-function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rr(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
   const rad = Math.min(r, h / 2, w / 2);
   ctx.beginPath();
   ctx.moveTo(x + rad, y);
@@ -148,14 +155,14 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   ctx.closePath();
 }
 
-function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
+export function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
   if (ctx.measureText(text).width <= max) return text;
   let t = text;
   while (t.length > 1 && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1);
   return `${t.trimEnd()}…`;
 }
 
-function spacing(ctx: CanvasRenderingContext2D, px: number) {
+export function spacing(ctx: CanvasRenderingContext2D, px: number) {
   if ("letterSpacing" in ctx)
     (ctx as unknown as { letterSpacing: string }).letterSpacing = `${px}px`;
 }
@@ -177,7 +184,7 @@ function initials(name: string) {
 }
 
 /** Compass-ring emblem, inspired by the JobsScope logo. */
-function emblem(
+export function emblem(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,

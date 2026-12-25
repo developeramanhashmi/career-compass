@@ -37,6 +37,7 @@ import {
   type AmbassadorStats,
 } from "@/services/ambassadors";
 import { cn } from "@/lib/utils";
+import { AmbassadorKit } from "@/components/ambassador/AmbassadorKit";
 
 const PAGE_URL = "https://jobsscope.in/campus-ambassador";
 const TITLE = "JobsScope Campus Ambassador Program — free for students";
@@ -56,6 +57,10 @@ const FAQ = [
   {
     q: "How are visitors counted?",
     a: "You get a personal link. Every person who opens JobsScope from your link is counted once, even if they click it many times. Fake or bot traffic is not counted.",
+  },
+  {
+    q: "Can I share links to other pages?",
+    a: "Yes. In your ambassador kit you can pick fresher jobs, internships, the resume checker or career guides. Every link still counts visitors for you.",
   },
   {
     q: "How long is the program?",
@@ -214,8 +219,8 @@ function MyLink({ code, stats }: { code: string; stats?: AmbassadorStats | null 
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
               <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{ width: `${pct}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all"
+                style={{ width: `${Math.max(pct, 3)}%` }}
               />
             </div>
           </div>
@@ -607,11 +612,39 @@ function CampusAmbassadorPage() {
                 ) : statsQ.isError ? (
                   <MyLink code={code} />
                 ) : (
-                  <MyLink code={code} stats={statsQ.data} />
+                  <div className="space-y-6">
+                    <MyLink code={code} stats={statsQ.data} />
+                    <AmbassadorKit
+                      code={code}
+                      name={statsQ.data?.first_name || "a friend"}
+                      college={statsQ.data?.college || "your campus"}
+                    />
+                  </div>
                 )
               ) : (
-                <div id="apply" className="scroll-mt-24">
+                <div id="apply" className="scroll-mt-24 space-y-4">
                   <ApplyForm onDone={remember} />
+                  <div className="rounded-3xl border border-border bg-gradient-to-br from-emerald-50 to-cyan-50 p-5 dark:from-emerald-950/30 dark:to-cyan-950/30">
+                    <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                      Right after you apply
+                    </p>
+                    <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {[
+                        "Your personal link and live visitor count",
+                        "A QR poster with your name for status and notice boards",
+                        "Ready messages for class groups, friends and the placement cell",
+                        "A simple weekly plan so you know what to do",
+                      ].map((t) => (
+                        <li key={t} className="flex items-start gap-2 text-sm text-foreground">
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                          <span>{t}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
             </div>
