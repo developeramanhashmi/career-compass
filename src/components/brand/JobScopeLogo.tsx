@@ -10,20 +10,25 @@ type JobScopeLogoProps = {
   tone?: "default" | "light";
 };
 
+/** The JobsScope compass mark (same art as the favicon) on a white tile, so it reads on light and dark bars. */
 function ScopeMark({ className }: { className?: string | undefined }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "relative grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transform-none",
+        "relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transform-none",
         className,
       )}
     >
-      <svg viewBox="0 0 32 32" className="h-[78%] w-[78%]" fill="none">
-        <circle cx="14" cy="14" r="7.5" stroke="currentColor" strokeWidth="2.6" />
-        <path d="M19.6 19.6 25 25" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="14" cy="14" r="2.8" className="fill-highlight" />
-      </svg>
+      <img
+        src="/logo-mark.webp"
+        alt=""
+        width={128}
+        height={128}
+        decoding="async"
+        draggable={false}
+        className="h-[88%] w-[88%] select-none object-contain"
+      />
     </span>
   );
 }
@@ -37,9 +42,14 @@ export function JobScopeLogo({
 }: JobScopeLogoProps) {
   const content = (
     <>
-      <ScopeMark className={cn(tone === "light" && "bg-white text-primary", markClassName)} />
+      <ScopeMark className={markClassName} />
       {variant === "full" && (
-        <span className={cn("text-[17px] font-bold tracking-tight transition-colors", tone === "light" ? "text-white" : "text-foreground")}>
+        <span
+          className={cn(
+            "text-lg font-extrabold tracking-tight transition-colors",
+            tone === "light" ? "text-white" : "text-foreground",
+          )}
+        >
           Jobs<span className="text-highlight">Scope</span>
         </span>
       )}

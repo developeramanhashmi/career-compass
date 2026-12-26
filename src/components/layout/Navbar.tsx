@@ -3,7 +3,6 @@ import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-ro
 import {
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   Bookmark,
   Briefcase,
   Building2,
@@ -21,7 +20,8 @@ import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { displayName, useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
-import { TelegramChannelCompact, WhatsAppChannelCompact } from "@/components/common/WhatsAppJoin";
+import { TelegramIcon, WhatsAppIcon } from "@/components/common/WhatsAppJoin";
+import { CONTACT } from "@/config/contact";
 
 const links = [
   { to: "/jobs", label: "Jobs", icon: Briefcase },
@@ -215,11 +215,11 @@ export function Navbar() {
               side="right"
               hideClose
               aria-describedby={undefined}
-              className="flex w-[88vw] max-w-sm flex-col gap-0 overflow-y-auto border-l-0 bg-background p-0"
+              className="flex w-[80vw] max-w-[300px] flex-col gap-0 overflow-y-auto overscroll-contain border-l-0 bg-background p-0 sm:max-w-[300px]"
             >
               {/* Header: back + close, brand and quick search */}
               <div
-                className="relative shrink-0 overflow-hidden px-4 pb-5 pt-4 text-white"
+                className="relative shrink-0 overflow-hidden px-3.5 pb-3.5 pt-3 text-white"
                 style={{ backgroundImage: HERO_GRADIENT }}
               >
                 <div
@@ -231,34 +231,30 @@ export function Navbar() {
                   className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-[oklch(0.55_0.2_290)] opacity-30 blur-3xl"
                 />
 
-                <div className="relative flex items-center justify-between">
+                <div className="relative flex items-center gap-2">
+                  <SheetTitle className="min-w-0 flex-1 text-left">
+                    <JobScopeLogo linked={false} tone="light" markClassName="h-9 w-9" />
+                  </SheetTitle>
                   <button
                     type="button"
                     onClick={goBack}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 pl-2.5 pr-4 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 active:scale-[0.97]"
+                    aria-label="Go back"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 active:scale-[0.95]"
                   >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    Back
                   </button>
                   <SheetClose asChild>
                     <button
                       type="button"
                       aria-label="Close menu"
-                      className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 active:scale-[0.95]"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 active:scale-[0.95]"
                     >
-                      <X className="h-5 w-5" aria-hidden="true" />
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </SheetClose>
                 </div>
 
-                <SheetTitle className="relative mt-5 text-left">
-                  <JobScopeLogo linked={false} tone="light" />
-                </SheetTitle>
-                <p className="relative mt-1.5 text-sm text-white/70">
-                  Jobs straight from company career pages.
-                </p>
-
-                <form onSubmit={submitSearch} role="search" className="relative mt-4">
+                <form onSubmit={submitSearch} role="search" className="relative mt-3">
                   <Search
                     className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60"
                     aria-hidden="true"
@@ -269,16 +265,16 @@ export function Navbar() {
                     placeholder="Search role, skill or company"
                     aria-label="Search jobs"
                     enterKeyHint="search"
-                    className="h-12 w-full rounded-2xl border border-white/15 bg-white/10 pl-10 pr-4 text-[15px] text-white placeholder:text-white/55 backdrop-blur focus:border-white/40 focus:bg-white/15 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-3 text-[15px] text-white placeholder:text-white/55 backdrop-blur focus:border-white/40 focus:bg-white/15 focus:outline-none"
                   />
                 </form>
               </div>
 
-              <nav aria-label="Mobile" className="shrink-0 p-3">
-                <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              <nav aria-label="Mobile" className="shrink-0 px-2.5 pb-1 pt-2">
+                <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                   Explore
                 </p>
-                <ul className="flex flex-col gap-1">
+                <ul className="flex flex-col gap-0.5">
                   {[...links, ...mobileExtra].map((l) => {
                     const active = pathname === l.to || pathname.startsWith(`${l.to}/`);
                     return (
@@ -288,7 +284,7 @@ export function Navbar() {
                           onClick={() => setOpen(false)}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "group flex items-center gap-3 rounded-2xl px-2.5 py-2.5 text-[15px] font-semibold transition-all active:scale-[0.98]",
+                            "group flex items-center gap-3 rounded-xl px-2 py-1.5 text-[15px] font-semibold transition-all active:scale-[0.98]",
                             active
                               ? "bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-white shadow-md shadow-primary/20"
                               : "text-foreground hover:bg-secondary",
@@ -296,13 +292,13 @@ export function Navbar() {
                         >
                           <span
                             className={cn(
-                              "grid h-10 w-10 place-items-center rounded-xl transition-colors",
+                              "grid h-9 w-9 place-items-center rounded-lg transition-colors",
                               active
                                 ? "bg-white/15 text-white"
                                 : "bg-secondary text-primary group-hover:bg-background",
                             )}
                           >
-                            <l.icon className="h-5 w-5" aria-hidden="true" />
+                            <l.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                           </span>
                           <span className="flex-1">{l.label}</span>
                           {l.to === "/saved-jobs" && savedIds.length > 0 && (
@@ -331,23 +327,38 @@ export function Navbar() {
                 </ul>
               </nav>
 
-              <div className="mt-auto shrink-0 space-y-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <WhatsAppChannelCompact onClick={() => setOpen(false)} />
-                <TelegramChannelCompact onClick={() => setOpen(false)} />
-                <div className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/50 p-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[oklch(0.64_0.12_188)]/15 text-[oklch(0.5_0.12_188)]">
-                    <BadgeCheck className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <p className="text-xs leading-snug text-muted-foreground">
-                    Every job links to the company's own page. JobsScope never asks you for money.
-                  </p>
+              <div className="mt-auto shrink-0 space-y-2.5 border-t border-border/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <p className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  Free daily job alerts
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={CONTACT.whatsappChannel}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#25D366]/30 bg-[#25D366]/10 text-sm font-bold text-[#128C7E] transition-colors hover:bg-[#25D366]/15 active:scale-[0.98]"
+                  >
+                    <WhatsAppIcon className="h-4 w-4" />
+                    WhatsApp
+                  </a>
+                  <a
+                    href={CONTACT.telegramChannel}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#229ED9]/30 bg-[#229ED9]/10 text-sm font-bold text-[#1A7FB0] transition-colors hover:bg-[#229ED9]/15 active:scale-[0.98]"
+                  >
+                    <TelegramIcon className="h-4 w-4" />
+                    Telegram
+                  </a>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {user ? (
                     <Link
                       to="/profile"
                       onClick={() => setOpen(false)}
-                      className="flex h-12 min-w-0 items-center gap-2 rounded-full border border-border pl-1.5 pr-3 text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
+                      className="flex h-11 min-w-0 items-center gap-2 rounded-full border border-border pl-1 pr-3 text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
                     >
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[oklch(0.42_0.14_258)] to-[oklch(0.55_0.12_190)] text-sm text-white">
                         {initial}
@@ -359,7 +370,7 @@ export function Navbar() {
                       to="/login"
                       search={{ mode: "signin", next: "/profile" }}
                       onClick={() => setOpen(false)}
-                      className="grid h-12 place-items-center whitespace-nowrap rounded-full border border-border text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
+                      className="grid h-11 place-items-center whitespace-nowrap rounded-full border border-border text-sm font-bold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
                     >
                       Sign in
                     </Link>
@@ -368,7 +379,7 @@ export function Navbar() {
                     to="/jobs"
                     search={{}}
                     onClick={() => setOpen(false)}
-                    className="grid h-12 place-items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-sm font-bold text-white shadow-md shadow-primary/25 active:scale-[0.98]"
+                    className="grid h-11 place-items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[oklch(0.42_0.14_258)] to-[oklch(0.52_0.12_200)] text-sm font-bold text-white shadow-md shadow-primary/25 active:scale-[0.98]"
                   >
                     Browse jobs
                   </Link>
