@@ -205,7 +205,7 @@ const STOP = new Set(
     .filter(Boolean),
 );
 
-const normalise = (s: string) =>
+export const normalise = (s: string) =>
   s
     .toLowerCase()
     .replace(/[’']/g, "")

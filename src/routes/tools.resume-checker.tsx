@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   Lock,
   RotateCcw,
   Sparkles,
+  Target,
   X,
   XCircle,
 } from "lucide-react";
@@ -24,11 +25,18 @@ import {
   type CheckResult,
 } from "@/lib/resume-check";
 import { ShareRow } from "@/components/common/ToolShare";
+import { ResumeUpload } from "@/components/resume/ResumeUpload";
+import { listVisibleJobs } from "@/services/jobService";
+
+// Loaded only after the first check, so the page opens as fast as before.
+const ResumeJobMatches = lazy(() =>
+  import("@/components/resume/ResumeJobMatches").then((m) => ({ default: m.ResumeJobMatches })),
+);
 
 const PATH = "/tools/resume-checker";
-const TITLE = "Free ATS Resume Checker for Freshers — Score Your Resume | JobsScope";
+const TITLE = "Free ATS Resume Checker + Matching Jobs for Freshers | JobsScope";
 const DESCRIPTION =
-  "Check your resume against any job description for free. See your ATS score, missing keywords and simple fixes. Made for freshers and students in India. No sign-up, your resume stays on your device.";
+  "Upload your resume (PDF or Word) and get a free ATS score, missing keywords, simple fixes and live jobs that match your skills and experience. Made for freshers in India. No sign-up, your resume stays on your device.";
 
 const FAQ = [
   {
@@ -49,7 +57,11 @@ const FAQ = [
   },
   {
     q: "How do I check my PDF resume?",
-    a: "Open your resume PDF or Word file, press Ctrl+A (or Cmd+A on Mac) to select everything, copy it and paste it into the resume box.",
+    a: "Tap “Upload resume” and choose your PDF or Word (.docx) file. The text is read inside your browser. You can also copy and paste the text into the box.",
+  },
+  {
+    q: "How are matching jobs picked?",
+    a: "We compare the skills, role and experience in your resume with every live job on JobsScope, then sort them by how closely they fit. You can change the experience level or city with one tap. Every job links to the company's own application page.",
   },
 ];
 
@@ -115,6 +127,8 @@ function ResumeCheckerPage() {
   const [jd, setJd] = useState("");
   const [role, setRole] = useState(ROLE_PRESETS[0]!.value);
   const [result, setResult] = useState<CheckResult | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [checked, setChecked] = useState("");
 
   const preset = ROLE_PRESETS.find((r) => r.value === role)!;
   const keywords = useMemo(
@@ -126,8 +140,17 @@ function ResumeCheckerPage() {
   const jdTooShort = mode === "jd" && keywords.length < 5;
   const canCheck = resumeWords >= 30 && !jdTooShort;
 
+  // Once a resume is in, warm up the job list in the background so matches show instantly.
+  const hasResume = resumeWords >= 30;
+  useEffect(() => {
+    if (!hasResume) return;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
+    idle(() => void listVisibleJobs().catch(() => undefined));
+  }, [hasResume]);
+
   const run = () => {
     setResult(checkResume(resume, keywords));
+    setChecked(resume);
     requestAnimationFrame(() =>
       document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
@@ -141,8 +164,8 @@ function ResumeCheckerPage() {
             <FileSearch className="h-3.5 w-3.5" aria-hidden="true" /> Free tool
           </>
         }
-        title="Free ATS resume checker"
-        description="Paste your resume, choose a role or paste a job description, and see your score, missing keywords and simple fixes in seconds."
+        title="Free ATS resume checker + matching jobs"
+        description="Upload your resume to see your ATS score, missing keywords, simple fixes and live jobs that fit your skills, all in seconds."
       >
         <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur">
           <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Your resume never leaves your device
@@ -159,16 +182,30 @@ function ResumeCheckerPage() {
               </label>
               <span className="text-xs text-muted-foreground">{resumeWords} words</span>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Open your resume, press Ctrl+A, copy and paste it here.
-            </p>
+            <ResumeUpload
+              fileName={fileName}
+              onText={(text, name) => {
+                setResume(text);
+                setFileName(name);
+                setResult(null);
+              }}
+              onClear={() => {
+                setResume("");
+                setFileName(null);
+                setResult(null);
+              }}
+            />
+            <div className="my-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="h-px flex-1 bg-border" /> or paste text{" "}
+              <span className="h-px flex-1 bg-border" />
+            </div>
             <Textarea
               id="rc-resume"
               value={resume}
               onChange={(e) => setResume(e.target.value)}
               placeholder="Paste your full resume text here…"
-              rows={14}
-              className="mt-3 min-h-[260px] text-[13px] leading-relaxed"
+              rows={fileName ? 8 : 12}
+              className="min-h-[180px] text-[13px] leading-relaxed"
             />
           </div>
 
@@ -270,7 +307,7 @@ function ResumeCheckerPage() {
             className="h-12 rounded-xl text-base font-semibold sm:px-8"
           >
             <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
-            Check my resume
+            Check resume &amp; find jobs
           </Button>
           {(resume || jd) && (
             <Button
@@ -279,6 +316,8 @@ function ResumeCheckerPage() {
                 setResume("");
                 setJd("");
                 setResult(null);
+                setFileName(null);
+                setChecked("");
               }}
             >
               <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" /> Start again
@@ -296,6 +335,12 @@ function ResumeCheckerPage() {
             result={result}
             jobsPath={mode === "role" ? preset.jobsPath : "/jobs?exp=fresher"}
           />
+        )}
+
+        {checked && (
+          <Suspense fallback={<div className="mt-10 h-64 animate-pulse rounded-3xl bg-muted" />}>
+            <ResumeJobMatches key={checked} resume={checked} />
+          </Suspense>
         )}
 
         <Faq />
@@ -358,6 +403,12 @@ function Result({ result, jobsPath }: { result: CheckResult; jobsPath: string })
             </div>
           </div>
           <p className={cn("mt-2 text-sm font-bold", tone.text)}>{tone.label}</p>
+          <a
+            href="#matches"
+            className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-4 text-xs font-bold text-primary transition-colors hover:bg-primary/15"
+          >
+            <Target className="h-3.5 w-3.5" aria-hidden="true" /> See jobs that match you
+          </a>
           <ul className="mt-4 space-y-2 text-left">
             {result.parts.map((p) => (
               <li key={p.label}>
@@ -460,7 +511,7 @@ function Result({ result, jobsPath }: { result: CheckResult; jobsPath: string })
           className="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[oklch(0.45_0.2_268)] to-[oklch(0.5_0.14_210)] p-4 text-white shadow-card transition-transform active:scale-[0.99] sm:p-5"
         >
           <span>
-            <span className="block text-sm font-bold">Ready? Find matching jobs</span>
+            <span className="block text-sm font-bold">Browse all jobs in this role</span>
             <span className="block text-xs text-white/80">Apply on the company's own website</span>
           </span>
           <ArrowRight
