@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SearchBar } from "@/components/search/SearchBar";
+import { ResumeMatchPill } from "@/components/resume/ResumeMatchPromo";
 import {
   FilterSidebar,
   emptyFilters,
@@ -186,8 +187,9 @@ function JobsPage() {
         }
         description="Search fresh openings by role, skill or city. Apply directly on the employer's page."
       >
+        <ResumeMatchPill className="mt-5" />
         <SearchBar
-          className="mt-6 max-w-4xl border-white/10 shadow-2xl"
+          className="mt-3 max-w-4xl border-white/10 shadow-2xl"
           keyword={keyword}
           location={location}
           onKeywordChange={setKeyword}

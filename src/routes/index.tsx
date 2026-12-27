@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ResumeMatchPill } from "@/components/resume/ResumeMatchPromo";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -592,6 +593,8 @@ function Home() {
               and you apply directly to the employer.
             </p>
 
+            <ResumeMatchPill className="mt-6" />
+
             {/* search */}
             <form
               role="search"
@@ -599,7 +602,7 @@ function Home() {
                 e.preventDefault();
                 search(keyword.trim(), location.trim());
               }}
-              className="mt-7 rounded-[22px] border border-white/15 bg-white/[0.08] p-2 shadow-[0_30px_80px_-30px_oklch(0.1_0.05_262)] backdrop-blur-xl"
+              className="mt-3 rounded-[22px] border border-white/15 bg-white/[0.08] p-2 shadow-[0_30px_80px_-30px_oklch(0.1_0.05_262)] backdrop-blur-xl"
             >
               <div className="grid gap-2 rounded-2xl bg-white p-1.5 text-foreground sm:grid-cols-[1.3fr_1fr_auto]">
                 <label className="flex h-12 items-center gap-3 rounded-xl px-3 transition-colors focus-within:bg-secondary sm:h-14">

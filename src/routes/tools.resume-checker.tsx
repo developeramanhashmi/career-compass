@@ -28,6 +28,36 @@ import { ShareRow } from "@/components/common/ToolShare";
 import { ResumeUpload } from "@/components/resume/ResumeUpload";
 import { listVisibleJobs } from "@/services/jobService";
 
+const STORE_KEY = "js_resume_v1";
+type SavedResume = { text: string; fileName: string | null; role: string };
+
+function loadSavedResume(): SavedResume | null {
+  try {
+    const raw = window.localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as Partial<SavedResume>;
+    return typeof v.text === "string" && v.text.trim().split(/\s+/).length >= 30
+      ? { text: v.text, fileName: v.fileName ?? null, role: v.role ?? "" }
+      : null;
+  } catch {
+    return null;
+  }
+}
+function saveResume(v: SavedResume) {
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...v, text: v.text.slice(0, 30000) }));
+  } catch {
+    /* storage full or blocked: ignore */
+  }
+}
+function clearSavedResume() {
+  try {
+    window.localStorage.removeItem(STORE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 // Loaded only after the first check, so the page opens as fast as before.
 const ResumeJobMatches = lazy(() =>
   import("@/components/resume/ResumeJobMatches").then((m) => ({ default: m.ResumeJobMatches })),
@@ -45,7 +75,7 @@ const FAQ = [
   },
   {
     q: "Is my resume uploaded or saved anywhere?",
-    a: "No. The check runs inside your own browser. Your resume text is never sent to JobsScope or anyone else.",
+    a: "No. The check runs inside your own browser. Your resume text is never sent to JobsScope or anyone else. If you tick “Remember on this device”, it is kept only in your own browser so you can see new matches next time, and you can forget it with one tap.",
   },
   {
     q: "What is an ATS score?",
@@ -129,6 +159,27 @@ function ResumeCheckerPage() {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [checked, setChecked] = useState("");
+  const [remember, setRemember] = useState(true);
+  const [restored, setRestored] = useState(false);
+
+  // Returning visitor: bring back the resume saved on this device and show matches right away.
+  useEffect(() => {
+    const saved = loadSavedResume();
+    if (!saved) return;
+    const p = ROLE_PRESETS.find((r) => r.value === saved.role) ?? ROLE_PRESETS[0]!;
+    setResume(saved.text);
+    setFileName(saved.fileName);
+    setRole(p.value);
+    setResult(checkResume(saved.text, p.keywords));
+    setChecked(saved.text);
+    setRestored(true);
+  }, []);
+
+  const forget = () => {
+    clearSavedResume();
+    setRestored(false);
+    setRemember(false);
+  };
 
   const preset = ROLE_PRESETS.find((r) => r.value === role)!;
   const keywords = useMemo(
@@ -151,6 +202,8 @@ function ResumeCheckerPage() {
   const run = () => {
     setResult(checkResume(resume, keywords));
     setChecked(resume);
+    if (remember) saveResume({ text: resume, fileName, role });
+    else clearSavedResume();
     requestAnimationFrame(() =>
       document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
@@ -173,6 +226,35 @@ function ResumeCheckerPage() {
       </PageHero>
 
       <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        {restored && (
+          <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+            <p className="flex items-start gap-2 text-sm text-foreground">
+              <CheckCircle2
+                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                aria-hidden="true"
+              />
+              <span>
+                <b>Welcome back.</b> We loaded the resume saved on this device and refreshed your
+                matches with today's jobs.
+              </span>
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <a
+                href="#matches"
+                className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-xs font-bold text-primary-foreground"
+              >
+                See matches
+              </a>
+              <button
+                type="button"
+                onClick={forget}
+                className="inline-flex h-9 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:bg-secondary"
+              >
+                Forget resume
+              </button>
+            </div>
+          </div>
+        )}
         <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
           {/* Resume */}
           <div className="border-gradient min-w-0 rounded-2xl p-4 sm:p-5">
@@ -207,6 +289,24 @@ function ResumeCheckerPage() {
               rows={fileName ? 8 : 12}
               className="min-h-[180px] text-[13px] leading-relaxed"
             />
+            <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => {
+                  setRemember(e.target.checked);
+                  if (!e.target.checked) {
+                    clearSavedResume();
+                    setRestored(false);
+                  }
+                }}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[oklch(0.42_0.14_258)]"
+              />
+              <span>
+                <b className="text-foreground">Remember on this device</b> so next time you see new
+                matching jobs in one tap. Saved only in this browser, never uploaded.
+              </span>
+            </label>
           </div>
 
           {/* Target */}
@@ -313,6 +413,8 @@ function ResumeCheckerPage() {
             <Button
               variant="ghost"
               onClick={() => {
+                clearSavedResume();
+                setRestored(false);
                 setResume("");
                 setJd("");
                 setResult(null);

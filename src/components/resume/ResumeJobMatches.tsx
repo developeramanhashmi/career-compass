@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Briefcase,
+  Lightbulb,
   Loader2,
   MapPin,
   SearchX,
@@ -44,6 +45,7 @@ export function ResumeJobMatches({ resume }: { resume: string }) {
   const [level, setLevel] = useState<LevelKey | null>(null);
   const [city, setCity] = useState<string | null | undefined>(undefined);
   const [shown, setShown] = useState(PAGE);
+  const [sort, setSort] = useState<"best" | "new">("best");
 
   // Start from what the resume says; the visitor can change it with one tap.
   const lvl = level ?? profile?.level ?? "fresher";
@@ -57,7 +59,32 @@ export function ResumeJobMatches({ resume }: { resume: string }) {
   );
   const stale = opts.lvl !== lvl || opts.cty !== cty;
 
-  useEffect(() => setShown(PAGE), [lvl, cty]);
+  const sorted = useMemo(
+    () =>
+      sort === "best"
+        ? matches
+        : [...matches].sort((a, b) => +new Date(b.job.postedDate) - +new Date(a.job.postedDate)),
+    [matches, sort],
+  );
+
+  /** Skills the best-fitting jobs ask for most that the resume does not show. */
+  const gaps = useMemo(() => {
+    if (!profile) return [];
+    const have = new Set(profile.skills.map((x) => x.toLowerCase()));
+    const count = new Map<string, number>();
+    for (const m of matches.slice(0, 40))
+      for (const sk of m.job.skills) {
+        const k = sk.toLowerCase();
+        if (!have.has(k) && k.length > 1) count.set(sk, (count.get(sk) ?? 0) + 1);
+      }
+    return [...count.entries()]
+      .filter(([, n]) => n >= 2)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([k]) => k);
+  }, [matches, profile]);
+
+  useEffect(() => setShown(PAGE), [lvl, cty, sort]);
 
   const cities = useMemo(() => {
     const list = CITY_PAGES.filter((c) => c.slug !== "remote");
@@ -116,6 +143,64 @@ export function ResumeJobMatches({ resume }: { resume: string }) {
           />
         </div>
 
+        {gaps.length > 0 && (
+          <div className="border-b border-border bg-amber-500/[0.05] px-4 py-3 sm:px-6">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+              <Lightbulb className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+              Skills these jobs ask for that your resume doesn't show
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {gaps.map((g) => (
+                <span
+                  key={g}
+                  className="rounded-full border border-amber-500/30 bg-background px-2.5 py-1 text-[11px] font-semibold capitalize text-amber-800 dark:text-amber-300"
+                >
+                  + {g}
+                </span>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-muted-foreground">
+              Add them only if you really know them, or learn one to unlock more matches.
+            </p>
+          </div>
+        )}
+
+        {matches.length > 1 && (
+          <div className="flex items-center justify-between gap-2 px-4 pt-3 sm:px-6">
+            <span className="text-xs text-muted-foreground">
+              {matches.length} {matches.length === 1 ? "job" : "jobs"}
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Sort matches"
+              className="inline-flex rounded-full border border-border bg-muted/50 p-0.5"
+            >
+              {(
+                [
+                  ["best", "Best match"],
+                  ["new", "Newest"],
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={sort === k}
+                  onClick={() => setSort(k)}
+                  className={cn(
+                    "h-7 rounded-full px-3 text-xs font-semibold transition-colors",
+                    sort === k
+                      ? "bg-background text-primary shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* List */}
         <div className={cn("p-3 transition-opacity sm:p-4", stale && "opacity-60")}>
           {failed ? (
@@ -140,7 +225,7 @@ export function ResumeJobMatches({ resume }: { resume: string }) {
           ) : (
             <>
               <ul className="grid gap-2.5 sm:grid-cols-2">
-                {matches.slice(0, shown).map((m) => (
+                {sorted.slice(0, shown).map((m) => (
                   <li key={m.job.id}>
                     <MatchCard m={m} />
                   </li>
@@ -160,7 +245,7 @@ export function ResumeJobMatches({ resume }: { resume: string }) {
         </div>
 
         <div className="flex flex-col gap-2 border-t border-border bg-muted/30 px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>Matched on your device. Your resume is not uploaded or saved.</span>
+          <span>Matched on your device. Your resume is never uploaded to JobsScope.</span>
           <Link
             to="/jobs"
             search={lvl === "fresher" ? { exp: "fresher" } : {}}
@@ -234,6 +319,8 @@ const TIER = {
 function MatchCard({ m }: { m: JobMatch }) {
   const { job } = m;
   const t = TIER[m.tier];
+  const got = new Set(m.matchedSkills.map((x) => x.toLowerCase()));
+  const missing = job.skills.filter((x) => !got.has(x.toLowerCase())).slice(0, 2);
   const r = 17;
   const c = 2 * Math.PI * r;
   return (
@@ -291,6 +378,14 @@ function MatchCard({ m }: { m: JobMatch }) {
             {relativeTime(job.postedDate)}
           </span>
         </span>
+        {missing.length > 0 && (
+          <span className="mt-1.5 block truncate text-[10.5px] text-muted-foreground">
+            Also asks:{" "}
+            <span className="font-semibold capitalize text-amber-700 dark:text-amber-400">
+              {missing.join(", ")}
+            </span>
+          </span>
+        )}
       </span>
       <ArrowUpRight
         className="absolute right-3 top-3 h-4 w-4 text-muted-foreground/60 transition-colors group-hover:text-primary"

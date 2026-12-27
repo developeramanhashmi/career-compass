@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { TelegramIcon, WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 import { CONTACT } from "@/config/contact";
+import { ResumeMatchMenuCard } from "@/components/resume/ResumeMatchPromo";
 
 const links = [
   { to: "/jobs", label: "Jobs", icon: Briefcase },
@@ -115,6 +116,28 @@ export function Navbar() {
               </Link>
             </li>
           ))}
+          <li className="hidden lg:block">
+            <Link
+              to="/tools/resume-checker"
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-200",
+                dark
+                  ? "text-white/70 hover:text-white"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+              activeProps={{
+                className: dark
+                  ? "bg-white/15 !text-white"
+                  : "bg-background !text-foreground shadow-sm",
+              }}
+            >
+              Resume Match
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[oklch(0.72_0.14_188)] to-[oklch(0.62_0.17_280)]"
+              />
+            </Link>
+          </li>
         </ul>
 
         <div className="ml-auto flex items-center gap-1.5">
@@ -268,6 +291,10 @@ export function Navbar() {
                     className="h-11 w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-3 text-[15px] text-white placeholder:text-white/55 backdrop-blur focus:border-white/40 focus:bg-white/15 focus:outline-none"
                   />
                 </form>
+              </div>
+
+              <div className="shrink-0 px-2.5 pt-3">
+                <ResumeMatchMenuCard onNavigate={() => setOpen(false)} />
               </div>
 
               <nav aria-label="Mobile" className="shrink-0 px-2.5 pb-1 pt-2">
