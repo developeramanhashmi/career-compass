@@ -48,6 +48,7 @@ const columns: Column[] = [
       { label: "For Employers", to: "/advertise" },
       { label: "Campus Ambassador", to: "/campus-ambassador" },
       { label: "For Colleges", to: "/for-colleges" },
+      { label: "College Pages", to: "/colleges" },
       { label: "Contact", to: "/about" },
       { label: "About", to: "/about" },
       { label: "Profile", to: "/profile" },

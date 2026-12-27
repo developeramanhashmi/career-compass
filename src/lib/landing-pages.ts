@@ -23,6 +23,8 @@ export interface LandingPage {
   heading: string;
   /** One-line intro under the heading */
   intro: string;
+  /** Other name people search for, e.g. "Bangalore" for Bengaluru (cities only). */
+  aka?: string;
   /** Where "see all + filters" goes on the search page */
   search: { q: string; loc: string; exp?: string };
   match: (job: Job) => boolean;
@@ -36,6 +38,7 @@ const city = (slug: string, label: string, re: RegExp, alsoKnownAs = ""): Landin
   kind: "city",
   slug,
   label,
+  ...(alsoKnownAs && !alsoKnownAs.includes(",") ? { aka: alsoKnownAs } : {}),
   heading: `Jobs in ${label}`,
   intro: `Fresh openings in ${label}${alsoKnownAs ? ` (${alsoKnownAs})` : ""}, posted directly by the companies. Apply on the employer's own page.`,
   search: { q: "", loc: label === "Delhi NCR" ? "Delhi" : label },
@@ -252,7 +255,7 @@ export const COMBO_PAGES: (LandingPage & { city: LandingPage; role: LandingPage 
       label: c.slug === "remote" ? `Remote ${lowerFirst(r.heading)}` : `${r.heading} in ${c.label}`,
       heading:
         c.slug === "remote" ? `Remote ${lowerFirst(r.heading)}` : `${r.heading} in ${c.label}`,
-      intro: `${r.intro.replace(/\.$/, "")}${c.slug === "remote" ? ", working remotely" : ` in ${c.label}`}. Posted directly by the companies; apply on the employer's own page.`,
+      intro: `${r.intro.replace(/\.$/, "")}${c.slug === "remote" ? ", working remotely" : ` in ${c.label}${c.aka ? ` (${c.aka})` : ""}`}. Posted directly by the companies; apply on the employer's own page.`,
       search: r.search.exp
         ? { q: r.search.q, loc: c.search.loc, exp: r.search.exp }
         : { q: r.search.q, loc: c.search.loc },
@@ -294,3 +297,15 @@ export function comboCounts(jobs: Job[]): Record<string, number> {
   }
   return counts;
 }
+
+const SMALL_WORDS = new Set(["in", "for", "and", "of", "the", "&"]);
+/** "Data analyst jobs in Mumbai" → "Data Analyst Jobs in Mumbai" (for page titles). */
+export const titleCase = (s: string) =>
+  s
+    .split(" ")
+    .map((w, i) =>
+      i > 0 && SMALL_WORDS.has(w.toLowerCase())
+        ? w.toLowerCase()
+        : w.charAt(0).toUpperCase() + w.slice(1),
+    )
+    .join(" ");

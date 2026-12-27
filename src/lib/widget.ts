@@ -27,7 +27,11 @@ export function widgetSnippet(opts: {
   const label = WIDGET_TYPES.find((t) => t.value === opts.type)?.label ?? "Latest jobs";
   const src = `${opts.siteUrl}/embed/jobs?type=${opts.type}&count=${opts.count}${opts.dark ? "&theme=dark" : ""}&ref=${ref}`;
   const height = 100 + opts.count * 58;
+  // With a college name, the credit link opens that college's own JobsScope page.
+  const footer = cleanRef(opts.college)
+    ? `${opts.siteUrl}/colleges/${ref}?ref=widget-${ref}`
+    : `${opts.siteUrl}/?ref=widget-${ref}`;
   return `<!-- JobsScope jobs widget -->
 <iframe src="${src}" title="${label} by JobsScope" width="100%" height="${height}" style="border:0;max-width:480px;border-radius:16px" loading="lazy"></iframe>
-<p style="font:13px sans-serif;margin:6px 0 0">${label} updated daily by <a href="${opts.siteUrl}/?ref=widget-${ref}" target="_blank" rel="noopener">JobsScope</a></p>`;
+<p style="font:13px sans-serif;margin:6px 0 0">${label} updated daily by <a href="${footer}" target="_blank" rel="noopener">JobsScope</a></p>`;
 }

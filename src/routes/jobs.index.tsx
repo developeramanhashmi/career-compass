@@ -187,7 +187,9 @@ function JobsPage() {
         }
         description="Search fresh openings by role, skill or city. Apply directly on the employer's page."
       >
-        <ResumeMatchPill className="mt-5" />
+        <div className="mt-5 flex max-w-4xl justify-center">
+          <ResumeMatchPill />
+        </div>
         <SearchBar
           className="mt-3 max-w-4xl border-white/10 shadow-2xl"
           keyword={keyword}

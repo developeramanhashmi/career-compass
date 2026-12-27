@@ -593,7 +593,9 @@ function Home() {
               and you apply directly to the employer.
             </p>
 
-            <ResumeMatchPill className="mt-6" />
+            <div className="mt-6 flex justify-center">
+              <ResumeMatchPill />
+            </div>
 
             {/* search */}
             <form

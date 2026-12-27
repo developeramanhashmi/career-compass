@@ -22,6 +22,8 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as CollegesIndexRouteImport } from './routes/colleges.index'
+import { Route as CollegesCollegeRouteImport } from './routes/colleges.$college'
 import { Route as CompaniesIndexRouteImport } from './routes/companies.index'
 import { Route as CompaniesCompanyRouteImport } from './routes/companies.$company'
 import { Route as EmbedJobsRouteImport } from './routes/embed.jobs'
@@ -99,6 +101,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CollegesIndexRoute = CollegesIndexRouteImport.update({
+  id: '/colleges/',
+  path: '/colleges/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollegesCollegeRoute = CollegesCollegeRouteImport.update({
+  id: '/colleges/$college',
+  path: '/colleges/$college',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompaniesIndexRoute = CompaniesIndexRouteImport.update({
   id: '/companies/',
   path: '/companies/',
@@ -169,11 +181,13 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/colleges/$college': typeof CollegesCollegeRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/embed/jobs': typeof EmbedJobsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/tools/resume-checker': typeof ToolsResumeCheckerRoute
+  '/colleges/': typeof CollegesIndexRoute
   '/companies/': typeof CompaniesIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/jobs/': typeof JobsIndexRoute
@@ -195,11 +209,13 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/colleges/$college': typeof CollegesCollegeRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/embed/jobs': typeof EmbedJobsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/tools/resume-checker': typeof ToolsResumeCheckerRoute
+  '/colleges': typeof CollegesIndexRoute
   '/companies': typeof CompaniesIndexRoute
   '/guides': typeof GuidesIndexRoute
   '/jobs': typeof JobsIndexRoute
@@ -222,11 +238,13 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/colleges/$college': typeof CollegesCollegeRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/embed/jobs': typeof EmbedJobsRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/jobs/$jobSlug': typeof JobsJobSlugRoute
   '/tools/resume-checker': typeof ToolsResumeCheckerRoute
+  '/colleges/': typeof CollegesIndexRoute
   '/companies/': typeof CompaniesIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/jobs/': typeof JobsIndexRoute
@@ -250,11 +268,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
+    | '/colleges/$college'
     | '/companies/$company'
     | '/embed/jobs'
     | '/guides/$slug'
     | '/jobs/$jobSlug'
     | '/tools/resume-checker'
+    | '/colleges/'
     | '/companies/'
     | '/guides/'
     | '/jobs/'
@@ -276,11 +296,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
+    | '/colleges/$college'
     | '/companies/$company'
     | '/embed/jobs'
     | '/guides/$slug'
     | '/jobs/$jobSlug'
     | '/tools/resume-checker'
+    | '/colleges'
     | '/companies'
     | '/guides'
     | '/jobs'
@@ -302,11 +324,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
+    | '/colleges/$college'
     | '/companies/$company'
     | '/embed/jobs'
     | '/guides/$slug'
     | '/jobs/$jobSlug'
     | '/tools/resume-checker'
+    | '/colleges/'
     | '/companies/'
     | '/guides/'
     | '/jobs/'
@@ -329,11 +353,13 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedJobsRoute: typeof SavedJobsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  CollegesCollegeRoute: typeof CollegesCollegeRoute
   CompaniesCompanyRoute: typeof CompaniesCompanyRoute
   EmbedJobsRoute: typeof EmbedJobsRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   JobsJobSlugRoute: typeof JobsJobSlugRoute
   ToolsResumeCheckerRoute: typeof ToolsResumeCheckerRoute
+  CollegesIndexRoute: typeof CollegesIndexRoute
   CompaniesIndexRoute: typeof CompaniesIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
   JobsIndexRoute: typeof JobsIndexRoute
@@ -435,6 +461,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/colleges/': {
+      id: '/colleges/'
+      path: '/colleges'
+      fullPath: '/colleges/'
+      preLoaderRoute: typeof CollegesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/colleges/$college': {
+      id: '/colleges/$college'
+      path: '/colleges/$college'
+      fullPath: '/colleges/$college'
+      preLoaderRoute: typeof CollegesCollegeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/companies/': {
       id: '/companies/'
       path: '/companies'
@@ -529,11 +569,13 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SavedJobsRoute: SavedJobsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  CollegesCollegeRoute: CollegesCollegeRoute,
   CompaniesCompanyRoute: CompaniesCompanyRoute,
   EmbedJobsRoute: EmbedJobsRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   JobsJobSlugRoute: JobsJobSlugRoute,
   ToolsResumeCheckerRoute: ToolsResumeCheckerRoute,
+  CollegesIndexRoute: CollegesIndexRoute,
   CompaniesIndexRoute: CompaniesIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
   JobsIndexRoute: JobsIndexRoute,

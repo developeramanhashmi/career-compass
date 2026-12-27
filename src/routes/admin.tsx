@@ -20,6 +20,7 @@ import {
   BarChart3,
   MessageCircle,
   GraduationCap,
+  School,
   Instagram,
   Linkedin,
   Globe,
@@ -70,6 +71,10 @@ const InstagramPostPanel = lazy(() =>
 );
 const AmbassadorsPanel = lazy(() =>
   import("@/components/admin/AmbassadorsPanel").then((m) => ({ default: m.AmbassadorsPanel })),
+);
+
+const CollegesPanel = lazy(() =>
+  import("@/components/admin/CollegesPanel").then((m) => ({ default: m.CollegesPanel })),
 );
 
 const TabFallback = () => (
@@ -386,6 +391,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               { v: "linkedin", label: "LinkedIn", icon: Linkedin },
               { v: "instagram", label: "Instagram", icon: Instagram },
               { v: "ambassadors", label: "Ambassadors", icon: GraduationCap },
+              { v: "colleges", label: "Colleges", icon: School },
             ].map(({ v, label, icon: Icon }) => (
               <TabsTrigger
                 key={v}
@@ -452,6 +458,12 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         <TabsContent value="ambassadors" className="mt-4">
           <Suspense fallback={<TabFallback />}>
             <AmbassadorsPanel />
+          </Suspense>
+        </TabsContent>
+
+        <TabsContent value="colleges" className="mt-4">
+          <Suspense fallback={<TabFallback />}>
+            <CollegesPanel />
           </Suspense>
         </TabsContent>
       </Tabs>

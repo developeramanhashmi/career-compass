@@ -223,8 +223,37 @@ export function fetchFeaturedIds(): Promise<Set<string>> {
   return data;
 }
 
+/** An approved college page (public fields only; contact details stay admin-only). */
+export interface CollegePage {
+  slug: string;
+  name: string;
+  city: string;
+  website: string | null;
+  approved_at: string | null;
+}
+
+let collegesCache: { at: number; data: Promise<CollegePage[]> } | null = null;
+
+/** Approved college pages. Any error (e.g. before the phase15 SQL is run) means "none yet". */
+export function fetchCollegePages(): Promise<CollegePage[]> {
+  if (!isLiveDataEnabled()) return Promise.resolve([]);
+  if (collegesCache && Date.now() - collegesCache.at < CACHE_MS) return collegesCache.data;
+  const data = (async () => {
+    try {
+      const { data: rows, error } = await db().rpc("list_college_pages");
+      if (error) return [];
+      return (rows as CollegePage[] | null) ?? [];
+    } catch {
+      return [];
+    }
+  })();
+  collegesCache = { at: Date.now(), data };
+  return data;
+}
+
 /** Called after admin edits so public pages show fresh data immediately. */
 export function clearLiveCache() {
+  collegesCache = null;
   jobsCache = null;
   companiesCache = null;
   featuredCache = null;
