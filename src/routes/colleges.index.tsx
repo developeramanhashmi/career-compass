@@ -4,6 +4,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Button } from "@/components/ui/button";
 import { SITE_URL } from "@/lib/job-seo";
 import { fetchCollegePages } from "@/services/liveData";
+import { CollegePageRequest } from "@/components/colleges/CollegePageRequest";
 
 const PATH = "/colleges";
 
@@ -53,8 +54,8 @@ function CollegesIndex() {
         description="Every partner college gets its own free page with fresher jobs and internships near its campus, updated daily."
       >
         <Button asChild className="mt-5 rounded-full bg-white text-foreground hover:bg-white/90">
-          <a href="/for-colleges#college-page">
-            Add your college free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <a href="#college-page">
+            Request your college page <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </Button>
       </PageHero>
@@ -69,7 +70,7 @@ function CollegesIndex() {
               Placement officers, faculty and students can ask for a free page for their college.
             </p>
             <Button asChild className="mt-4 rounded-full">
-              <a href="/for-colleges#college-page">Ask for your college page</a>
+              <a href="#college-page">Request your college page</a>
             </Button>
           </div>
         ) : (
@@ -119,6 +120,8 @@ function CollegesIndex() {
             ))}
           </div>
         )}
+
+        <CollegePageRequest className="mt-10" />
       </div>
     </div>
   );

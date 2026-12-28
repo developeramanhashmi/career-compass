@@ -5,8 +5,6 @@ import {
   BadgeCheck,
   Briefcase,
   Building2,
-  Code2,
-  ExternalLink,
   FileText,
   GraduationCap,
   MapPin,
@@ -14,21 +12,14 @@ import {
   Share2,
   Sparkles,
 } from "lucide-react";
+import { toast } from "sonner";
 import { PageHero } from "@/components/layout/PageHero";
 import { CollegeJobTile } from "@/components/colleges/CollegeJobTile";
-import { CollegeShareTemplates } from "@/components/colleges/CollegeShareTemplates";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SITE_URL, jobPath } from "@/lib/job-seo";
-import { landingPath } from "@/lib/landing-pages";
-import {
-  collegeCityPage,
-  collegePath,
-  collegeRef,
-  isEntryLevel,
-  isInternship,
-} from "@/lib/colleges";
-import { fetchCollegePages, type CollegePage } from "@/services/liveData";
+import { collegePath, collegeRef } from "@/lib/colleges";
+import { fetchCollegePages } from "@/services/liveData";
+import { collegeStats } from "@/lib/collegeStats";
 import { listVisibleJobs } from "@/services/jobService";
 import type { Job } from "@/types";
 
@@ -36,39 +27,9 @@ const JobDetailsModal = lazy(() =>
   import("@/components/jobs/JobDetailsModal").then((m) => ({ default: m.JobDetailsModal })),
 );
 
-const SHOW = 12;
-const SHOW_INDIA = 8;
-
-interface CollegeData {
-  college: CollegePage;
-  cityLabel: string;
-  cityPath: string | null;
-  near: Job[];
-  nearTotal: number;
-  india: Job[];
-  entryTotal: number;
-  internships: number;
-  companies: number;
-  updatedOn: string;
-}
-
-/** Newest first, at most `per` jobs from one company so the list stays varied. */
-function pick(jobs: Job[], n: number, per = 2) {
-  const out: Job[] = [];
-  const seen = new Map<string, number>();
-  for (const j of jobs) {
-    const c = seen.get(j.companyId) ?? 0;
-    if (c >= per) continue;
-    seen.set(j.companyId, c + 1);
-    out.push(j);
-    if (out.length >= n) break;
-  }
-  return out;
-}
-
 export const Route = createFileRoute("/colleges/$college")({
   staticData: { sitemap: false },
-  loader: async ({ params }): Promise<CollegeData> => {
+  loader: async ({ params }) => {
     const slug = params.college.toLowerCase();
     const [colleges, all] = await Promise.all([
       fetchCollegePages(),
@@ -78,37 +39,7 @@ export const Route = createFileRoute("/colleges/$college")({
     // Not approved yet (or unknown): send students to the fresher jobs page instead.
     if (!college) throw redirect({ to: "/jobs/role/$role", params: { role: "fresher" } });
 
-    const entry = all
-      .filter(isEntryLevel)
-      .sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
-    const cityPage = collegeCityPage(college.city);
-    const cityText = college.city.toLowerCase();
-    const isNear = (j: Job) =>
-      cityPage ? cityPage.match(j) : j.location.toLowerCase().includes(cityText);
-    const nearAll = entry.filter(isNear);
-    const near = pick(nearAll, SHOW);
-    const nearIds = new Set(near.map((j) => j.id));
-    const india = pick(
-      entry.filter((j) => !nearIds.has(j.id) && !isNear(j)),
-      SHOW_INDIA,
-    );
-    return {
-      college,
-      cityLabel: cityPage?.label ?? college.city,
-      cityPath: cityPage ? landingPath(cityPage) : null,
-      near,
-      nearTotal: nearAll.length,
-      india,
-      entryTotal: entry.length,
-      internships: entry.filter(isInternship).length,
-      companies: new Set(entry.map((j) => j.companyId)).size,
-      updatedOn: new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Asia/Kolkata",
-      }),
-    };
+    return collegeStats(college, all);
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "College page — JobsScope" }] };
@@ -250,7 +181,6 @@ function CollegePageView() {
   const [activeJob, setActiveJob] = useState<Job | null>(null);
   const nf = (n: number) => n.toLocaleString("en-IN");
   const link = `${SITE_URL}${collegePath(c.slug)}?ref=${collegeRef(c.slug)}`;
-  const widgetLink = `${SITE_URL}/for-colleges?college=${c.slug}`;
 
   const stats = [
     d.nearTotal > 0 && { icon: MapPin, value: d.nearTotal, label: `in ${d.cityLabel}` },
@@ -318,12 +248,7 @@ function CollegePageView() {
           >
             <FileText className="h-4 w-4" aria-hidden="true" /> Match jobs to my resume
           </Link>
-          <a
-            href="#share"
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15"
-          >
-            <Share2 className="h-4 w-4" aria-hidden="true" /> Share with batchmates
-          </a>
+          <ShareButton title={`${c.name}: fresher jobs & internships`} url={link} />
         </div>
       </PageHero>
 
@@ -371,86 +296,46 @@ function CollegePageView() {
           </section>
         )}
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <CollegeShareTemplates
-            name={c.name}
-            city={d.cityLabel}
-            link={link}
-            widgetLink={widgetLink}
-            nearTotal={d.nearTotal}
-            entryTotal={d.entryTotal}
-            internships={d.internships}
-          />
+        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+          <Link
+            to="/campus-ambassador"
+            className="border-gradient group flex items-center gap-3 rounded-2xl p-4"
+          >
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+              <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-foreground">
+                Be the JobsScope ambassador here
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                Certificate, LinkedIn recommendation and monthly rewards
+              </span>
+            </span>
+            <ArrowRight
+              className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
 
-          <div className="grid content-start gap-3">
-            <Link
-              to="/campus-ambassador"
-              className="border-gradient group flex items-center gap-3 rounded-2xl p-4"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+          <Link
+            to="/tools/resume-checker"
+            className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[oklch(0.42_0.16_268)] to-[oklch(0.5_0.13_200)] p-4 text-white shadow-card"
+          >
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold">Free ATS resume check</span>
+              <span className="block text-xs text-white/80">
+                Score + jobs that match your skills. Your resume stays on your phone.
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-foreground">
-                  Be the JobsScope ambassador here
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  Certificate, LinkedIn recommendation and monthly rewards
-                </span>
-              </span>
-              <ArrowRight
-                className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-
-            <Link
-              to="/tools/resume-checker"
-              className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[oklch(0.42_0.16_268)] to-[oklch(0.5_0.13_200)] p-4 text-white shadow-card"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15">
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold">Free ATS resume check</span>
-                <span className="block text-xs text-white/80">
-                  Score + jobs that match your skills. Your resume stays on your phone.
-                </span>
-              </span>
-              <ArrowRight
-                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-
-            <div className="rounded-2xl border border-border bg-muted/30 p-4">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
-                <Code2 className="h-4 w-4 text-primary" aria-hidden="true" />
-                For the placement cell
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Add this live jobs list to the college website for free. It updates itself every
-                day.
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Button asChild size="sm" className="h-8 rounded-full">
-                  <a href={`/for-colleges?college=${c.slug}`}>
-                    Get the widget code <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </Button>
-                {c.website && (
-                  <a
-                    href={c.website}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-                  >
-                    College website <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
+            </span>
+            <ArrowRight
+              className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
         </div>
       </div>
 
@@ -464,5 +349,30 @@ function CollegePageView() {
         </Suspense>
       )}
     </div>
+  );
+}
+
+/** Opens the phone's share sheet; on laptops it copies the link instead. */
+function ShareButton({ title, url }: { title: string; url: string }) {
+  const share = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied. Share it with your batchmates.");
+    } catch {
+      /* closed the share sheet */
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={() => void share()}
+      className="inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15"
+    >
+      <Share2 className="h-4 w-4" aria-hidden="true" /> Share with batchmates
+    </button>
   );
 }

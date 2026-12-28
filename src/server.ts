@@ -57,11 +57,12 @@ function withEdgeCache(request: Request, response: Response): Response {
   if (response.headers.has("set-cookie")) return response;
   if (!CACHEABLE_TYPES.test(response.headers.get("content-type") ?? "")) return response;
   const headers = new Headers(response.headers);
-  // Browsers always re-check; the CDN serves a cached copy for 5 minutes and
-  // refreshes it in the background for up to a day, so pages open instantly.
+  // Browsers always re-check; the CDN serves a cached copy for 10 minutes and
+  // refreshes it in the background for up to a week, so pages open instantly
+  // even when nobody has visited them for a while.
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  headers.set("CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
-  headers.set("Vercel-CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+  headers.set("CDN-Cache-Control", "public, s-maxage=600, stale-while-revalidate=604800");
+  headers.set("Vercel-CDN-Cache-Control", "public, s-maxage=600, stale-while-revalidate=604800");
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

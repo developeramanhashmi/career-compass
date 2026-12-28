@@ -1,12 +1,14 @@
-import { useDeferredValue, useMemo, useState, type FormEvent } from "react";
+import { lazy, Suspense, useDeferredValue, useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Check,
+  Code2,
   Copy,
   ExternalLink,
   Loader2,
   Mail,
+  MessageSquareText,
   Plus,
   RefreshCw,
   School,
@@ -29,6 +31,18 @@ import {
   type AdminCollege,
 } from "@/services/colleges";
 import { clearLiveCache } from "@/services/liveData";
+import { listVisibleJobs } from "@/services/jobService";
+import { collegeStats } from "@/lib/collegeStats";
+import { collegeRef } from "@/lib/colleges";
+
+const CollegeShareTemplates = lazy(() =>
+  import("@/components/colleges/CollegeShareTemplates").then((m) => ({
+    default: m.CollegeShareTemplates,
+  })),
+);
+const WidgetBuilder = lazy(() =>
+  import("@/components/admin/WidgetBuilder").then((m) => ({ default: m.WidgetBuilder })),
+);
 
 const RANGES = [
   { days: 7, label: "7 days" },
@@ -57,8 +71,7 @@ function liveMessage(c: AdminCollege) {
     "",
     "Is page par aapke students ko roz nayi fresher jobs aur internships milengi, seedha company career pages se. Bilkul free.",
     "",
-    "Ise student groups me share karein, aur placement page par free jobs widget lagane ke liye:",
-    `${SITE}/for-colleges?college=${c.slug}`,
+    "Ise student groups me share karein. Placement page par free jobs widget lagana ho to bataiye, hum code bhej denge.",
     "",
     "— Team JobsScope",
   ].join("\n");
@@ -170,6 +183,8 @@ function AddCollege({ onAdded }: { onAdded: () => void }) {
 function Row({ c, onChanged }: { c: AdminCollege; onChanged: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [tool, setTool] = useState<"templates" | "widget" | null>(null);
+  const toggle = (t: "templates" | "widget") => setTool((v) => (v === t ? null : t));
   const act = async (key: string, fn: () => Promise<void>, ok: string) => {
     setBusy(key);
     try {
@@ -331,6 +346,22 @@ function Row({ c, onChanged }: { c: AdminCollege; onChanged: () => void }) {
                 <ExternalLink className="h-3.5 w-3.5" /> Open
               </a>
             </Button>
+            <Button
+              size="sm"
+              variant={tool === "templates" ? "default" : "outline"}
+              className="h-8 rounded-full px-3"
+              onClick={() => toggle("templates")}
+            >
+              <MessageSquareText className="h-3.5 w-3.5" /> Templates
+            </Button>
+            <Button
+              size="sm"
+              variant={tool === "widget" ? "default" : "outline"}
+              className="h-8 rounded-full px-3"
+              onClick={() => toggle("widget")}
+            >
+              <Code2 className="h-3.5 w-3.5" /> Widget code
+            </Button>
           </>
         )}
         <Button
@@ -347,6 +378,20 @@ function Row({ c, onChanged }: { c: AdminCollege; onChanged: () => void }) {
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
       </div>
+
+      {tool && c.status === "approved" && (
+        <div className="mt-3 min-w-0">
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-6">
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              </div>
+            }
+          >
+            {tool === "templates" ? <Templates c={c} /> : <WidgetBuilder college={c.slug} />}
+          </Suspense>
+        </div>
+      )}
     </li>
   );
 }
@@ -520,5 +565,34 @@ export function CollegesPanel() {
         </section>
       </div>
     </div>
+  );
+}
+
+/** Ready messages for one college, with today's live job counts. */
+function Templates({ c }: { c: AdminCollege }) {
+  const { data: jobs, isLoading } = useQuery({
+    queryKey: ["visible-jobs-lite"],
+    queryFn: listVisibleJobs,
+    staleTime: 5 * 60_000,
+  });
+  if (isLoading || !jobs)
+    return (
+      <div className="flex justify-center py-6">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  const d = collegeStats(
+    { slug: c.slug, name: c.name, city: c.city, website: c.website, approved_at: c.approved_at },
+    jobs,
+  );
+  return (
+    <CollegeShareTemplates
+      name={c.name}
+      city={d.cityLabel}
+      link={`${pageUrl(c.slug)}?ref=${collegeRef(c.slug)}`}
+      nearTotal={d.nearTotal}
+      entryTotal={d.entryTotal}
+      internships={d.internships}
+    />
   );
 }

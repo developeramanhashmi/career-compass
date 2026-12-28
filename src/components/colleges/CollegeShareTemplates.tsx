@@ -9,8 +9,6 @@ interface Props {
   city: string;
   /** Page link with ?ref= so visits count for this college. */
   link: string;
-  /** /for-colleges link with this college filled in. */
-  widgetLink: string;
   nearTotal: number;
   entryTotal: number;
   internships: number;
@@ -61,8 +59,7 @@ function build(k: Key, p: Props) {
         "",
         `Right now it lists ${near}${nf(p.entryTotal)} fresher roles across India and ${nf(p.internships)} internships. Students apply directly on the company's own website; there is no fee and no sign-up.`,
         "",
-        "You can also add a free, auto-updating jobs list to the college website (one line of code):",
-        p.widgetLink,
+        "We can also send you a free, auto-updating jobs list for the college website (one line of code). Just reply to this email.",
         "",
         "It would help if this could be shared with final-year and pre-final-year students.",
         "",
@@ -119,10 +116,10 @@ export function CollegeShareTemplates(p: Props) {
           className="flex items-center gap-2 text-base font-bold text-foreground sm:text-lg"
         >
           <MessageSquareText className="h-4 w-4 text-primary" aria-hidden="true" />
-          Share this page with your college
+          Messages for this college
         </h2>
         <p className="text-xs text-muted-foreground sm:text-sm">
-          Ready messages with live job counts. Copy, or send in one tap.
+          Ready messages with today's job counts. Copy, or send in one tap.
         </p>
       </div>
 
