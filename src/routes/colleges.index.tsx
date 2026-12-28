@@ -59,7 +59,7 @@ function CollegesIndex() {
         </Button>
       </PageHero>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {cities.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border bg-card p-8 text-center">
             <p className="text-base font-bold text-foreground">
@@ -79,7 +79,7 @@ function CollegesIndex() {
                 <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-muted-foreground">
                   <MapPin className="h-4 w-4 text-primary" aria-hidden="true" /> {city}
                 </h2>
-                <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {byCity.get(city)!.map((c) => (
                     <li key={c.slug}>
                       <Link
@@ -87,8 +87,17 @@ function CollegesIndex() {
                         params={{ college: c.slug }}
                         className="border-gradient group flex items-center gap-3 rounded-2xl p-3.5"
                       >
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                          <School className="h-5 w-5" aria-hidden="true" />
+                        <span
+                          aria-hidden="true"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[oklch(0.42_0.16_268)] to-[oklch(0.5_0.13_200)] text-xs font-black text-white"
+                        >
+                          {c.name
+                            .split(/\s+/)
+                            .filter((w) => w && !/^(of|and|the|for|&)$/i.test(w))
+                            .slice(0, 3)
+                            .map((w) => w[0])
+                            .join("")
+                            .toUpperCase()}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-bold text-foreground">

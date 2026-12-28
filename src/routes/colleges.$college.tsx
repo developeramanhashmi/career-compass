@@ -4,20 +4,30 @@ import {
   ArrowRight,
   BadgeCheck,
   Briefcase,
+  Building2,
   Code2,
   ExternalLink,
   FileText,
   GraduationCap,
   MapPin,
   School,
+  Share2,
   Sparkles,
 } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
-import { JobCard } from "@/components/jobs/JobCard";
+import { CollegeJobTile } from "@/components/colleges/CollegeJobTile";
+import { CollegeShareTemplates } from "@/components/colleges/CollegeShareTemplates";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SITE_URL, jobPath } from "@/lib/job-seo";
 import { landingPath } from "@/lib/landing-pages";
-import { collegeCityPage, collegePath, isEntryLevel, isInternship } from "@/lib/colleges";
+import {
+  collegeCityPage,
+  collegePath,
+  collegeRef,
+  isEntryLevel,
+  isInternship,
+} from "@/lib/colleges";
 import { fetchCollegePages, type CollegePage } from "@/services/liveData";
 import { listVisibleJobs } from "@/services/jobService";
 import type { Job } from "@/types";
@@ -27,6 +37,7 @@ const JobDetailsModal = lazy(() =>
 );
 
 const SHOW = 12;
+const SHOW_INDIA = 8;
 
 interface CollegeData {
   college: CollegePage;
@@ -79,7 +90,7 @@ export const Route = createFileRoute("/colleges/$college")({
     const nearIds = new Set(near.map((j) => j.id));
     const india = pick(
       entry.filter((j) => !nearIds.has(j.id) && !isNear(j)),
-      SHOW,
+      SHOW_INDIA,
     );
     return {
       college,
@@ -156,14 +167,76 @@ export const Route = createFileRoute("/colleges/$college")({
   component: CollegePageView,
 });
 
+const MOBILE_SHOW = 6;
+
+/** 4 per row on laptops. On phones only the first 6 show until "Show more" (all stay in the HTML for Google). */
 function JobGrid({ jobs, onOpen }: { jobs: Job[]; onOpen: (j: Job) => void }) {
+  const [all, setAll] = useState(false);
+  const hidden = jobs.length - MOBILE_SHOW;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {jobs.map((job) => (
-        <JobCard key={job.id} job={job} onViewDetails={onOpen} />
-      ))}
+    <>
+      <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+        {jobs.map((job, i) => (
+          <div key={job.id} className={cn("min-w-0", !all && i >= MOBILE_SHOW && "max-sm:hidden")}>
+            <CollegeJobTile job={job} onOpen={onOpen} />
+          </div>
+        ))}
+      </div>
+      {!all && hidden > 0 && (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="mt-3 w-full rounded-full border border-border bg-card py-2.5 text-sm font-semibold text-foreground sm:hidden"
+        >
+          Show {hidden} more
+        </button>
+      )}
+    </>
+  );
+}
+
+function SectionHead({
+  id,
+  title,
+  sub,
+  href,
+  count,
+}: {
+  id: string;
+  title: string;
+  sub: string;
+  href?: string | undefined;
+  count?: number | undefined;
+}) {
+  return (
+    <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <div className="min-w-0">
+        <h2 id={id} className="text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
+          {title}
+        </h2>
+        <p className="text-xs text-muted-foreground sm:text-sm">{sub}</p>
+      </div>
+      {href && count !== undefined && (
+        <a
+          href={href}
+          className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/15"
+        >
+          See all {count.toLocaleString("en-IN")}{" "}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      )}
     </div>
   );
+}
+
+function initials(name: string) {
+  const words = name
+    .replace(/[^A-Za-z0-9 ]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w && !/^(of|and|the|for|&)$/i.test(w));
+  return (words.length > 1 ? words.slice(0, 3).map((w) => w[0]) : [name.slice(0, 2)])
+    .join("")
+    .toUpperCase();
 }
 
 function CollegePageView() {
@@ -171,47 +244,86 @@ function CollegePageView() {
   const c = d.college;
   const [activeJob, setActiveJob] = useState<Job | null>(null);
   const nf = (n: number) => n.toLocaleString("en-IN");
+  const link = `${SITE_URL}${collegePath(c.slug)}?ref=${collegeRef(c.slug)}`;
+  const widgetLink = `${SITE_URL}/for-colleges?college=${c.slug}`;
+
+  const stats = [
+    d.nearTotal > 0 && { icon: MapPin, value: d.nearTotal, label: `in ${d.cityLabel}` },
+    { icon: Briefcase, value: d.entryTotal, label: "fresher jobs" },
+    { icon: GraduationCap, value: d.internships, label: "internships" },
+    { icon: Building2, value: d.companies, label: "companies" },
+  ].filter(Boolean) as { icon: typeof MapPin; value: number; label: string }[];
 
   return (
     <div>
       <PageHero
+        innerClassName="pb-8 sm:pb-10"
         eyebrow={
           <>
             <School className="h-3.5 w-3.5 text-[oklch(0.82_0.12_188)]" aria-hidden="true" />
-            College job board · Updated daily
+            College job board · Updated {d.updatedOn}
           </>
         }
         title={
-          <>
-            Jobs & internships for{" "}
-            <span className="bg-gradient-to-r from-[oklch(0.85_0.12_190)] to-[oklch(0.82_0.12_290)] bg-clip-text text-transparent">
-              {c.name}
-            </span>{" "}
-            students
-          </>
-        }
-        description={`Fresher jobs and internships from real company career pages, picked for students in ${d.cityLabel}. Free, no sign-up: you apply on the company's own site.`}
-      >
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-          {d.nearTotal > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 font-semibold text-white">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              {nf(d.nearTotal)} in {d.cityLabel}
+          <span className="flex items-start gap-3 sm:gap-4">
+            <span
+              aria-hidden="true"
+              className="mt-1 grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-white to-white/70 text-base font-black text-[oklch(0.3_0.12_268)] shadow-lg ring-1 ring-white/40 sm:h-14 sm:w-14 sm:text-lg"
+            >
+              {initials(c.name)}
             </span>
+            <span className="min-w-0">
+              <span className="block bg-gradient-to-r from-white via-[oklch(0.9_0.08_200)] to-[oklch(0.85_0.1_290)] bg-clip-text text-transparent">
+                {c.name}
+              </span>
+              <span className="mt-1 block text-base font-semibold tracking-normal text-white/70 sm:text-lg">
+                Fresher jobs & internships · {c.city}
+              </span>
+            </span>
+          </span>
+        }
+        description="Real openings from official company career pages, picked for students. Free, no sign-up: you apply on the company's own site."
+      >
+        <div
+          className={cn(
+            "mt-5 grid gap-2 sm:max-w-3xl sm:grid-cols-4",
+            stats.length === 3 ? "grid-cols-3" : "grid-cols-2",
           )}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 font-semibold text-white">
-            <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-            {nf(d.entryTotal)} fresher roles in India
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 font-semibold text-white">
-            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-            {nf(d.internships)} internships
-          </span>
+        >
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="min-w-0 rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-2.5 backdrop-blur"
+            >
+              <p className="flex items-center gap-1.5 text-xl font-extrabold tabular-nums text-white sm:text-2xl">
+                <s.icon
+                  className="h-4 w-4 shrink-0 text-[oklch(0.82_0.12_188)]"
+                  aria-hidden="true"
+                />
+                {nf(s.value)}
+              </p>
+              <p className="truncate text-[11px] text-white/65 sm:text-xs">{s.label}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link
+            to="/tools/resume-checker"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-[oklch(0.28_0.1_268)] shadow-lg transition-transform hover:-translate-y-0.5"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" /> Match jobs to my resume
+          </Link>
+          <a
+            href="#share"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15"
+          >
+            <Share2 className="h-4 w-4" aria-hidden="true" /> Share with batchmates
+          </a>
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-5 text-xs text-muted-foreground">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mb-5 truncate text-xs text-muted-foreground">
           <Link to="/" className="hover:text-foreground">
             Home
           </Link>
@@ -223,68 +335,18 @@ function CollegePageView() {
           <span className="text-foreground">{c.name}</span>
         </nav>
 
-        <div className="mb-8 grid gap-3 sm:grid-cols-2">
-          <Link
-            to="/tools/resume-checker"
-            className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[oklch(0.42_0.16_268)] to-[oklch(0.5_0.13_200)] p-4 text-white shadow-card"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15">
-              <FileText className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-sm font-bold">
-                Find jobs from your resume
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span className="block text-xs text-white/80">
-                Free ATS score + jobs that match your skills
-              </span>
-            </span>
-            <ArrowRight
-              className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
-          <Link
-            to="/campus-ambassador"
-            className="border-gradient group flex items-center gap-3 rounded-2xl p-4"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-              <BadgeCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-foreground">
-                Be the JobsScope ambassador at {c.name}
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                Certificate, LinkedIn recommendation and monthly rewards
-              </span>
-            </span>
-            <ArrowRight
-              className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
-
         <section aria-labelledby="near">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-            <h2 id="near" className="text-lg font-bold text-foreground sm:text-xl">
-              Fresher jobs & internships in {d.cityLabel}
-            </h2>
-            {d.cityPath && d.nearTotal > d.near.length && (
-              <a
-                href={`${d.cityPath}/fresher`}
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              >
-                See all {nf(d.nearTotal)} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
-          </div>
+          <SectionHead
+            id="near"
+            title={`Near campus: ${d.cityLabel}`}
+            sub="Newest fresher jobs and internships, at most two per company"
+            href={d.cityPath ? `${d.cityPath}/fresher` : undefined}
+            count={d.cityPath && d.nearTotal > d.near.length ? d.nearTotal : undefined}
+          />
           {d.near.length ? (
             <JobGrid jobs={d.near} onOpen={setActiveJob} />
           ) : (
-            <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
+            <p className="rounded-2xl border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
               No fresher roles in {d.cityLabel} right now. New jobs arrive every day; see the roles
               across India below.
             </p>
@@ -292,51 +354,99 @@ function CollegePageView() {
         </section>
 
         {d.india.length > 0 && (
-          <section aria-labelledby="india" className="mt-10">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-              <h2 id="india" className="text-lg font-bold text-foreground sm:text-xl">
-                More fresher jobs across India & remote
-              </h2>
-              <a
-                href="/jobs/role/fresher"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              >
-                See all {nf(d.entryTotal)} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
+          <section aria-labelledby="india" className="mt-9">
+            <SectionHead
+              id="india"
+              title="Across India & remote"
+              sub="Open to freshers from any city"
+              href="/jobs/role/fresher"
+              count={d.entryTotal}
+            />
             <JobGrid jobs={d.india} onOpen={setActiveJob} />
           </section>
         )}
 
-        <section className="mt-10 grid gap-4 rounded-3xl border border-border bg-muted/30 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
-              <Code2 className="h-4 w-4 text-primary" aria-hidden="true" />
-              For the placement cell at {c.name}
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Add this live list of fresher jobs to your college website for free. It updates itself
-              every day. As of {d.updatedOn}, {nf(d.companies)} companies have fresher roles open.
-            </p>
+        <div className="mt-10 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <CollegeShareTemplates
+            name={c.name}
+            city={d.cityLabel}
+            link={link}
+            widgetLink={widgetLink}
+            nearTotal={d.nearTotal}
+            entryTotal={d.entryTotal}
+            internships={d.internships}
+          />
+
+          <div className="grid content-start gap-3">
+            <Link
+              to="/campus-ambassador"
+              className="border-gradient group flex items-center gap-3 rounded-2xl p-4"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-foreground">
+                  Be the JobsScope ambassador here
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  Certificate, LinkedIn recommendation and monthly rewards
+                </span>
+              </span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+
+            <Link
+              to="/tools/resume-checker"
+              className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[oklch(0.42_0.16_268)] to-[oklch(0.5_0.13_200)] p-4 text-white shadow-card"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">Free ATS resume check</span>
+                <span className="block text-xs text-white/80">
+                  Score + jobs that match your skills. Your resume stays on your phone.
+                </span>
+              </span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+
+            <div className="rounded-2xl border border-border bg-muted/30 p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
+                <Code2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                For the placement cell
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Add this live jobs list to the college website for free. It updates itself every
+                day.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button asChild size="sm" className="h-8 rounded-full">
+                  <a href={`/for-colleges?college=${c.slug}`}>
+                    Get the widget code <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </Button>
+                {c.website && (
+                  <a
+                    href={c.website}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    College website <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="flex flex-col gap-2 sm:items-end">
-            <Button asChild className="rounded-full">
-              <a href={`/for-colleges?college=${c.slug}`}>
-                Get the widget code <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </Button>
-            {c.website && (
-              <a
-                href={c.website}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-              >
-                College website <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            )}
-          </div>
-        </section>
+        </div>
       </div>
 
       {activeJob && (
