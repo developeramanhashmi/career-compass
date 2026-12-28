@@ -234,9 +234,14 @@ function initials(name: string) {
     .replace(/[^A-Za-z0-9 ]/g, " ")
     .split(/\s+/)
     .filter((w) => w && !/^(of|and|the|for|&)$/i.test(w));
-  return (words.length > 1 ? words.slice(0, 3).map((w) => w[0]) : [name.slice(0, 2)])
-    .join("")
-    .toUpperCase();
+  if (words.length > 1)
+    return words
+      .slice(0, 3)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase();
+  const one = words[0] ?? name;
+  return (one.length <= 4 ? one : one.slice(0, 2)).toUpperCase();
 }
 
 function CollegePageView() {
@@ -268,7 +273,7 @@ function CollegePageView() {
           <span className="flex items-start gap-3 sm:gap-4">
             <span
               aria-hidden="true"
-              className="mt-1 grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-white to-white/70 text-base font-black text-[oklch(0.3_0.12_268)] shadow-lg ring-1 ring-white/40 sm:h-14 sm:w-14 sm:text-lg"
+              className="mt-1 grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-white to-white/70 text-base font-black text-[oklch(0.3_0.12_268)] shadow-lg ring-1 ring-white/40 sm:h-14 sm:w-14 sm:text-base"
             >
               {initials(c.name)}
             </span>

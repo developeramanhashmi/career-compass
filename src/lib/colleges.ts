@@ -13,11 +13,16 @@ export function collegeCityPage(city: string): LandingPage | undefined {
   return CITY_PAGES.find((p) => p.slug !== "remote" && p.match(probe));
 }
 
+/** Titles that are clearly not for freshers, even when a career page tags them wrongly. */
+const SENIOR_TITLE =
+  /\b(senior|sr\.?|lead|principal|staff|manager|head|director|architect|vp)\b|\b(engineer|developer|analyst|scientist|consultant)\s+(ii|iii|iv|[2-9])\b/i;
+
 /** Freshers, interns and up to 1 year of experience. */
 export const isEntryLevel = (j: Job) =>
-  j.experience === "Fresher" ||
-  j.experience === "0-1 years" ||
-  j.experience === "Internship" ||
-  j.jobType === "Internship";
+  (j.experience === "Fresher" ||
+    j.experience === "0-1 years" ||
+    j.experience === "Internship" ||
+    j.jobType === "Internship") &&
+  !SENIOR_TITLE.test(j.title);
 
 export const isInternship = (j: Job) => j.experience === "Internship" || j.jobType === "Internship";
