@@ -7,8 +7,9 @@
 //
 // Who can start it:
 //   * a signed-in JobsScope admin ("Crawl now" button in /admin) - any time
-//   * the daily schedule (or anyone else) - only if there was no crawl in
-//     the last 20 hours, so it can't be abused to hammer the boards.
+//   * the schedule (or anyone else) - boards: only companies not crawled in the
+//     last 20 hours, and at most one run per 45 minutes, so it can't be abused
+//     to hammer the boards. Daily run 06:00 IST + catch-ups 07:00 and 08:00 IST.
 //
 // After each run, new job pages are sent to IndexNow (Bing, Yandex and others)
 // so they are picked up quickly. That step can never fail the crawl.
@@ -28,6 +29,9 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const FRESH_DAYS = 30;
 const PUBLIC_COOLDOWN_HOURS = 20;
 const WORKDAY_COOLDOWN_HOURS = 0.75; // schedule runs it every hour
+/** Boards: catch-up runs (07:00 / 08:00 IST) may start 45 min after the last one,
+ *  and only read companies not crawled in the last PUBLIC_COOLDOWN_HOURS. */
+const BOARDS_CATCHUP_HOURS = 0.75;
 /** Supabase stops a function after 150 s (free plan); stay well below. */
 const TIME_BUDGET_MS = 120_000;
 const MAX_DESCRIPTION = 6000;
@@ -335,7 +339,7 @@ const SR_EXPERIENCE: Record<string, string> = {
 
 const SENIORITY_IN_TITLE = /\b(intern(ship)?|fresher|graduate|trainee|junior|jr\.?|senior|sr\.?|lead|manager|staff|principal|director|head|architect|vp)\b/i;
 
-async function readSmartRecruiters(board: string, now: number, known: Set<string>): Promise<BoardResult> {
+async function readSmartRecruiters(board: string, now: number, known: Set<string>, deadline: number): Promise<BoardResult> {
   const base = `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(board)}/postings`;
   const list: any[] = [];
   for (let offset = 0; offset < 1000; offset += 100) {
@@ -351,6 +355,7 @@ async function readSmartRecruiters(board: string, now: number, known: Set<string
   const toFetch = fresh.filter((j) => !known.has(`${board}:${j.id}`)).slice(0, SR_DETAIL_CAP);
   const details = new Map<string, any>();
   for (let i = 0; i < toFetch.length; i += 8) {
+    if (Date.now() > deadline - 20_000) break; // the rest next run
     await Promise.all(toFetch.slice(i, i + 8).map(async (j) => {
       try { details.set(String(j.id), await getJson(`${base}/${encodeURIComponent(String(j.id))}`)); } catch { /* next crawl */ }
     }));
@@ -694,7 +699,7 @@ Deno.serve(async (req) => {
   let body: { group?: string } = {};
   try { body = await req.json(); } catch { /* no body */ }
   const group: Group = body.group === "workday" ? "workday" : "boards";
-  const cooldownHours = group === "workday" ? WORKDAY_COOLDOWN_HOURS : PUBLIC_COOLDOWN_HOURS;
+  const cooldownHours = group === "workday" ? WORKDAY_COOLDOWN_HOURS : BOARDS_CATCHUP_HOURS;
 
   const { data: recent } = await db
     .from("crawl_runs")
@@ -713,7 +718,7 @@ Deno.serve(async (req) => {
 
   let companyQuery = db
     .from("companies")
-    .select("id, name, ats_provider, ats_board")
+    .select("id, name, ats_provider, ats_board, last_crawled_at")
     .eq("crawl_enabled", true)
     .eq("is_active", true)
     .not("ats_provider", "is", null)
@@ -723,6 +728,14 @@ Deno.serve(async (req) => {
   const { data: companies, error } = await companyQuery;
   if (error) return json({ error: "Could not load companies" }, 500);
 
+  // Scheduled board runs only read companies that are due (not crawled in the last
+  // 20 hours), so the 07:00 / 08:00 catch-ups finish whatever the 06:00 run couldn't.
+  const dueBefore = Date.now() - PUBLIC_COOLDOWN_HOURS * 3600_000;
+  const list = ((companies ?? []) as (CompanyRow & { last_crawled_at?: string | null })[]).filter(
+    (c) => admin || group === "workday" || !c.last_crawled_at || new Date(c.last_crawled_at).getTime() < dueBefore,
+  );
+  if (!list.length) return json({ skipped: true, reason: "All companies crawled recently" });
+
   const { data: run } = await db
     .from("crawl_runs")
     .insert({ trigger: admin ? "manual" : "schedule", crawl_group: group })
@@ -730,7 +743,6 @@ Deno.serve(async (req) => {
     .single();
 
   const now = Date.now();
-  const list = (companies ?? []) as CompanyRow[];
   const summary: CompanySummary[] = [];
   const deadline = Date.now() + TIME_BUDGET_MS;
   if (group === "workday") {
@@ -743,8 +755,10 @@ Deno.serve(async (req) => {
       if (result.error === "HTTP 429" || result.slowed) await sleep(8_000);
     }
   } else {
-    // 6 companies at a time keeps a crawl of ~90 companies well inside the time limit.
+    // 6 companies at a time. Stop starting new ones near the time limit; the longest-waiting
+    // companies come first, so the next run (catch-up schedule or "Crawl now") continues from there.
     for (let i = 0; i < list.length; i += 6) {
+      if (Date.now() > deadline - 25_000) break;
       summary.push(...(await Promise.all(list.slice(i, i + 6).map((c) => crawlCompany(db, c, now, deadline)))));
     }
   }

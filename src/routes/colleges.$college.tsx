@@ -22,6 +22,7 @@ import { fetchCollegePages } from "@/services/liveData";
 import { collegeStats } from "@/lib/collegeStats";
 import { listVisibleJobs } from "@/services/jobService";
 import type { Job } from "@/types";
+import { CollegeWidgetPromo } from "@/components/colleges/CollegeWidgetPromo";
 
 const JobDetailsModal = lazy(() =>
   import("@/components/jobs/JobDetailsModal").then((m) => ({ default: m.JobDetailsModal })),
@@ -337,6 +338,8 @@ function CollegePageView() {
             />
           </Link>
         </div>
+
+        <CollegeWidgetPromo variant="inline" className="mt-3" />
       </div>
 
       {activeJob && (

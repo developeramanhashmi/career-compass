@@ -29,6 +29,7 @@ import { BrowseLinks } from "@/components/seo/LandingView";
 import { landingCounts } from "@/lib/landing-pages";
 import { EXPERIENCE_CHOICES, findExperienceChoice, matchExperienceChoice } from "@/lib/experience";
 import type { Job, JobQuery } from "@/types";
+import { CollegeWidgetPromo } from "@/components/colleges/CollegeWidgetPromo";
 
 const JobDetailsModal = lazy(() =>
   import("@/components/jobs/JobDetailsModal").then((module) => ({
@@ -343,6 +344,8 @@ function JobsPage() {
             )}
           </section>
         </div>
+
+        <CollegeWidgetPromo variant="inline" className="mt-10" />
 
         <BrowseLinks counts={countsQuery.data} className="mt-12" />
 

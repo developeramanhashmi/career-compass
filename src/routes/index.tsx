@@ -61,6 +61,7 @@ const JobDetailsModal = lazy(() =>
 );
 
 import { findExperienceChoice } from "@/lib/experience";
+import { CollegeWidgetPromo } from "@/components/colleges/CollegeWidgetPromo";
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
@@ -1100,6 +1101,11 @@ function Home() {
           </p>
         </div>
       </section>
+
+      {/* ===================== FOR COLLEGES ===================== */}
+      <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
+        <CollegeWidgetPromo />
+      </div>
 
       {/* ===================== WHATSAPP + EMPLOYERS (compact) ===================== */}
       <section

@@ -19,7 +19,7 @@ export interface Guide {
   description: string;
   /** One short line for cards */
   summary: string;
-  category: "Resume" | "Job search" | "Internships" | "Safety";
+  category: "Resume" | "Job search" | "Internships" | "Safety" | "For colleges";
   updated: string; // YYYY-MM-DD
   readMinutes: number;
   intro: string;
@@ -457,6 +457,79 @@ export const GUIDES: Guide[] = [
     related: [
       { label: "Apply on company career pages", to: "/guides/apply-on-company-career-pages" },
       { label: "Browse companies", to: "/companies" },
+      { label: "Jobs for freshers", to: "/jobs/role/fresher" },
+    ],
+  },
+  {
+    slug: "college-website-jobs-section",
+    title: "How to add a free live jobs section to your college website",
+    description:
+      "A simple guide for placement cells and college website admins in India: add an auto-updating fresher jobs and internships box to WordPress, Wix, Google Sites or HTML.",
+    summary: "One embed, daily fresh jobs for your students, nothing to maintain.",
+    category: "For colleges",
+    updated: "2026-12-29",
+    readMinutes: 4,
+    intro:
+      "Many college placement pages list a few old openings that nobody has time to update. A live jobs box fixes that: it shows current fresher jobs and internships from company career pages and refreshes itself every day. This guide explains how to add one to your college or placement cell website for free.",
+    keyPoints: [
+      "Ask for the free JobsScope widget from the For colleges page.",
+      "You get one line of code; paste it into an HTML or embed block.",
+      "It works on WordPress, Google Sites, Wix, Squarespace and plain HTML.",
+      "Jobs update daily on their own and students apply on the company's own site.",
+    ],
+    sections: [
+      {
+        heading: "Why a live jobs box helps your students",
+        bullets: [
+          "Students see current openings instead of last year's notices.",
+          "Every job links to the employer's official careers page, so there are no fees or middlemen.",
+          "The placement team doesn't have to collect and post jobs by hand.",
+          "It complements campus drives: off-campus roles are visible all year.",
+        ],
+      },
+      {
+        heading: "Step 1: Request the widget",
+        steps: [
+          "Open jobsscope.in/for-colleges and fill in the short form: college name, city and a contact.",
+          "We set up a free page for your college with jobs for freshers in your city and across India.",
+          "You receive the widget code on email or WhatsApp, usually within a day.",
+        ],
+      },
+      {
+        heading: "Step 2: Paste the code into your website",
+        bullets: [
+          'WordPress: edit the Placements page, add a "Custom HTML" block and paste the code.',
+          'Google Sites: Insert → Embed → "Embed code", paste the code and resize the box.',
+          'Wix: Add → Embed code → "Embed HTML", paste the code and set the height.',
+          "Plain HTML: paste the code where you want the jobs to appear and upload the page.",
+        ],
+      },
+      {
+        heading: "Step 3: Tell your students",
+        bullets: [
+          "Share the placement page link in class and placement WhatsApp groups.",
+          "Add it to the college newsletter or notice board with a QR code.",
+          "Ask a student volunteer or campus ambassador to share new roles every week.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does the jobs widget cost anything?",
+        a: "No. It is free for colleges and students, and there are no ads inside it.",
+      },
+      {
+        q: "Will it slow down our college website?",
+        a: "No. It is a small HTML page without JavaScript that loads only when a visitor scrolls to it.",
+      },
+      {
+        q: "Can we choose which jobs appear?",
+        a: "You can choose fresher jobs, internships, remote and hybrid roles, or all latest jobs, and a light or dark style.",
+      },
+    ],
+    related: [
+      { label: "Get the free widget", to: "/for-colleges" },
+      { label: "College pages", to: "/colleges" },
       { label: "Jobs for freshers", to: "/jobs/role/fresher" },
     ],
   },

@@ -13,6 +13,7 @@ import {
   Sparkles,
   UserRound,
   X,
+  School,
 } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { HERO_GRADIENT } from "@/components/layout/PageHero";
@@ -34,6 +35,7 @@ const links = [
 const mobileExtra = [
   { to: "/saved-jobs", label: "Saved Jobs", icon: Bookmark },
   { to: "/profile", label: "Profile", icon: UserRound },
+  { to: "/for-colleges", label: "For Colleges", icon: School },
 ] as const;
 
 export function Navbar() {

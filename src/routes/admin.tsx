@@ -27,6 +27,7 @@ import {
   ChevronDown,
   Star,
   Link2,
+  TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -71,6 +72,10 @@ const InstagramPostPanel = lazy(() =>
 );
 const AmbassadorsPanel = lazy(() =>
   import("@/components/admin/AmbassadorsPanel").then((m) => ({ default: m.AmbassadorsPanel })),
+);
+
+const JobFlowPanel = lazy(() =>
+  import("@/components/admin/JobFlowPanel").then((m) => ({ default: m.JobFlowPanel })),
 );
 
 const CollegesPanel = lazy(() =>
@@ -385,6 +390,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           <TabsList className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl border border-border bg-muted/60 p-1 sm:w-auto sm:inline-flex">
             {[
               { v: "jobs", label: "Jobs", icon: Briefcase },
+              { v: "flow", label: "Job flow", icon: TrendingUp },
               { v: "analytics", label: "Analytics", icon: BarChart3 },
               { v: "companies", label: "Companies", icon: Building2 },
               { v: "whatsapp", label: "WhatsApp", icon: MessageCircle },
@@ -417,6 +423,12 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             onDelete={(job) => setToDelete({ kind: "job", item: job })}
             onChanged={refresh}
           />
+        </TabsContent>
+
+        <TabsContent value="flow" className="mt-4">
+          <Suspense fallback={<TabFallback />}>
+            <JobFlowPanel jobs={jobs} companies={companies} />
+          </Suspense>
         </TabsContent>
 
         <TabsContent value="analytics" className="mt-4">
@@ -553,7 +565,9 @@ function CrawlerPanel({
           { id: t },
         );
         if (res.waiting)
-          toast.info(`${res.waiting} Workday companies left – the next run picks them up`);
+          toast.info(
+            `${res.waiting} ${group === "workday" ? "Workday " : ""}companies left – press Crawl again or the next scheduled run picks them up`,
+          );
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Crawl failed", { id: t });

@@ -31,6 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 import { listVisibleJobs } from "@/services/jobService";
 import type { Job } from "@/types";
+import { CollegeWidgetPromo } from "@/components/colleges/CollegeWidgetPromo";
 
 const JobDetailsModal = lazy(() =>
   import("@/components/jobs/JobDetailsModal").then((module) => ({
@@ -508,6 +509,8 @@ export function LandingView({ data }: { data: LandingData }) {
             </ul>
           </section>
         ))}
+
+        <CollegeWidgetPromo variant="inline" className="mt-8" />
 
         <BrowseLinks
           counts={data.counts}

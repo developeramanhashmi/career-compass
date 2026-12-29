@@ -367,3 +367,46 @@ export async function deleteDemoData() {
   const companies = await db.from("companies").delete().eq("is_demo", true);
   if (companies.error) fail("Could not delete demo companies", companies.error.message);
 }
+
+// ---------------------------------------------------------------- job flow
+
+export interface FlowCrawlRun {
+  started_at: string;
+  crawl_group?: CrawlGroup;
+  status: string;
+  jobs_added: number;
+  jobs_closed: number;
+}
+
+export interface FlowLinkRun {
+  started_at: string;
+  hidden: number;
+}
+
+/** Small columns only, for the Job flow dashboard (last `days` days). */
+export async function listJobFlowHistory(
+  days = 14,
+): Promise<{ crawls: FlowCrawlRun[]; links: FlowLinkRun[] }> {
+  const since = new Date(Date.now() - days * 24 * 3600_000).toISOString();
+  const [crawls, links] = await Promise.all([
+    adminDb()
+      .from("crawl_runs")
+      .select("started_at, crawl_group, status, jobs_added, jobs_closed")
+      .gte("started_at", since)
+      .order("started_at", { ascending: true })
+      .limit(1000),
+    adminDb()
+      .from("link_check_runs")
+      .select("started_at, hidden")
+      .gte("started_at", since)
+      .order("started_at", { ascending: true })
+      .limit(500),
+  ]);
+  const missing = (code?: string) => code === "42P01" || code === "PGRST205";
+  if (crawls.error && !missing(crawls.error.code))
+    fail("Could not load crawl history", crawls.error.message);
+  return {
+    crawls: (crawls.error ? [] : (crawls.data ?? [])) as FlowCrawlRun[],
+    links: (links.error ? [] : (links.data ?? [])) as FlowLinkRun[],
+  };
+}

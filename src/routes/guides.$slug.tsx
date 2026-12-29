@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Clock } from "lucide
 import { PageHero } from "@/components/layout/PageHero";
 import { findGuide, GUIDES } from "@/data/guides";
 import { SITE_URL } from "@/lib/job-seo";
+import { CollegeWidgetPromo } from "@/components/colleges/CollegeWidgetPromo";
 
 export const Route = createFileRoute("/guides/$slug")({
   // Listed in sitemap.xml by src/routes/sitemap[.]xml.ts
@@ -210,6 +211,8 @@ function GuidePage() {
             ))}
           </div>
         </section>
+
+        <CollegeWidgetPromo variant="inline" className="mt-10" />
 
         <section className="mt-10">
           <h2 className="text-base font-bold">More guides</h2>
