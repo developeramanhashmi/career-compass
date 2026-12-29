@@ -1267,6 +1267,10 @@ function CompaniesPanel({
                         · last fetch {fmtDate(c.last_crawled_at)}{" "}
                         {c.last_crawl_status === "ok" ? (
                           <span className="text-emerald-600">✓</span>
+                        ) : c.last_crawl_status?.startsWith("ok") ? (
+                          <span className="text-amber-600" title={c.last_crawl_status}>
+                            partial
+                          </span>
                         ) : (
                           <span className="text-destructive" title={c.last_crawl_status ?? ""}>
                             failed

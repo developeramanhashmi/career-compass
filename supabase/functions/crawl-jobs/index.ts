@@ -17,7 +17,7 @@
 //   * "boards"  - Greenhouse, Lever, Ashby, SmartRecruiters (fast APIs), daily
 //   * "workday" - Workday career sites. Workday is slow and rate-limited, so
 //     companies are read one at a time with a time budget; whatever doesn't
-//     fit is picked up by the next run (scheduled every 3 hours).
+//     fit is picked up by the next run (scheduled every hour).
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
@@ -27,7 +27,7 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
 const FRESH_DAYS = 30;
 const PUBLIC_COOLDOWN_HOURS = 20;
-const WORKDAY_COOLDOWN_HOURS = 2;
+const WORKDAY_COOLDOWN_HOURS = 0.75; // schedule runs it every hour
 /** Supabase stops a function after 150 s (free plan); stay well below. */
 const TIME_BUDGET_MS = 120_000;
 const MAX_DESCRIPTION = 6000;
@@ -219,6 +219,8 @@ interface BoardResult {
   jobs: NormalizedJob[];
   /** false = the full list could not be read, so nothing may be closed */
   complete?: boolean;
+  /** true = the site asked us to slow down; what was read is still saved */
+  rateLimited?: boolean;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -391,13 +393,19 @@ async function readSmartRecruiters(board: string, now: number, known: Set<string
 // (from https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite).
 // The list gives title, location and "Posted N Days Ago"; the description
 // needs one extra call per job, done only for new jobs (max WD_DETAIL_CAP per
-// company per run). Requests to one company are made a few at a time and
-// 429 "slow down" answers are retried after a pause.
+// company per run). Workday rate-limits busy servers, so requests are made one
+// at a time with a short gap, 429 "slow down" answers are retried after a
+// longer pause, and if it still says no, whatever was already read is saved
+// (nothing is closed) instead of failing the whole company.
 const WD_PAGE = 20;
 const WD_MAX_PAGES = 60; // 1,200 India jobs per company is plenty
-const WD_DETAIL_CAP = 60;
-const WD_DETAIL_PARALLEL = 3;
+const WD_DETAIL_CAP = 30;
+const WD_GAP_MS = 700;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+class RateLimitedError extends Error {
+  constructor() { super("HTTP 429"); }
+}
 
 async function wdRequest(url: string, deadline: number, body?: unknown): Promise<any> {
   for (let attempt = 0; ; attempt++) {
@@ -412,9 +420,13 @@ async function wdRequest(url: string, deadline: number, body?: unknown): Promise
     await res.body?.cancel();
     if ((res.status === 429 || res.status >= 500) && attempt < 3) {
       const retryAfter = Number(res.headers.get("Retry-After"));
-      await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter, 15) * 1000 : 2000 * 2 ** attempt);
-      continue;
+      const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter, 20) * 1000 : 4000 * 2 ** attempt; // 4s, 8s, 16s
+      if (Date.now() + wait < deadline - 5_000) { // only wait if there is time left
+        await sleep(wait);
+        continue;
+      }
     }
+    if (res.status === 429) throw new RateLimitedError();
     throw new Error(`HTTP ${res.status}`);
   }
 }
@@ -458,8 +470,18 @@ async function readWorkday(board: string, now: number, known: Set<string>, deadl
   const list: any[] = [];
   let total = 0;
   let complete = false;
+  let rateLimited = false;
   for (let page = 0; page < WD_MAX_PAGES; page++) {
-    const data = await wdRequest(`${api}/jobs`, deadline, { ...query, limit: WD_PAGE, offset: page * WD_PAGE });
+    await sleep(WD_GAP_MS);
+    let data: any;
+    try {
+      data = await wdRequest(`${api}/jobs`, deadline, { ...query, limit: WD_PAGE, offset: page * WD_PAGE });
+    } catch (e) {
+      // First page lost: nothing to work with. Later page lost: keep what we have, close nothing.
+      if (page === 0) throw e;
+      if (e instanceof RateLimitedError) rateLimited = true;
+      break;
+    }
     if (page === 0) total = Number(data?.total ?? 0); // Workday only sends the total on the first page
     const postings: any[] = Array.isArray(data?.jobPostings) ? data.jobPostings : [];
     list.push(...postings);
@@ -474,13 +496,15 @@ async function readWorkday(board: string, now: number, known: Set<string>, deadl
 
   const toFetch = fresh.filter(({ j }) => !known.has(idOf(j))).slice(0, WD_DETAIL_CAP);
   const details = new Map<string, any>();
-  for (let i = 0; i < toFetch.length && Date.now() < deadline; i += WD_DETAIL_PARALLEL) {
-    await Promise.all(toFetch.slice(i, i + WD_DETAIL_PARALLEL).map(async ({ j }) => {
-      try {
-        const d = await wdRequest(`${api}${j.externalPath}`, deadline);
-        if (d?.jobPostingInfo) details.set(idOf(j), d.jobPostingInfo);
-      } catch { /* next run */ }
-    }));
+  for (const { j } of toFetch) {
+    if (rateLimited || Date.now() > deadline - 10_000) break; // the rest next run
+    await sleep(WD_GAP_MS);
+    try {
+      const d = await wdRequest(`${api}${j.externalPath}`, deadline);
+      if (d?.jobPostingInfo) details.set(idOf(j), d.jobPostingInfo);
+    } catch (e) {
+      if (e instanceof RateLimitedError) rateLimited = true; // stop asking this company for now
+    }
   }
 
   const jobs: NormalizedJob[] = [];
@@ -510,7 +534,7 @@ async function readWorkday(board: string, now: number, known: Set<string>, deadl
       partial: isKnown,
     });
   }
-  return { allIds: list.filter((j) => j.externalPath).map(idOf), jobs, complete };
+  return { allIds: list.filter((j) => j.externalPath).map(idOf), jobs, complete, rateLimited };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -524,7 +548,7 @@ export const readers: Record<Provider, (board: string, now: number, known: Set<s
 
 // ---------------------------------------------------------------- crawl
 
-interface CompanySummary { company: string; status: "ok" | "failed"; found: number; added: number; closed: number; error?: string }
+interface CompanySummary { company: string; status: "ok" | "failed"; found: number; added: number; closed: number; error?: string; slowed?: boolean }
 
 async function crawlCompany(db: SupabaseClient, c: CompanyRow, now: number, deadline: number): Promise<CompanySummary> {
   const base = { company: c.name, found: 0, added: 0, closed: 0 };
@@ -537,7 +561,7 @@ async function crawlCompany(db: SupabaseClient, c: CompanyRow, now: number, dead
     if (exErr) throw new Error(exErr.message);
     const known = new Map((existing ?? []).map((r) => [r.external_id as string, r.status as string]));
 
-    const { allIds, jobs, complete } = await readers[c.ats_provider](c.ats_board, now, new Set(known.keys()), deadline);
+    const { allIds, jobs, complete, rateLimited } = await readers[c.ats_provider](c.ats_board, now, new Set(known.keys()), deadline);
     const valid = jobs.filter((j) => j.title && /^https:\/\//.test(j.source_url));
 
     // Never bring back a job the admin removed by hand.
@@ -577,10 +601,10 @@ async function crawlCompany(db: SupabaseClient, c: CompanyRow, now: number, dead
 
     await db.from("companies").update({
       last_crawled_at: new Date(now).toISOString(),
-      last_crawl_status: "ok",
+      last_crawl_status: rateLimited ? "ok (partial: site asked to slow down)" : "ok",
       last_crawl_count: rows.length,
     }).eq("id", c.id);
-    return { ...base, status: "ok", found: rows.length, added, closed: gone.length };
+    return { ...base, status: "ok", found: rows.length, added, closed: gone.length, ...(rateLimited ? { slowed: true } : {}) };
   } catch (e) {
     const error = e instanceof Error ? e.message.slice(0, 200) : "unknown error";
     await db.from("companies").update({
@@ -713,7 +737,10 @@ Deno.serve(async (req) => {
     // One company at a time; stop starting new ones when the time budget is nearly used.
     for (const c of list) {
       if (Date.now() > deadline - 15_000) break;
-      summary.push(await crawlCompany(db, c, now, deadline));
+      const result = await crawlCompany(db, c, now, deadline);
+      summary.push(result);
+      // Workday limits per server; after a "slow down", give it a breather before the next company.
+      if (result.error === "HTTP 429" || result.slowed) await sleep(8_000);
     }
   } else {
     // 6 companies at a time keeps a crawl of ~90 companies well inside the time limit.
