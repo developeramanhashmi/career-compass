@@ -20,10 +20,11 @@ import { Field, NativeSelect } from "@/components/admin/fields";
 import { SITE_URL } from "@/lib/job-seo";
 import { cn } from "@/lib/utils";
 import { isJobLive, type AdminJob } from "@/services/adminData";
-import { CardStylePicker } from "@/components/admin/CardStylePicker";
+import { CardStylePicker, StatToggle } from "@/components/admin/CardStylePicker";
 import {
   downloadCanvas,
   drawSocialCard,
+  statFor,
   ensureCardFonts,
   jobTag,
   type CardStyle,
@@ -320,11 +321,18 @@ export function LinkedInPostPanel({
   const city = CITIES.find((c) => c.slug === citySlug)!;
   const isToday = themeValue === todaysTheme(today);
 
+  const live = useMemo(
+    () =>
+      jobs
+        .filter(isJobLive)
+        .filter((j) => !j.is_demo && theme.match(j, city))
+        .sort((a, b) => b.posted_at.localeCompare(a.posted_at)),
+    [jobs, theme, city],
+  );
+  const [showStat, setShowStat] = useState(true);
+  const stat = showStat ? statFor(live.length, "live jobs") : undefined;
+
   const picked = useMemo(() => {
-    const live = jobs
-      .filter(isJobLive)
-      .filter((j) => !j.is_demo && theme.match(j, city))
-      .sort((a, b) => b.posted_at.localeCompare(a.posted_at));
     // One job per company, so one employer never fills the post.
     const seen = new Set<string>();
     const out: AdminJob[] = [];
@@ -335,7 +343,7 @@ export function LinkedInPostPanel({
       if (out.length >= Number(count)) break;
     }
     return out;
-  }, [jobs, theme, city, count, seed]);
+  }, [live, count, seed]);
 
   const link = `${SITE_URL}${theme.path(city)}?ref=linkedin`;
   const generated = useMemo(
@@ -376,6 +384,7 @@ export function LinkedInPostPanel({
         ...copyText,
         dateLabel,
         ctaNote: linkPlace === "comment" ? "Link in comments" : "Link in post",
+        stat,
         jobs: imageJobs.map((j) => ({
           title: j.title,
           company: companyName.get(j.company_id) ?? "",
@@ -388,7 +397,7 @@ export function LinkedInPostPanel({
     return () => {
       cancelled = true;
     };
-  }, [imageJobs, imgSize, style, theme, city, companyName, dateLabel, linkPlace]);
+  }, [imageJobs, imgSize, style, theme, city, companyName, dateLabel, linkPlace, stat?.value]);
 
   const downloadImage = () => {
     const canvas = canvasRef.current;
@@ -579,6 +588,7 @@ export function LinkedInPostPanel({
                   </div>
                 </div>
                 <CardStylePicker value={style} onChange={setStyle} className="mt-3" />
+                <StatToggle checked={showStat} onChange={setShowStat} count={live.length} />
                 <p className="mt-2 text-[11px] text-muted-foreground">
                   Posts with an image get far more attention on LinkedIn. Download it and attach it
                   when you paste the text. Portrait 4:5 fills the most screen on phones.

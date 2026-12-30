@@ -199,6 +199,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@type": "WebSite",
               "@id": `${SITE_URL}/#website`,
               name: "JobsScope",
+              // How people also type the name in search ("job scope", "jobscope").
+              alternateName: ["Jobs Scope", "Job Scope", "JobScope", "jobsscope.in"],
               url: `${SITE_URL}/`,
               inLanguage: "en-IN",
               publisher: { "@id": `${SITE_URL}/#organization` },

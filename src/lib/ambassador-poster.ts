@@ -51,7 +51,7 @@ export async function drawAmbassadorPoster(canvas: HTMLCanvasElement, o: PosterO
   const { w, h } = SIZES[o.size];
   const story = o.size === "story";
   const p = PALETTES[o.style];
-  const light = o.style === "daylight";
+  const light = p.light;
   const qrSize = story ? 340 : 300;
   const qr = await qrCanvas(o.link, qrSize);
 
@@ -120,8 +120,10 @@ export async function drawAmbassadorPoster(canvas: HTMLCanvasElement, o: PosterO
   spacing(ctx, 2);
   const pw = ctx.measureText(pill).width + 44;
   const pg = ctx.createLinearGradient(w - pad - pw, 0, w - pad, 0);
-  pg.addColorStop(0, p.accentA);
-  pg.addColorStop(1, p.accentB);
+  // Bold's accent is the same yellow as its ink, so it uses the dark CTA colours.
+  const pillCols = o.style === "bold" ? p.cta : [p.accentA, p.accentB];
+  pg.addColorStop(0, pillCols[0]!);
+  pg.addColorStop(1, pillCols[1]!);
   ctx.fillStyle = pg;
   rr(ctx, w - pad - pw, y + 18, pw, 42, 21);
   ctx.fill();

@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, NativeSelect } from "@/components/admin/fields";
 import { cn } from "@/lib/utils";
-import { CardStylePicker as StylePicker } from "@/components/admin/CardStylePicker";
+import { CardStylePicker as StylePicker, StatToggle } from "@/components/admin/CardStylePicker";
 import { isJobLive, type AdminJob } from "@/services/adminData";
 import {
   CARD_SIZES,
   downloadCanvas,
   drawSocialCard,
+  statFor,
   ensureCardFonts,
   jobTag,
   type CardSize,
@@ -133,11 +134,18 @@ export function InstagramPostPanel({
         ? Math.min(Number(count), 4)
         : Number(count);
 
+  const live = useMemo(
+    () =>
+      jobs
+        .filter(isJobLive)
+        .filter((j) => !j.is_demo && theme.match(j))
+        .sort((a, b) => b.posted_at.localeCompare(a.posted_at)),
+    [jobs, theme],
+  );
+  const [showStat, setShowStat] = useState(true);
+  const stat = showStat ? statFor(live.length, "live jobs") : undefined;
+
   const picked = useMemo(() => {
-    const live = jobs
-      .filter(isJobLive)
-      .filter((j) => !j.is_demo && theme.match(j))
-      .sort((a, b) => b.posted_at.localeCompare(a.posted_at));
     const seen = new Set<string>();
     const out: AdminJob[] = [];
     for (const j of live.slice(seed * 3)) {
@@ -147,7 +155,7 @@ export function InstagramPostPanel({
       if (out.length >= n) break;
     }
     return out;
-  }, [jobs, theme, n, seed]);
+  }, [live, n, seed]);
 
   const dateLabel = today.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
@@ -169,6 +177,7 @@ export function InstagramPostPanel({
         sub: theme.sub,
         dateLabel,
         ctaNote: "Link in bio",
+        stat,
         jobs: picked.map((j) => ({
           title: j.title,
           company: companyName.get(j.company_id) ?? "",
@@ -181,7 +190,7 @@ export function InstagramPostPanel({
     return () => {
       cancelled = true;
     };
-  }, [picked, size, style, theme, companyName, dateLabel]);
+  }, [picked, size, style, theme, companyName, dateLabel, stat?.value]);
 
   const caption = useMemo(() => {
     const lines = picked.map(
@@ -310,6 +319,7 @@ export function InstagramPostPanel({
           </div>
 
           <StylePicker value={style} onChange={setStyle} className="mt-4" />
+          <StatToggle checked={showStat} onChange={setShowStat} count={live.length} />
 
           {picked.length === 0 ? (
             <p className="mt-5 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">

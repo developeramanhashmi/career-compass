@@ -10,6 +10,7 @@ import {
   type LiveJobPage,
 } from "@/services/liveData";
 import type { Company, Job, JobQuery, Paged } from "@/types";
+import { compileTerms, searchTerms, termHits } from "@/lib/search-terms";
 
 /**
  * Data layer used by every page.
@@ -68,34 +69,55 @@ export function filterJobs(all: Job[], query: JobQuery): Job[] {
   const window = dateWindow(query.datePosted);
 
   let result = all.filter((job) => VISIBLE_STATUSES.has(job.status));
+  // Jobs whose title holds more of the searched words rank first ("ai engineer" → AI Engineer).
+  const titleScore = new Map<string, number>();
 
   if (keyword) {
-    const terms = keyword.split(/\s+/);
-    result = result.filter((job) => {
-      const haystack = [
-        job.title,
-        job.companyName,
-        job.domain,
-        job.location,
-        job.jobType,
-        job.experience,
-        // so searches like "fresher" or "entry level" find 0-1 year roles too
-        job.experience === "Fresher" || job.experience === "0-1 years"
-          ? "fresher freshers entry level graduate"
-          : "",
-        job.experience === "Internship" || job.jobType === "Internship" ? "intern internship" : "",
-        ...job.skills,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return terms.every((t) => haystack.includes(t));
-    });
+    const terms = compileTerms(searchTerms(keyword));
+    if (terms.length) {
+      const scored = result.map((job) => {
+        const haystack = [
+          job.title,
+          job.companyName,
+          job.domain,
+          job.location,
+          job.jobType,
+          job.experience,
+          job.workMode ?? "",
+          // so searches like "fresher" or "entry level" find 0-1 year roles too
+          job.experience === "Fresher" || job.experience === "0-1 years"
+            ? "fresher freshers entry level graduate"
+            : "",
+          job.experience === "Internship" || job.jobType === "Internship"
+            ? "intern internship"
+            : "",
+          ...job.skills,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return {
+          job,
+          hits: termHits(haystack, terms),
+          inTitle: termHits(job.title.toLowerCase(), terms),
+        };
+      });
+      const best = scored.reduce((m, s) => Math.max(m, s.hits), 0);
+      // Every word found → those jobs. Otherwise show the closest matches
+      // (at least half the words) instead of an empty page.
+      const need = best === terms.length ? terms.length : Math.max(1, Math.ceil(terms.length / 2));
+      const kept = best >= need ? scored.filter((s) => s.hits >= best) : [];
+      for (const s of kept) titleScore.set(s.job.id, s.inTitle);
+      result = kept.map((s) => s.job);
+    }
   }
 
   if (location) {
-    result = result.filter((job) =>
-      `${job.location} ${job.country} ${job.workMode ?? ""}`.toLowerCase().includes(location),
-    );
+    // "Bangalore", "Gurgaon", "WFH" find Bengaluru, Gurugram and remote jobs too.
+    const places = compileTerms(searchTerms(location));
+    result = result.filter((job) => {
+      const where = `${job.location} ${job.country} ${job.workMode ?? ""}`.toLowerCase();
+      return places.length ? termHits(where, places) === places.length : where.includes(location);
+    });
   }
 
   result = result.filter(
@@ -131,7 +153,8 @@ export function filterJobs(all: Job[], query: JobQuery): Job[] {
   else {
     sorted.sort((a, b) => {
       const rank = (j: Job) => (j.status === "closing-soon" ? 1 : 0);
-      return rank(b) - rank(a) || posted(b) - posted(a);
+      const inTitle = (j: Job) => titleScore.get(j.id) ?? 0;
+      return inTitle(b) - inTitle(a) || rank(b) - rank(a) || posted(b) - posted(a);
     });
     return featuredFirst(sorted);
   }

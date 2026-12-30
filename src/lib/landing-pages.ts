@@ -77,13 +77,21 @@ export const LANDING_PAGES: LandingPage[] = [
   city("chennai", "Chennai", /chennai/),
   city("kolkata", "Kolkata", /kolkata/),
   city("ahmedabad", "Ahmedabad", /ahmedabad|gandhinagar/),
+  // Separate pages for places students search by name (they also stay in Delhi NCR).
+  city("gurugram", "Gurugram", /gurgaon|gurugram/, "Gurgaon"),
+  city("noida", "Noida", /noida/),
+  city("coimbatore", "Coimbatore", /coimbatore/),
+  city("jaipur", "Jaipur", /jaipur/),
+  city("lucknow", "Lucknow", /lucknow/),
+  city("vadodara", "Vadodara", /vadodara|baroda/, "Baroda"),
+  city("mysuru", "Mysuru", /mysuru|mysore/, "Mysore"),
   {
     kind: "city",
     slug: "remote",
     label: "Remote",
-    heading: "Remote jobs in India",
+    heading: "Remote & work from home jobs in India",
     intro:
-      "Work-from-home and remote roles open to people in India, posted directly by the companies.",
+      "Work-from-home (WFH) and remote roles open to people in India, posted directly by the companies.",
     search: { q: "", loc: "Remote" },
     match: (job) => job.workMode === "Remote" || /remote/.test(job.location.toLowerCase()),
   },
@@ -129,6 +137,94 @@ export const LANDING_PAGES: LandingPage[] = [
     "Data analyst, business analyst and BI roles.",
     "Analyst",
     (j) => j.domain === "Data Analytics",
+  ),
+  role(
+    "ai-ml",
+    "AI & ML Engineer",
+    "AI & machine learning engineer jobs",
+    "AI, machine learning, GenAI and LLM engineering roles.",
+    "AI",
+    (j) =>
+      titleHas(
+        j,
+        /\b(ai|ml|genai|llm|machine learning|deep learning|artificial intelligence|computer vision|nlp)\b/i,
+      ),
+  ),
+  role(
+    "data-engineer",
+    "Data Engineer",
+    "Data engineer jobs",
+    "Data engineering roles — pipelines, Spark, SQL, Kafka and cloud data platforms.",
+    "Data Engineer",
+    (j) => titleHas(j, /\bdata engineer/i),
+  ),
+  role(
+    "business-analyst",
+    "Business Analyst",
+    "Business analyst jobs",
+    "Business analyst, process and requirements roles.",
+    "Business Analyst",
+    (j) => titleHas(j, /business analyst/i),
+  ),
+  role(
+    "full-stack",
+    "Full Stack Developer",
+    "Full stack developer jobs",
+    "Full stack roles working across frontend and backend.",
+    "Full Stack",
+    (j) => titleHas(j, /full[\s-]?stack/i),
+  ),
+  role(
+    "mobile-developer",
+    "Android & iOS",
+    "Android & iOS developer jobs",
+    "Mobile app roles — Android, iOS, Flutter and React Native.",
+    "Mobile",
+    (j) =>
+      titleHas(j, /\b(android|ios|mobile|flutter|react native)\b/i) ||
+      hasSkill(j, "android") ||
+      hasSkill(j, "ios") ||
+      hasSkill(j, "flutter"),
+  ),
+  role(
+    "qa-testing",
+    "QA & Testing",
+    "QA & software testing jobs",
+    "QA, test automation, SDET and quality engineering roles.",
+    "QA",
+    (j) => titleHas(j, /\b(qa|quality assurance|quality engineer|test|testing|tester|sdet)\b/i),
+  ),
+  role(
+    "electronics-electrical",
+    "Electronics & Electrical",
+    "Electronics & electrical engineer jobs",
+    "Electrical, electronics, embedded, VLSI and hardware roles for ECE and EEE graduates.",
+    "Electrical",
+    (j) => titleHas(j, /\b(electrical|electronics?|embedded|vlsi|hardware|firmware|asic|fpga)\b/i),
+  ),
+  role(
+    "mechanical",
+    "Mechanical",
+    "Mechanical engineer jobs",
+    "Mechanical, manufacturing, design and production engineering roles.",
+    "Mechanical",
+    (j) => titleHas(j, /\b(mechanical|manufacturing|production engineer|cad)\b/i),
+  ),
+  role(
+    "consultant",
+    "Consultant",
+    "Consultant jobs",
+    "Consulting roles — implementation, technical, functional (SAP, Salesforce) and business consultants.",
+    "Consultant",
+    (j) => titleHas(j, /consultant/i),
+  ),
+  role(
+    "graduate-trainee",
+    "Graduate Trainee",
+    "Graduate trainee & apprentice jobs",
+    "Trainee, graduate engineer trainee (GET) and apprentice programmes for new graduates.",
+    "Trainee",
+    (j) => titleHas(j, /\b(trainee|apprentice|graduate engineer|graduate program|campus)\b/i),
   ),
   role(
     "python",
@@ -244,7 +340,9 @@ export const CITY_PAGES = LANDING_PAGES.filter((p) => p.kind === "city");
 export const ROLE_PAGES = LANDING_PAGES.filter((p) => p.kind === "role");
 
 const lowerFirst = (s: string) =>
-  /^(Python|Java|React|DevOps|UI\/UX|HR)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+  /^(Python|Java|React|DevOps|UI\/UX|HR|QA|AI|Android)\b/.test(s)
+    ? s
+    : s.charAt(0).toLowerCase() + s.slice(1);
 
 /** City + role pages, e.g. slug "pune/python" → "Python jobs in Pune". */
 export const COMBO_PAGES: (LandingPage & { city: LandingPage; role: LandingPage })[] =

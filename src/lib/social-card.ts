@@ -3,7 +3,7 @@
  * drawn on a <canvas> in the browser. No server, no image API, no cost.
  */
 
-export type CardStyle = "midnight" | "emerald" | "daylight";
+export type CardStyle = "midnight" | "emerald" | "daylight" | "aurora" | "bold" | "paper";
 export type CardSize = "post" | "square" | "story";
 
 export const CARD_SIZES: Record<CardSize, { w: number; h: number; label: string }> = {
@@ -16,6 +16,9 @@ export const CARD_STYLES: { value: CardStyle; label: string; swatch: string }[] 
   { value: "midnight", label: "Midnight", swatch: "linear-gradient(135deg,#0b1424,#12304a)" },
   { value: "emerald", label: "Emerald", swatch: "linear-gradient(135deg,#0f9f6e,#0e5163)" },
   { value: "daylight", label: "Daylight", swatch: "linear-gradient(135deg,#f6f8fb,#dff5ec)" },
+  { value: "aurora", label: "Aurora", swatch: "linear-gradient(135deg,#3b0f78,#7c3aed,#ec4899)" },
+  { value: "bold", label: "Bold", swatch: "linear-gradient(135deg,#0a0a0a 55%,#facc15 55%)" },
+  { value: "paper", label: "Paper", swatch: "linear-gradient(135deg,#fbf6ee,#f6dcc4)" },
 ];
 
 export interface CardJob {
@@ -37,6 +40,8 @@ export interface CardOptions {
   dateLabel: string;
   /** Small text under the CTA, e.g. "Link in bio" or "Link in comments". */
   ctaNote: string;
+  /** Optional round sticker next to the headline, e.g. { value: "320+", label: "live jobs" }. */
+  stat?: { value: string; label: string } | undefined;
 }
 
 interface Palette {
@@ -58,6 +63,18 @@ interface Palette {
   panelBorder: string;
   pillInk: string;
   ring: string;
+  /** Light background (dark logo tile, dark footer panel). */
+  light: boolean;
+  /** White, shadowed job cards with a dark arrow button. */
+  solidCards: boolean;
+  /** "cards" = rounded job cards, "numbered" = 01/02 editorial list with dividers. */
+  layout: "cards" | "numbered";
+  /** Colour of "Scope" in the logo. */
+  brand: string;
+  /** CTA pill gradient. */
+  cta: [string, string];
+  sticker: { bg: string; ink: string; ring: string };
+  divider: string;
 }
 
 export const PALETTES: Record<CardStyle, Palette> = {
@@ -80,6 +97,13 @@ export const PALETTES: Record<CardStyle, Palette> = {
     panelBorder: "rgba(255,255,255,0.12)",
     pillInk: "#04241a",
     ring: "rgba(52,211,153,0.10)",
+    light: false,
+    solidCards: false,
+    layout: "cards",
+    brand: "#34d399",
+    cta: ["#6ee7b7", "#5eead4"],
+    sticker: { bg: "#34d399", ink: "#04241a", ring: "rgba(52,211,153,0.35)" },
+    divider: "rgba(255,255,255,0.12)",
   },
   emerald: {
     bg: ["#0c8f64", "#0b6d63", "#0d3b52"],
@@ -100,6 +124,13 @@ export const PALETTES: Record<CardStyle, Palette> = {
     panelBorder: "rgba(255,255,255,0.18)",
     pillInk: "#064e3b",
     ring: "rgba(255,255,255,0.08)",
+    light: false,
+    solidCards: true,
+    layout: "cards",
+    brand: "#a7f3d0",
+    cta: ["#6ee7b7", "#5eead4"],
+    sticker: { bg: "#fde68a", ink: "#064e3b", ring: "rgba(253,230,138,0.4)" },
+    divider: "rgba(255,255,255,0.2)",
   },
   daylight: {
     bg: ["#f8fafc", "#f1f5f9", "#e6f6ef"],
@@ -120,6 +151,94 @@ export const PALETTES: Record<CardStyle, Palette> = {
     panelBorder: "rgba(15,23,42,0.1)",
     pillInk: "#04241a",
     ring: "rgba(16,185,129,0.09)",
+    light: true,
+    solidCards: true,
+    layout: "cards",
+    brand: "#059669",
+    cta: ["#6ee7b7", "#5eead4"],
+    sticker: { bg: "#0f172a", ink: "#ffffff", ring: "rgba(15,23,42,0.12)" },
+    divider: "rgba(15,23,42,0.1)",
+  },
+  aurora: {
+    bg: ["#1e0b4b", "#5b21b6", "#be185d"],
+    glows: ["rgba(251,146,60,0.45)", "rgba(56,189,248,0.28)", "rgba(244,114,182,0.45)"],
+    dots: "rgba(255,255,255,0.07)",
+    ink: "#ffffff",
+    muted: "rgba(250,232,255,0.8)",
+    accentA: "#fde68a",
+    accentB: "#fb923c",
+    card: "rgba(255,255,255,0.12)",
+    cardBorder: "rgba(255,255,255,0.22)",
+    cardShadow: "rgba(30,6,60,0.35)",
+    title: "#ffffff",
+    meta: "rgba(250,232,255,0.82)",
+    chipBg: "rgba(253,230,138,0.2)",
+    chipInk: "#fde68a",
+    panel: "rgba(20,4,45,0.35)",
+    panelBorder: "rgba(255,255,255,0.18)",
+    pillInk: "#3b0a2a",
+    ring: "rgba(255,255,255,0.08)",
+    light: false,
+    solidCards: false,
+    layout: "cards",
+    brand: "#fde68a",
+    cta: ["#fde68a", "#fb923c"],
+    sticker: { bg: "#fde047", ink: "#3b0764", ring: "rgba(253,224,71,0.35)" },
+    divider: "rgba(255,255,255,0.16)",
+  },
+  bold: {
+    bg: ["#050505", "#0d0d0d", "#161616"],
+    glows: ["rgba(250,204,21,0.22)", "rgba(250,204,21,0.06)", "rgba(250,204,21,0.14)"],
+    dots: "rgba(255,255,255,0.05)",
+    ink: "#ffffff",
+    muted: "rgba(229,229,229,0.72)",
+    accentA: "#facc15",
+    accentB: "#fde047",
+    card: "rgba(255,255,255,0.04)",
+    cardBorder: "rgba(255,255,255,0.1)",
+    cardShadow: "rgba(0,0,0,0)",
+    title: "#ffffff",
+    meta: "rgba(212,212,212,0.8)",
+    chipBg: "#facc15",
+    chipInk: "#111111",
+    panel: "#facc15",
+    panelBorder: "#facc15",
+    pillInk: "#facc15",
+    ring: "rgba(250,204,21,0.08)",
+    light: false,
+    solidCards: false,
+    layout: "numbered",
+    brand: "#facc15",
+    cta: ["#0a0a0a", "#1f1f1f"],
+    sticker: { bg: "#facc15", ink: "#0a0a0a", ring: "rgba(250,204,21,0.35)" },
+    divider: "rgba(255,255,255,0.12)",
+  },
+  paper: {
+    bg: ["#fcf8f1", "#f8efe2", "#f4e2cf"],
+    glows: ["rgba(251,146,60,0.18)", "rgba(244,114,182,0.1)", "rgba(234,88,12,0.12)"],
+    dots: "rgba(28,25,23,0.05)",
+    ink: "#1c1917",
+    muted: "#57534e",
+    accentA: "#ea580c",
+    accentB: "#db2777",
+    card: "#ffffff",
+    cardBorder: "rgba(28,25,23,0.08)",
+    cardShadow: "rgba(120,53,15,0.08)",
+    title: "#1c1917",
+    meta: "#78716c",
+    chipBg: "#ffedd5",
+    chipInk: "#c2410c",
+    panel: "#1c1917",
+    panelBorder: "rgba(28,25,23,0.1)",
+    pillInk: "#ffffff",
+    ring: "rgba(234,88,12,0.08)",
+    light: true,
+    solidCards: true,
+    layout: "numbered",
+    brand: "#ea580c",
+    cta: ["#f97316", "#db2777"],
+    sticker: { bg: "#ea580c", ink: "#ffffff", ring: "rgba(234,88,12,0.25)" },
+    divider: "rgba(28,25,23,0.12)",
   },
 };
 
@@ -236,6 +355,38 @@ export function emblem(
 
 /* ------------------------------------------------------------------ draw */
 
+/** Largest font size (down to min) at which text fits max width. */
+function fitSize(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  max: number,
+  size: number,
+  min: number,
+  weight = 800,
+) {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${FONT}`;
+  while (s > min && ctx.measureText(text).width > max) {
+    s -= 2;
+    ctx.font = `${weight} ${s}px ${FONT}`;
+  }
+  return s;
+}
+
+function arrowGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(x - 7, y + 7);
+  ctx.lineTo(x + 7, y - 7);
+  ctx.moveTo(x - 4, y - 7);
+  ctx.lineTo(x + 7, y - 7);
+  ctx.lineTo(x + 7, y + 4);
+  ctx.stroke();
+}
+
 export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   const { w, h } = CARD_SIZES[o.size];
   canvas.width = w;
@@ -245,7 +396,8 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   const p = PALETTES[o.style];
   const story = o.size === "story";
   const square = o.size === "square";
-  const light = o.style === "daylight";
+  const light = p.light;
+  const numbered = p.layout === "numbered";
   const pad = 72;
 
   /* background */
@@ -266,17 +418,41 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   glow(w * 0.02, h * 0.55, 560, p.glows[1]);
   glow(w * 0.8, h * 1.02, 620, p.glows[2]);
 
-  // dot grid, fading to the bottom
-  ctx.fillStyle = p.dots;
-  for (let gy = 36; gy < h * 0.5; gy += 36) {
-    for (let gx = 36; gx < w; gx += 36) {
-      ctx.globalAlpha = 1 - gy / (h * 0.5);
+  if (o.style === "bold") {
+    // diagonal yellow band in the top-right corner
+    ctx.save();
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.62, 0);
+    ctx.lineTo(w, 0);
+    ctx.lineTo(w, h * (story ? 0.17 : 0.24));
+    ctx.closePath();
+    ctx.globalAlpha = 0.95;
+    ctx.fill();
+    ctx.restore();
+  } else if (o.style === "paper") {
+    // soft horizontal ruled lines like notebook paper
+    ctx.strokeStyle = "rgba(28,25,23,0.035)";
+    ctx.lineWidth = 1;
+    for (let gy = 40; gy < h; gy += 40) {
       ctx.beginPath();
-      ctx.arc(gx, gy, 1.6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
     }
+  } else {
+    // dot grid, fading to the bottom
+    ctx.fillStyle = p.dots;
+    for (let gy = 36; gy < h * 0.5; gy += 36) {
+      for (let gx = 36; gx < w; gx += 36) {
+        ctx.globalAlpha = 1 - gy / (h * 0.5);
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
   }
-  ctx.globalAlpha = 1;
 
   // giant faint ring in the corner
   ctx.save();
@@ -313,7 +489,7 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   ctx.fillStyle = p.ink;
   ctx.fillText("Jobs", pad + logoBox + 20, y + 26);
   const jw = ctx.measureText("Jobs").width;
-  ctx.fillStyle = light ? "#059669" : o.style === "emerald" ? "#a7f3d0" : "#34d399";
+  ctx.fillStyle = p.brand;
   ctx.fillText("Scope", pad + logoBox + 20 + jw, y + 26);
   spacing(ctx, 0);
   ctx.font = `600 20px ${FONT}`;
@@ -321,69 +497,128 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   ctx.fillText("Jobs from official career pages", pad + logoBox + 20, y + 56);
 
   // date pill
+  const onBand = o.style === "bold";
   ctx.font = `700 20px ${FONT}`;
   spacing(ctx, 1.5);
   const dl = o.dateLabel.toUpperCase();
   const dw = ctx.measureText(dl).width + 56;
-  ctx.fillStyle = light ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.1)";
+  ctx.fillStyle = onBand ? "#0a0a0a" : light ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.1)";
   rr(ctx, w - pad - dw, y + 15, dw, 44, 22);
   ctx.fill();
-  ctx.strokeStyle = light ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.16)";
+  ctx.strokeStyle = onBand ? "#0a0a0a" : light ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.16)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = light ? "#10b981" : p.accentA;
+  ctx.fillStyle = onBand ? "#facc15" : light ? p.accentA : p.accentA;
   ctx.beginPath();
   ctx.arc(w - pad - dw + 24, y + 37, 5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = p.ink;
+  ctx.fillStyle = onBand ? "#ffffff" : p.ink;
   ctx.fillText(dl, w - pad - dw + 38, y + 38);
   spacing(ctx, 0);
 
   /* eyebrow + headline */
   y += logoBox + (story ? 110 : square ? 52 : 70);
+  const headTop = y;
   ctx.font = `800 21px ${FONT}`;
   spacing(ctx, 2.5);
   const eb = o.eyebrow.toUpperCase();
   const ew = ctx.measureText(eb).width + 48;
-  ctx.fillStyle = light ? "#ecfdf5" : "rgba(255,255,255,0.1)";
+  ctx.fillStyle = light ? p.chipBg : o.style === "bold" ? "#facc15" : "rgba(255,255,255,0.1)";
   rr(ctx, pad, y, ew, 42, 21);
   ctx.fill();
-  ctx.fillStyle = light ? "#047857" : p.accentA;
+  ctx.fillStyle = light ? p.chipInk : o.style === "bold" ? "#0a0a0a" : p.accentA;
   ctx.fillText(eb, pad + 24, y + 22);
   spacing(ctx, 0);
+
+  // optional round sticker, e.g. "320+ live jobs"
+  const stickerR = story ? 104 : square ? 80 : 92;
+  const headMax = w - pad * 2 - (o.stat ? stickerR * 2 + 16 : 0);
 
   const hs = story ? 96 : square ? 72 : 86;
   y += 42 + (square ? 18 : 26);
   ctx.textBaseline = "top";
-  ctx.font = `800 ${hs}px ${FONT}`;
   spacing(ctx, -1.5);
+  const s1 = fitSize(ctx, o.headline[0], headMax, hs, hs * 0.7);
   ctx.fillStyle = p.ink;
-  ctx.fillText(fit(ctx, o.headline[0], w - pad * 2), pad, y);
+  ctx.fillText(fit(ctx, o.headline[0], headMax), pad, y);
   y += hs * 1.04;
-  const line2 = fit(ctx, o.headline[1], w - pad * 2);
+  const s2 = fitSize(ctx, o.headline[1], headMax, Math.min(hs, s1 + 6), hs * 0.7);
+  const line2 = fit(ctx, o.headline[1], headMax);
   const l2w = ctx.measureText(line2).width;
   const tg = ctx.createLinearGradient(pad, 0, pad + Math.max(l2w, 1), 0);
   tg.addColorStop(0, p.accentA);
   tg.addColorStop(1, p.accentB);
   ctx.fillStyle = tg;
-  ctx.fillText(line2, pad, y);
+  ctx.fillText(line2, pad, y + (hs - s2) * 0.5);
+  // underline swoosh under line 2
+  ctx.strokeStyle = tg;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  const uy = y + s2 * 1.02 + (hs - s2) * 0.5;
+  ctx.moveTo(pad + 4, uy);
+  ctx.quadraticCurveTo(pad + l2w * 0.5, uy + 12, pad + Math.min(l2w, headMax) - 4, uy - 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
   spacing(ctx, 0);
-  y += hs * 1.12;
+  y += hs * 1.2;
 
+  if (o.stat) {
+    const sx = w - pad - stickerR;
+    const sy = headTop + 42 + (square ? 18 : 26) + hs * (square ? 0.62 : 0.98);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-0.12);
+    ctx.fillStyle = p.sticker.ring;
+    ctx.beginPath();
+    ctx.arc(0, 0, stickerR + 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = "rgba(0,0,0,0.25)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = p.sticker.bg;
+    ctx.beginPath();
+    ctx.arc(0, 0, stickerR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.setLineDash([6, 8]);
+    ctx.strokeStyle = p.sticker.ink;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, stickerR - 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = p.sticker.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    fitSize(ctx, o.stat.value, stickerR * 1.5, Math.round(stickerR * 0.56), 24, 800);
+    ctx.fillText(o.stat.value, 0, -stickerR * 0.12);
+    ctx.font = `800 ${Math.round(stickerR * 0.2)}px ${FONT}`;
+    spacing(ctx, 1.5);
+    ctx.fillText(fit(ctx, o.stat.label.toUpperCase(), stickerR * 1.5), 0, stickerR * 0.36);
+    spacing(ctx, 0);
+    ctx.restore();
+    ctx.textAlign = "left";
+  }
+
+  ctx.textBaseline = "top";
   if (!square) {
     ctx.font = `500 ${story ? 30 : 27}px ${FONT}`;
     ctx.fillStyle = p.muted;
-    ctx.fillText(fit(ctx, o.sub, w - pad * 2), pad, y);
+    ctx.fillText(fit(ctx, o.sub, headMax), pad, y);
     y += story ? 70 : 58;
   } else {
     y += 8;
   }
 
-  /* job cards */
+  /* job list */
   const footerH = story ? 330 : square ? 150 : 196;
   const listBottom = h - footerH;
   const rows = o.jobs;
-  const gap = story ? 20 : 14;
+  const gap = numbered ? 0 : story ? 20 : 14;
   const maxCard = story ? 148 : 124;
   const cardH = Math.min(
     maxCard,
@@ -393,79 +628,126 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   let cy = y + Math.max(0, (listBottom - y - used) / 2 - 6);
   const small = cardH < 108;
 
-  for (const j of rows) {
-    // card
+  if (numbered) {
+    // editorial list panel
+    const panelPad = 8;
     ctx.save();
-    ctx.shadowColor = p.cardShadow;
-    ctx.shadowBlur = light || o.style === "emerald" ? 30 : 0;
-    ctx.shadowOffsetY = light || o.style === "emerald" ? 10 : 0;
+    if (p.solidCards) {
+      ctx.shadowColor = p.cardShadow;
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 12;
+    }
     ctx.fillStyle = p.card;
-    rr(ctx, pad, cy, w - pad * 2, cardH, 28);
+    rr(ctx, pad - 14, cy - panelPad, w - pad * 2 + 28, used + panelPad * 2, 34);
     ctx.fill();
     ctx.restore();
     ctx.strokeStyle = p.cardBorder;
     ctx.lineWidth = 1.5;
-    rr(ctx, pad + 0.75, cy + 0.75, w - pad * 2 - 1.5, cardH - 1.5, 28);
+    rr(ctx, pad - 14, cy - panelPad, w - pad * 2 + 28, used + panelPad * 2, 34);
     ctx.stroke();
+  }
 
-    // company avatar
-    const av = small ? 62 : 72;
-    const ax = pad + 26;
-    const ay = cy + (cardH - av) / 2;
-    const hue = hashHue(j.company);
-    const ag = ctx.createLinearGradient(ax, ay, ax + av, ay + av);
-    ag.addColorStop(0, `hsl(${hue} 72% 56%)`);
-    ag.addColorStop(1, `hsl(${(hue + 38) % 360} 70% 42%)`);
-    ctx.fillStyle = ag;
-    rr(ctx, ax, ay, av, av, 20);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    rr(ctx, ax, ay, av, av / 2, 20);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `800 ${small ? 24 : 27}px ${FONT}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(initials(j.company), ax + av / 2, ay + av / 2 + 1);
-    ctx.textAlign = "left";
+  rows.forEach((j, i) => {
+    let tx: number;
+    const right0 = w - pad - 24;
+    if (numbered) {
+      // number
+      const num = String(i + 1).padStart(2, "0");
+      ctx.textBaseline = "middle";
+      ctx.font = `800 ${small ? 44 : 52}px ${FONT}`;
+      spacing(ctx, -1);
+      const ng = ctx.createLinearGradient(pad + 14, cy, pad + 90, cy + cardH);
+      ng.addColorStop(0, p.accentA);
+      ng.addColorStop(1, p.accentB);
+      ctx.fillStyle = ng;
+      ctx.fillText(num, pad + 14, cy + cardH / 2 + 2);
+      spacing(ctx, 0);
+      tx = pad + 14 + (small ? 78 : 92);
+      if (i < rows.length - 1) {
+        ctx.strokeStyle = p.divider;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad + 14, cy + cardH);
+        ctx.lineTo(w - pad - 14, cy + cardH);
+        ctx.stroke();
+      }
+    } else {
+      // card
+      ctx.save();
+      ctx.shadowColor = p.cardShadow;
+      ctx.shadowBlur = p.solidCards || o.style === "aurora" ? 30 : 0;
+      ctx.shadowOffsetY = p.solidCards || o.style === "aurora" ? 10 : 0;
+      ctx.fillStyle = p.card;
+      rr(ctx, pad, cy, w - pad * 2, cardH, 28);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = p.cardBorder;
+      ctx.lineWidth = 1.5;
+      rr(ctx, pad + 0.75, cy + 0.75, w - pad * 2 - 1.5, cardH - 1.5, 28);
+      ctx.stroke();
+
+      // company avatar
+      const av = small ? 62 : 72;
+      const ax = pad + 26;
+      const ay = cy + (cardH - av) / 2;
+      const hue = hashHue(j.company);
+      const ag = ctx.createLinearGradient(ax, ay, ax + av, ay + av);
+      ag.addColorStop(0, `hsl(${hue} 72% 56%)`);
+      ag.addColorStop(1, `hsl(${(hue + 38) % 360} 70% 42%)`);
+      ctx.fillStyle = ag;
+      rr(ctx, ax, ay, av, av, 20);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      rr(ctx, ax, ay, av, av / 2, 20);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${small ? 24 : 27}px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(initials(j.company), ax + av / 2, ay + av / 2 + 1);
+      ctx.textAlign = "left";
+      tx = ax + av + 24;
+    }
 
     // arrow button
     const ab = small ? 46 : 52;
-    const abx = w - pad - 24 - ab;
+    const abx = right0 - ab;
     const aby = cy + (cardH - ab) / 2;
-    ctx.fillStyle = light || o.style === "emerald" ? "#0f172a" : "rgba(255,255,255,0.1)";
+    const darkBtn = p.solidCards;
+    ctx.fillStyle = numbered
+      ? light
+        ? "#1c1917"
+        : "#facc15"
+      : darkBtn
+        ? "#0f172a"
+        : "rgba(255,255,255,0.12)";
     rr(ctx, abx, aby, ab, ab, ab / 2);
     ctx.fill();
-    ctx.strokeStyle = light || o.style === "emerald" ? "#ffffff" : p.accentA;
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    const ac = { x: abx + ab / 2, y: aby + ab / 2 };
-    ctx.beginPath();
-    ctx.moveTo(ac.x - 7, ac.y + 7);
-    ctx.lineTo(ac.x + 7, ac.y - 7);
-    ctx.moveTo(ac.x - 4, ac.y - 7);
-    ctx.lineTo(ac.x + 7, ac.y - 7);
-    ctx.lineTo(ac.x + 7, ac.y + 4);
-    ctx.stroke();
+    arrowGlyph(
+      ctx,
+      abx + ab / 2,
+      aby + ab / 2,
+      numbered ? (light ? "#ffffff" : "#0a0a0a") : darkBtn ? "#ffffff" : p.accentA,
+    );
 
     // chip
     const right = abx - 18;
+    let chipW = 0;
+    ctx.textBaseline = "middle";
     if (j.tag) {
       ctx.font = `700 ${small ? 18 : 20}px ${FONT}`;
-      const tw = ctx.measureText(j.tag).width + 30;
+      chipW = ctx.measureText(j.tag).width + 30;
       const th = small ? 34 : 38;
+      const ty = numbered ? cy + (cardH / 2 - th) / 2 + 4 : cy + 22;
       ctx.fillStyle = p.chipBg;
-      rr(ctx, right - tw, cy + 22, tw, th, th / 2);
+      rr(ctx, right - chipW, ty, chipW, th, th / 2);
       ctx.fill();
       ctx.fillStyle = p.chipInk;
-      ctx.fillText(j.tag, right - tw + 15, cy + 22 + th / 2 + 1);
-      // chip only blocks the title row
+      ctx.fillText(j.tag, right - chipW + 15, ty + th / 2 + 1);
     }
 
     // text
-    const tx = ax + av + 24;
-    const titleMax = right - tx - (j.tag ? ctx.measureText(j.tag).width + 44 : 0);
+    const titleMax = right - tx - (j.tag ? chipW + 14 : 0);
     ctx.textBaseline = "alphabetic";
     ctx.font = `800 ${small ? 28 : 32}px ${FONT}`;
     spacing(ctx, -0.4);
@@ -478,7 +760,7 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
     const meta = [j.company, j.location].filter(Boolean).join("  •  ");
     ctx.fillText(fit(ctx, meta, right - tx), tx, mid + (small ? 30 : 34));
     cy += cardH + gap;
-  }
+  });
 
   /* footer panel */
   const fh = square ? 112 : 128;
@@ -490,8 +772,13 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  const panelInk = light ? "#ffffff" : p.ink;
-  const panelMuted = light ? "rgba(226,232,240,0.78)" : p.muted;
+  const yellowPanel = o.style === "bold";
+  const panelInk = yellowPanel ? "#0a0a0a" : light ? "#ffffff" : p.ink;
+  const panelMuted = yellowPanel
+    ? "rgba(10,10,10,0.72)"
+    : light
+      ? "rgba(231,229,228,0.78)"
+      : p.muted;
   ctx.textBaseline = "middle";
   ctx.font = `800 ${square ? 26 : 28}px ${FONT}`;
   ctx.fillStyle = panelInk;
@@ -508,8 +795,8 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
   const px = w - pad - 30 - pw;
   const py = fy + (fh - ph) / 2 - 8;
   const pg = ctx.createLinearGradient(px, py, px + pw, py + ph);
-  pg.addColorStop(0, "#6ee7b7");
-  pg.addColorStop(1, "#5eead4");
+  pg.addColorStop(0, p.cta[0]);
+  pg.addColorStop(1, p.cta[1]);
   ctx.fillStyle = pg;
   rr(ctx, px, py, pw, ph, ph / 2);
   ctx.fill();
@@ -540,9 +827,17 @@ export function drawSocialCard(canvas: HTMLCanvasElement, o: CardOptions) {
     ctx.font = `600 24px ${FONT}`;
     ctx.fillStyle = p.muted;
     ctx.textAlign = "center";
-    ctx.fillText("New jobs every day · Save & share with a friend", w / 2, h - 78);
+    ctx.fillText("New jobs every day · Telegram @jobsscope_in", w / 2, h - 78);
     ctx.textAlign = "left";
   }
+}
+
+/** Sticker text for a live-jobs count: 7 -> "7", 128 -> "120+", 1534 -> "1.5K+". */
+export function statFor(count: number, label: string): CardOptions["stat"] {
+  if (count < 5) return undefined;
+  if (count < 20) return { value: String(count), label };
+  if (count < 1000) return { value: `${Math.floor(count / 10) * 10}+`, label };
+  return { value: `${Math.floor(count / 100) / 10}K+`, label };
 }
 
 /** Picks a short right-side chip for a job. */
