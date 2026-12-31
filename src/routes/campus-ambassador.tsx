@@ -27,6 +27,7 @@ import { WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 import {
   AMBASSADOR_LEVELS,
   AMBASSADOR_PERKS,
+  SITE,
   TOP_PERFORMER_REWARD,
   ambassadorLink,
 } from "@/config/ambassador";
@@ -38,12 +39,13 @@ import {
 } from "@/services/ambassadors";
 import { cn } from "@/lib/utils";
 import { AmbassadorKit } from "@/components/ambassador/AmbassadorKit";
+import { AMBASSADOR_CODE_KEY, getAmbassadorRef } from "@/lib/ambassador-ref";
 
 const PAGE_URL = "https://jobsscope.in/campus-ambassador";
 const TITLE = "JobsScope Campus Ambassador Program — free for students";
 const DESCRIPTION =
   "Become a JobsScope Campus Ambassador. Share real jobs with your college, get a certificate, LinkedIn recommendation and monthly rewards. Free to join.";
-const CODE_KEY = "js_ca_code";
+const CODE_KEY = AMBASSADOR_CODE_KEY;
 
 const FAQ = [
   {
@@ -257,6 +259,8 @@ function ApplyForm({ onDone }: { onDone: (code: string) => void }) {
   const [f, setF] = useState(EMPTY);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [invitedBy, setInvitedBy] = useState<string | null>(null);
+  useEffect(() => setInvitedBy(getAmbassadorRef()), []);
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
@@ -268,7 +272,7 @@ function ApplyForm({ onDone }: { onDone: (code: string) => void }) {
     }
     setBusy(true);
     try {
-      const r = await applyAsAmbassador(f);
+      const r = await applyAsAmbassador({ ...f, referred_by: invitedBy });
       toast.success(r.existing ? "Welcome back! Here is your link." : "Application received!");
       onDone(r.code);
     } catch (err) {
@@ -288,6 +292,11 @@ function ApplyForm({ onDone }: { onDone: (code: string) => void }) {
       <p className="mt-1 text-xs text-muted-foreground">
         You get your personal link right after you apply.
       </p>
+      {invitedBy && (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-primary">
+          <Users className="h-3.5 w-3.5" aria-hidden="true" /> Invited by a JobsScope ambassador
+        </p>
+      )}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="sm:col-span-2">
           <span className={label}>Full name *</span>
@@ -402,6 +411,88 @@ function ApplyForm({ onDone }: { onDone: (code: string) => void }) {
         Get my ambassador link
       </Button>
     </form>
+  );
+}
+
+/* ------------------------- invite more ambassadors ------------------------ */
+
+function inviteAmbassadorText(code: string, college: string) {
+  return [
+    "Hey! 👋 Main JobsScope ka Campus Ambassador hun.",
+    "",
+    `Tum bhi ban sakte ho${college && college !== "your campus" ? ` (${college} ya kisi bhi college se)` : ""}: apne college groups me real jobs share karo, aur pao certificate + LinkedIn recommendation. Bilkul free.`,
+    "",
+    `Apply (1 minute): ${SITE}/campus-ambassador?ref=ca-${code}`,
+  ].join("\n");
+}
+
+function InviteAmbassadors({
+  code,
+  college,
+  recruits,
+}: {
+  code: string;
+  college: string;
+  recruits?: number | undefined;
+}) {
+  const link = `${SITE}/campus-ambassador?ref=ca-${code}`;
+  const text = inviteAmbassadorText(code, college);
+  return (
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
+      <div className="flex items-start gap-3">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white">
+          <Users className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-bold text-foreground">Build your ambassador team</h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+            Invite friends from your college or other colleges to become ambassadors. Everyone who
+            applies from this link shows up as your team, and their first visit counts as your
+            visitor too.
+          </p>
+        </div>
+        {typeof recruits === "number" && (
+          <div className="shrink-0 rounded-2xl bg-surface px-3 py-2 text-center">
+            <p className="text-lg font-extrabold tabular-nums text-foreground">
+              {nf.format(recruits)}
+            </p>
+            <p className="text-[10px] font-medium text-muted-foreground">in your team</p>
+          </div>
+        )}
+      </div>
+      <div className="mt-3 flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-surface p-2 pl-3">
+        <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground sm:text-sm">
+          {link}
+        </span>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="shrink-0 rounded-xl"
+          onClick={() => void copy(link, "Invite link copied")}
+        >
+          <Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy
+        </Button>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <Button asChild className="rounded-full bg-[#25D366] text-white hover:bg-[#1fb857]">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <WhatsAppIcon className="h-4 w-4" /> Invite on WhatsApp
+          </a>
+        </Button>
+        <Button
+          variant="outline"
+          className="rounded-full"
+          onClick={() => void copy(text, "Invite message copied")}
+        >
+          <Share2 className="h-4 w-4" aria-hidden="true" /> Copy invite message
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -614,6 +705,11 @@ function CampusAmbassadorPage() {
                 ) : (
                   <div className="space-y-6">
                     <MyLink code={code} stats={statsQ.data} />
+                    <InviteAmbassadors
+                      code={code}
+                      college={statsQ.data?.college || ""}
+                      recruits={statsQ.data?.recruits}
+                    />
                     <AmbassadorKit
                       code={code}
                       name={statsQ.data?.first_name || "a friend"}

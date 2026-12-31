@@ -33,6 +33,8 @@ const JOBS_DB_ORIGIN = (() => {
   }
 })();
 import { installClickTracking, trackPageView } from "@/lib/analytics";
+import { installAmbassadorNudge, rememberAmbassadorRef } from "@/lib/ambassador-ref";
+import { toast } from "sonner";
 
 function NotFoundComponent() {
   return (
@@ -277,7 +279,26 @@ function RootComponent() {
   useEffect(() => installClickTracking(), []);
   useEffect(() => {
     trackPageView();
+    rememberAmbassadorRef();
   }, [locationKey]);
+
+  // One polite invite to the Campus Ambassador programme after an Apply click.
+  const router = useRouter();
+  useEffect(
+    () =>
+      installAmbassadorNudge(() =>
+        toast("Know friends looking for jobs? 🎓", {
+          description:
+            "Become a JobsScope Campus Ambassador. Share jobs with your college and get a certificate. Free.",
+          duration: 12000,
+          action: {
+            label: "Join",
+            onClick: () => void router.navigate({ to: "/campus-ambassador" }),
+          },
+        }),
+      ),
+    [router],
+  );
 
   return (
     <QueryClientProvider client={queryClient}>

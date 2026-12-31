@@ -10,6 +10,8 @@ export interface AmbassadorApplication {
   grad_year?: string;
   linkedin?: string;
   motivation?: string;
+  /** Code of the ambassador who invited this student (optional). */
+  referred_by?: string | null;
 }
 
 export interface ApplyResult {
@@ -27,6 +29,8 @@ export interface AmbassadorStats {
   visitors_month: number;
   applies_total: number;
   applies_month: number;
+  /** Students who applied as ambassadors from this ambassador's invite link (Phase 19). */
+  recruits?: number;
 }
 
 export interface LeaderboardRow {
@@ -43,6 +47,9 @@ export interface AdminAmbassador extends AmbassadorApplication {
   admin_note: string | null;
   visitors: number;
   applies: number;
+  /** Phase 19: who invited this ambassador, and how many they invited. */
+  referred_by?: string | null;
+  recruits?: number;
 }
 
 const friendly = (msg: string) =>
@@ -51,7 +58,7 @@ const friendly = (msg: string) =>
     : msg;
 
 export async function applyAsAmbassador(a: AmbassadorApplication): Promise<ApplyResult> {
-  const { data, error } = await authDb().rpc("apply_campus_ambassador", {
+  const base = {
     p_full_name: a.full_name,
     p_email: a.email,
     p_phone: a.phone,
@@ -61,7 +68,16 @@ export async function applyAsAmbassador(a: AmbassadorApplication): Promise<Apply
     p_grad_year: a.grad_year || null,
     p_linkedin: a.linkedin || null,
     p_motivation: a.motivation || null,
-  });
+  };
+  const db = authDb();
+  let { data, error } = a.referred_by
+    ? await db.rpc("apply_campus_ambassador", { ...base, p_referred_by: a.referred_by })
+    : await db.rpc("apply_campus_ambassador", base);
+  // Before the Phase 19 SQL runs, the database does not know p_referred_by yet:
+  // apply without it so no student is ever blocked.
+  if (error && a.referred_by && /function|schema cache|p_referred_by/i.test(error.message)) {
+    ({ data, error } = await db.rpc("apply_campus_ambassador", base));
+  }
   if (error) throw new Error(friendly(error.message));
   return data as ApplyResult;
 }

@@ -225,6 +225,11 @@ function Row({ a, rank, onChanged }: { a: AdminAmbassador; rank: number; onChang
             {nf.format(a.visitors)}
           </p>
           <p className="text-[10px] text-muted-foreground">{nf.format(a.applies)} applies</p>
+          {!!a.recruits && (
+            <p className="text-[10px] font-semibold text-primary">
+              {nf.format(a.recruits)} invited
+            </p>
+          )}
         </div>
       </div>
 
@@ -248,6 +253,12 @@ function Row({ a, rank, onChanged }: { a: AdminAmbassador; rank: number; onChang
               year: "numeric",
             })}
           </p>
+          {a.referred_by && (
+            <p>
+              <span className="text-muted-foreground">Invited by:</span>{" "}
+              <span className="font-mono">ca-{a.referred_by}</span>
+            </p>
+          )}
           {a.linkedin && (
             <p className="truncate">
               <a
@@ -269,6 +280,15 @@ function Row({ a, rank, onChanged }: { a: AdminAmbassador; rank: number; onChang
       )}
 
       <div className="mt-3 flex flex-wrap gap-1.5">
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-8 rounded-full px-3"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? "Hide details" : "Details"}
+        </Button>
         {a.status !== "approved" && (
           <Button
             size="sm"
@@ -401,6 +421,8 @@ export function AmbassadorsPanel() {
       "code",
       "visitors",
       "applies",
+      "referred_by",
+      "recruits",
       "created_at",
     ] as const;
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;

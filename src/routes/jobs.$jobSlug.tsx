@@ -19,6 +19,7 @@ import { Facts, Section } from "@/components/jobs/JobDetailsModal";
 import { SkillBadge } from "@/components/jobs/badges";
 import { JobCard } from "@/components/jobs/JobCard";
 import { PartnerLinks } from "@/components/jobs/PartnerLinks";
+import { AmbassadorPromo } from "@/components/ambassador/AmbassadorPromo";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { cn } from "@/lib/utils";
 import {
@@ -224,6 +225,7 @@ function JobPage() {
           </div>
           <WhatsAppChannelCompact className="mt-4" />
           <TelegramChannelCompact className="mt-2" />
+          <AmbassadorPromo className="mt-4" />
           <PartnerLinks domain={job.domain} className="mt-4" />
         </aside>
       </div>

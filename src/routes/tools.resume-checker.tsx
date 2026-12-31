@@ -25,6 +25,7 @@ import {
   type CheckResult,
 } from "@/lib/resume-check";
 import { ShareRow } from "@/components/common/ToolShare";
+import { AmbassadorPromo } from "@/components/ambassador/AmbassadorPromo";
 import { ResumeUpload } from "@/components/resume/ResumeUpload";
 import { listVisibleJobs } from "@/services/jobService";
 
@@ -444,6 +445,8 @@ function ResumeCheckerPage() {
             <ResumeJobMatches key={checked} resume={checked} />
           </Suspense>
         )}
+
+        {(checked || result) && <AmbassadorPromo variant="inline" className="mt-8" />}
 
         <Faq />
       </section>
