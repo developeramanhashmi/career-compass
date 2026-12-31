@@ -42,19 +42,39 @@ import { AmbassadorKit } from "@/components/ambassador/AmbassadorKit";
 import { AMBASSADOR_CODE_KEY, getAmbassadorRef } from "@/lib/ambassador-ref";
 
 const PAGE_URL = "https://jobsscope.in/campus-ambassador";
-const TITLE = "JobsScope Campus Ambassador Program — free for students";
+const TITLE = "Campus Ambassador Program India (Free & Remote) | JobsScope";
 const DESCRIPTION =
-  "Become a JobsScope Campus Ambassador. Share real jobs with your college, get a certificate, LinkedIn recommendation and monthly rewards. Free to join.";
+  "Join the free JobsScope Campus Ambassador program. A remote, work-from-phone role for college students in India: share real jobs, get a certificate and LinkedIn recommendation.";
 const CODE_KEY = AMBASSADOR_CODE_KEY;
 
 const FAQ = [
+  {
+    q: "What is the JobsScope Campus Ambassador program?",
+    a: "It is a free, remote program for college students in India. You share real fresher jobs and internships from JobsScope with your classmates using your own link, and we count how many students you help. Good work earns a certificate, a LinkedIn recommendation and monthly rewards.",
+  },
   {
     q: "Who can apply?",
     a: "Any college student in India. First-year to final-year, any course. You only need a phone and a few campus groups to share in.",
   },
   {
+    q: "Is it a remote or work from home role?",
+    a: "Yes. Everything is done from your phone: sharing in WhatsApp and Telegram groups, LinkedIn and your college notice boards. There is no office and no fixed timing.",
+  },
+  {
+    q: "How much time does it take?",
+    a: "Most ambassadors spend 15 to 30 minutes a few times a week. You decide how much you do; your numbers simply grow with how often you share.",
+  },
+  {
+    q: "Is it paid? Is there a stipend?",
+    a: `There is no fixed stipend. The top performer each month gets a reward (${TOP_PERFORMER_REWARD}), and you earn 20% when a company you bring features a job on JobsScope.`,
+  },
+  {
     q: "Do I have to pay anything?",
     a: "No. Joining is completely free. We will never ask an ambassador for money.",
+  },
+  {
+    q: "Will I get a certificate?",
+    a: "Yes. You get a JobsScope Campus Ambassador certificate at the Bronze level (50 visitors), and a LinkedIn recommendation from Silver (200 visitors).",
   },
   {
     q: "How are visitors counted?",
@@ -79,6 +99,24 @@ export const Route = createFileRoute("/campus-ambassador")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:url", content: PAGE_URL },
+      { property: "og:type", content: "website" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESCRIPTION },
+      {
+        name: "keywords",
+        content:
+          "campus ambassador program, campus ambassador internship, campus ambassador program India, student ambassador program, remote internship for college students, work from home internship for students",
+      },
+      {
+        "script:ld+json": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://jobsscope.in/" },
+            { "@type": "ListItem", position: 2, name: "Campus Ambassador Program", item: PAGE_URL },
+          ],
+        },
+      },
       {
         "script:ld+json": {
           "@context": "https://schema.org",
@@ -647,8 +685,8 @@ function CampusAmbassadorPage() {
             <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" /> For college students
           </>
         }
-        title="Become a JobsScope Campus Ambassador"
-        description="Help your friends find real jobs from company career pages. Earn a certificate, a LinkedIn recommendation and monthly rewards. Free to join."
+        title="JobsScope Campus Ambassador Program"
+        description="A free, remote campus ambassador role for college students in India. Help your friends find real jobs from company career pages and earn a certificate, a LinkedIn recommendation and monthly rewards."
       >
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           <Button asChild size="lg" variant="secondary" className="rounded-full">
@@ -826,6 +864,57 @@ function CampusAmbassadorPage() {
 
       <section className="border-t border-border/60 bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+          <div className="mb-10 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+            <div className="min-w-0">
+              <h2 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                What is a campus ambassador program?
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                A campus ambassador represents a company or product in their college. At JobsScope,
+                that means telling classmates about real fresher jobs and internships taken straight
+                from company career pages, so they can apply on the employer's own website without
+                agents or fees.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                It works like a remote, part-time marketing internship: you plan what to share, post
+                it in your groups and see your own numbers grow. It is a real point for your resume
+                and a good way to learn digital marketing while you study.
+              </p>
+              <p className="mt-3 text-sm">
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: "campus-ambassador-program-india" }}
+                  className="font-semibold text-primary hover:underline"
+                >
+                  Read the guide: how to get selected as a campus ambassador →
+                </Link>
+              </p>
+            </div>
+            <div className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-card">
+              <h3 className="text-sm font-bold text-foreground">Skills you will build</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {[
+                  "Social media marketing",
+                  "Communication",
+                  "Community building",
+                  "Content writing",
+                  "Campaign planning",
+                  "Reading your own analytics",
+                ].map((t) => (
+                  <li
+                    key={t}
+                    className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-foreground"
+                  >
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                Open to every year and course: B.Tech, BCA, B.Com, BBA, BA, B.Sc, MBA and more.
+              </p>
+            </div>
+          </div>
+
           <h2 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
             What you get
           </h2>
@@ -848,7 +937,7 @@ function CampusAmbassadorPage() {
 
           <div className="mx-auto mt-10 max-w-3xl">
             <h2 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-              Questions
+              Campus ambassador FAQs
             </h2>
             <div className="mt-5 space-y-3">
               {FAQ.map((f) => (

@@ -28,6 +28,7 @@ import {
   type AdminAmbassador,
 } from "@/services/ambassadors";
 import { cn } from "@/lib/utils";
+import { AmbassadorShoutout } from "@/components/admin/AmbassadorShoutout";
 
 const RANGES = [
   { days: 7, label: "7 days" },
@@ -575,6 +576,8 @@ export function AmbassadorsPanel() {
           )}
         </section>
       </div>
+
+      <AmbassadorShoutout />
     </div>
   );
 }

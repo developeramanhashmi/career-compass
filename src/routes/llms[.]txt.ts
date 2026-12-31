@@ -75,6 +75,7 @@ export const Route = createFileRoute("/llms.txt")({
           `- [Free ATS resume checker](${SITE_URL}/tools/resume-checker): paste a resume and a job description to see a score, missing keywords and fixes. Runs in the browser; nothing is uploaded.`,
           `- [Jobs widget for colleges](${SITE_URL}/for-colleges): free auto-updating fresher jobs and internships list that colleges can embed on their website.`,
           `- [College job pages](${SITE_URL}/colleges): a page per partner college with fresher jobs and internships near that campus.`,
+          `- [Campus Ambassador program](${SITE_URL}/campus-ambassador): free, remote program for college students in India to share real jobs with their college; certificate, LinkedIn recommendation and monthly rewards.`,
           `- [About](${SITE_URL}/about)`,
           `- [For employers](${SITE_URL}/advertise): feature a job (clearly labelled "Featured"); candidates still apply free on the employer's site.`,
           "",

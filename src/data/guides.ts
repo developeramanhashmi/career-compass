@@ -461,6 +461,92 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    slug: "campus-ambassador-program-india",
+    title: "Campus ambassador programs in India: what they are and how to get selected",
+    description:
+      "What a campus ambassador does, what you can gain, how to spot fake programs and how to get selected. A practical guide for college students in India.",
+    summary: "What the role really involves, and how to make it count on your resume.",
+    category: "Internships",
+    updated: "2026-12-31",
+    readMinutes: 5,
+    intro:
+      "Campus ambassador programs are one of the easiest ways for college students to get real marketing experience without leaving campus. Many companies, apps and startups in India run them. This guide explains what the role usually involves, what you can realistically gain, how to avoid programs that ask you for money and how to stand out when you apply.",
+    keyPoints: [
+      "A campus ambassador promotes a company or product in their college, mostly from a phone.",
+      "Most programs are part-time and remote; rewards are usually certificates, recommendations and performance prizes, not a fixed salary.",
+      "A genuine program never asks you to pay a fee to join.",
+      "Track your own numbers so you can show real results on your resume and in interviews.",
+    ],
+    sections: [
+      {
+        heading: "What does a campus ambassador do?",
+        bullets: [
+          "Shares the company's posts, links or offers in class, club and hostel groups.",
+          "Talks to the placement cell, student clubs and seniors about the product.",
+          "Puts up posters or QR codes on notice boards where allowed.",
+          "Collects feedback from students and passes it back to the company.",
+          "Reports what worked: how many people visited, signed up or applied.",
+        ],
+      },
+      {
+        heading: "What you can gain",
+        bullets: [
+          "Practical digital marketing and communication experience while you study.",
+          "A certificate and, in good programs, a LinkedIn recommendation from the team.",
+          "Performance rewards such as vouchers, goodies or cash prizes for top ambassadors.",
+          "A network of students from other colleges and contacts inside the company.",
+          'A concrete resume point with numbers, for example: "Brought 300+ students to a job portal in 2 months".',
+        ],
+      },
+      {
+        heading: "How to check that a program is genuine",
+        bullets: [
+          "There is no registration, training or kit fee. If someone asks you to pay, walk away.",
+          "The company has a real website and product you can use yourself.",
+          "Rewards and rules are written down clearly before you start.",
+          "You are not asked to share other students' personal data without their consent.",
+          "Read our guide on fake job offers for more warning signs.",
+        ],
+      },
+      {
+        heading: "How to get selected",
+        steps: [
+          "Use the product yourself first, so you can explain it honestly.",
+          "In the application, mention the groups you can reach: class, branch, clubs, hostel, placement updates.",
+          "Add a short plan: what you will share in the first two weeks and where.",
+          "Keep your LinkedIn profile updated with your college, course and year.",
+          "Once selected, post regularly instead of all at once, and check your numbers every week.",
+        ],
+      },
+      {
+        heading: "Making it count on your resume",
+        paragraphs: [
+          "Write it under Experience or Positions of Responsibility. Lead with results, not duties: how many people you reached, how many signed up and which idea worked best. Keep screenshots of your dashboard so you can back the numbers up in interviews.",
+          "JobsScope runs a free, remote campus ambassador program where you share real fresher jobs and internships with your college and see your own visitor count live.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Is a campus ambassador program an internship?",
+        a: "Many companies call it a campus ambassador internship. It is usually part-time and remote, and is paid through rewards or incentives rather than a fixed stipend. Check the terms of each program.",
+      },
+      {
+        q: "Can first-year students become campus ambassadors?",
+        a: "Yes, most programs, including JobsScope's, accept students from any year and any course.",
+      },
+      {
+        q: "How much time does it take?",
+        a: "Usually a few hours a week. Regular short posts work better than one big push.",
+      },
+    ],
+    related: [
+      { label: "Apply as a JobsScope Campus Ambassador", to: "/campus-ambassador" },
+      { label: "Internships in India", to: "/jobs/role/internship" },
+      { label: "Spot fake job offers", to: "/guides/fake-job-offers" },
+    ],
+  },
+  {
     slug: "college-website-jobs-section",
     title: "How to add a free live jobs section to your college website",
     description:
