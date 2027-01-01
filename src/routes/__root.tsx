@@ -14,6 +14,7 @@ import { Home, Search } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { isChunkLoadError, reloadForFreshCode } from "@/lib/lazy-retry";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SavedJobsProvider } from "@/hooks/useSavedJobs";
@@ -119,9 +120,14 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  // A missing code file after a new deploy (or a dropped download) is fixed by
+  // loading the latest version, so do that once automatically instead of
+  // showing this page.
+  const staleCode = isChunkLoadError(error);
   useEffect(() => {
+    if (staleCode && reloadForFreshCode()) return;
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  }, [error, staleCode]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -135,6 +141,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
+              if (staleCode) {
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}

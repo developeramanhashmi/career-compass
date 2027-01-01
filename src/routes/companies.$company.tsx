@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
+import { lazyWithRetry } from "@/lib/lazy-retry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -22,7 +23,7 @@ import {
 import { getCompany } from "@/services/jobService";
 import type { Job } from "@/types";
 
-const JobDetailsModal = lazy(() =>
+const JobDetailsModal = lazyWithRetry(() =>
   import("@/components/jobs/JobDetailsModal").then((module) => ({
     default: module.JobDetailsModal,
   })),

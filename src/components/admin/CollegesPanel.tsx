@@ -1,4 +1,5 @@
-import { lazy, Suspense, useDeferredValue, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useDeferredValue, useMemo, useState, type FormEvent } from "react";
+import { lazyWithRetry } from "@/lib/lazy-retry";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -35,12 +36,12 @@ import { listVisibleJobs } from "@/services/jobService";
 import { collegeStats } from "@/lib/collegeStats";
 import { collegeRef } from "@/lib/colleges";
 
-const CollegeShareTemplates = lazy(() =>
+const CollegeShareTemplates = lazyWithRetry(() =>
   import("@/components/colleges/CollegeShareTemplates").then((m) => ({
     default: m.CollegeShareTemplates,
   })),
 );
-const WidgetBuilder = lazy(() =>
+const WidgetBuilder = lazyWithRetry(() =>
   import("@/components/admin/WidgetBuilder").then((m) => ({ default: m.WidgetBuilder })),
 );
 

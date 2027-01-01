@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useEffect,
   useMemo,
@@ -8,6 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { lazyWithRetry } from "@/lib/lazy-retry";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ResumeMatchPill } from "@/components/resume/ResumeMatchPromo";
 import { useQuery } from "@tanstack/react-query";
@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils";
 import { relativeTime } from "@/lib/job-utils";
 import type { Company, Job } from "@/types";
 
-const JobDetailsModal = lazy(() =>
+const JobDetailsModal = lazyWithRetry(() =>
   import("@/components/jobs/JobDetailsModal").then((module) => ({
     default: module.JobDetailsModal,
   })),

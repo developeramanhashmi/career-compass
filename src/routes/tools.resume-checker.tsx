@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { lazyWithRetry } from "@/lib/lazy-retry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -60,7 +61,7 @@ function clearSavedResume() {
 }
 
 // Loaded only after the first check, so the page opens as fast as before.
-const ResumeJobMatches = lazy(() =>
+const ResumeJobMatches = lazyWithRetry(() =>
   import("@/components/resume/ResumeJobMatches").then((m) => ({ default: m.ResumeJobMatches })),
 );
 

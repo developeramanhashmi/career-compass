@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { lazyWithRetry } from "@/lib/lazy-retry";
 import {
   Check,
   Copy,
@@ -17,7 +18,7 @@ import { WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 import { AMBASSADOR_DESTINATIONS, ambassadorLink } from "@/config/ambassador";
 import { cn } from "@/lib/utils";
 
-const PosterMaker = lazy(() => import("./PosterMaker"));
+const PosterMaker = lazyWithRetry(() => import("./PosterMaker"));
 
 type DestId = (typeof AMBASSADOR_DESTINATIONS)[number]["id"];
 

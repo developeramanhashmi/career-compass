@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { lazyWithRetry } from "@/lib/lazy-retry";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { BadgeCheck, SlidersHorizontal, Sparkles } from "lucide-react";
@@ -31,7 +32,7 @@ import { EXPERIENCE_CHOICES, findExperienceChoice, matchExperienceChoice } from 
 import type { Job, JobQuery } from "@/types";
 import { CollegeWidgetPromo } from "@/components/colleges/CollegeWidgetPromo";
 
-const JobDetailsModal = lazy(() =>
+const JobDetailsModal = lazyWithRetry(() =>
   import("@/components/jobs/JobDetailsModal").then((module) => ({
     default: module.JobDetailsModal,
   })),

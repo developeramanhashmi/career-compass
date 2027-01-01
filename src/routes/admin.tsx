@@ -1,4 +1,4 @@
-import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -56,37 +56,34 @@ import { Field, NativeSelect } from "@/components/admin/fields";
 import { CompanyFormDialog } from "@/components/admin/CompanyFormDialog";
 import { JobFormDialog, JOB_STATUS_OPTIONS } from "@/components/admin/JobFormDialog";
 import { clearLiveCache } from "@/services/liveData";
+import { PanelBoundary } from "@/components/admin/PanelBoundary";
+import { lazyWithRetry } from "@/lib/lazy-retry";
 
 // Heavier tabs load only when opened, so the admin panel itself opens faster.
-const AnalyticsPanel = lazy(() =>
+const AnalyticsPanel = lazyWithRetry(() =>
   import("@/components/admin/AnalyticsPanel").then((m) => ({ default: m.AnalyticsPanel })),
 );
-const WhatsAppPostPanel = lazy(() =>
+const WhatsAppPostPanel = lazyWithRetry(() =>
   import("@/components/admin/WhatsAppPostPanel").then((m) => ({ default: m.WhatsAppPostPanel })),
 );
-const LinkedInPostPanel = lazy(() =>
+const LinkedInPostPanel = lazyWithRetry(() =>
   import("@/components/admin/LinkedInPostPanel").then((m) => ({ default: m.LinkedInPostPanel })),
 );
-const InstagramPostPanel = lazy(() =>
+const InstagramPostPanel = lazyWithRetry(() =>
   import("@/components/admin/InstagramPostPanel").then((m) => ({ default: m.InstagramPostPanel })),
 );
-const AmbassadorsPanel = lazy(() =>
+const AmbassadorsPanel = lazyWithRetry(() =>
   import("@/components/admin/AmbassadorsPanel").then((m) => ({ default: m.AmbassadorsPanel })),
 );
 
-const JobFlowPanel = lazy(() =>
+const JobFlowPanel = lazyWithRetry(() =>
   import("@/components/admin/JobFlowPanel").then((m) => ({ default: m.JobFlowPanel })),
 );
 
-const CollegesPanel = lazy(() =>
+const CollegesPanel = lazyWithRetry(() =>
   import("@/components/admin/CollegesPanel").then((m) => ({ default: m.CollegesPanel })),
 );
 
-const TabFallback = () => (
-  <div className="grid place-items-center rounded-2xl border border-border bg-card py-16 text-sm text-muted-foreground">
-    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-  </div>
-);
 import {
   adminDb,
   checkIsAdmin,
@@ -426,15 +423,15 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         </TabsContent>
 
         <TabsContent value="flow" className="mt-4">
-          <Suspense fallback={<TabFallback />}>
+          <PanelBoundary>
             <JobFlowPanel jobs={jobs} companies={companies} />
-          </Suspense>
+          </PanelBoundary>
         </TabsContent>
 
         <TabsContent value="analytics" className="mt-4">
-          <Suspense fallback={<TabFallback />}>
+          <PanelBoundary>
             <AnalyticsPanel />
-          </Suspense>
+          </PanelBoundary>
         </TabsContent>
 
         <TabsContent value="companies" className="mt-4">
@@ -450,33 +447,33 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         </TabsContent>
 
         <TabsContent value="whatsapp" className="mt-4">
-          <Suspense fallback={<TabFallback />}>
+          <PanelBoundary>
             <WhatsAppPostPanel jobs={jobs} companyName={companyName} />
-          </Suspense>
+          </PanelBoundary>
         </TabsContent>
 
         <TabsContent value="linkedin" className="mt-4">
-          <Suspense fallback={<TabFallback />}>
+          <PanelBoundary>
             <LinkedInPostPanel jobs={jobs} companyName={companyName} />
-          </Suspense>
+          </PanelBoundary>
         </TabsContent>
 
         <TabsContent value="instagram" className="mt-4">
-          <Suspense fallback={<TabFallback />}>
+          <PanelBoundary>
             <InstagramPostPanel jobs={jobs} companyName={companyName} />
-          </Suspense>
+          </PanelBoundary>
         </TabsContent>
 
         <TabsContent value="ambassadors" className="mt-4">
-          <Suspense fallback={<TabFallback />}>
+          <PanelBoundary>
             <AmbassadorsPanel />
-          </Suspense>
+          </PanelBoundary>
         </TabsContent>
 
         <TabsContent value="colleges" className="mt-4">
-          <Suspense fallback={<TabFallback />}>
+          <PanelBoundary>
             <CollegesPanel />
-          </Suspense>
+          </PanelBoundary>
         </TabsContent>
       </Tabs>
 
