@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { CONTACT } from "@/config/contact";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "JobsScope brings openings from many company career pages into one searchable interface, so job seekers stop checking hundreds of sites.",
+          "JobsScope brings jobs from the official career pages of companies hiring in India into one free search. Learn how listings are collected and kept fresh.",
       },
       { property: "og:title", content: "About JobsScope" },
       {
@@ -25,20 +26,24 @@ export const Route = createFileRoute("/about")({
 
 const SECTIONS = [
   {
-    title: "Our Mission",
-    body: "Finding a good job should not require checking hundreds of company career pages every day. JobsScope exists to remove that repetitive work so people can spend their energy on preparing and applying instead of searching.",
+    title: "Our mission",
+    body: "Finding a good job should not mean checking hundreds of company career pages every day. JobsScope does that repetitive work so students, freshers and experienced professionals in India can spend their time preparing and applying instead of searching.",
   },
   {
-    title: "What We Do",
-    body: "We bring job openings from many companies into one searchable interface. Roles are organised by skill, experience level, domain, location and work mode, so a fresher looking for a Python internship and a senior engineer looking for a remote platform role can both get to the right list quickly.",
+    title: "What we do",
+    body: "We bring openings from the official career pages of companies hiring in India into one search. Jobs are organised by role, city, experience and work mode, with pages for freshers, internships, remote work and major cities. We also publish free career guides and browser-based resume tools that never upload your resume.",
   },
   {
-    title: "How Data Is Collected",
-    body: "Job information is gathered from the official career pages of the companies on the platform, then structured into a consistent format. Listings are re-checked on a regular schedule; roles that are closed or removed stop appearing in search results. Where a company does not publish a salary, deadline or work mode, we show that the information is not specified rather than filling the gap with a guess.",
+    title: "How jobs are collected",
+    body: "Our system reads the public job boards that companies use for their own careers pages, several times a day. Each listing keeps a link to the original posting. Roles the employer removes are closed, roles without a deadline are removed after about 30 days, and apply links are checked regularly so broken ones are hidden. Where a company does not publish a salary or deadline, we say so instead of guessing.",
   },
   {
-    title: "Why Official Career Pages Matter",
-    body: "The employer's own site holds the most accurate and current version of a role, and applications submitted there reach the hiring team directly. JobsScope always sends you to that page instead of collecting applications itself, which also means no fees, no re-posting and no stale duplicates.",
+    title: "Why we send you to the employer",
+    body: "The employer's own page has the most accurate version of a role, and applications there reach the hiring team directly. JobsScope never collects applications, never charges job seekers and never asks for money for a job.",
+  },
+  {
+    title: "Who we are",
+    body: "JobsScope is an independent, India-based project built for job seekers. We work with college students through our Campus Ambassador programme and with colleges through a free jobs widget and college pages.",
   },
 ];
 
@@ -50,7 +55,7 @@ function AboutPage() {
           About JobsScope
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          A job discovery platform built around one idea: many companies, one search.
+          Jobs from companies&apos; official career pages, in one free search.
         </p>
       </header>
 
@@ -66,15 +71,33 @@ function AboutPage() {
       <section className="mt-12 rounded-2xl border border-border bg-surface p-6">
         <h2 className="text-sm font-semibold text-foreground">Contact</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Questions, corrections to a listing, or a company that should be tracked? Reach the
-          team at hello@jobscope.example — a placeholder address for this demo build.
+          Questions, corrections to a listing, or a company we should track? Email{" "}
+          <a className="font-semibold text-primary" href={`mailto:${CONTACT.email}`}>
+            {CONTACT.email}
+          </a>{" "}
+          or visit our{" "}
+          <Link to="/contact" className="font-semibold text-primary">
+            contact page
+          </Link>
+          .
         </p>
       </section>
 
       <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-        Disclaimer: JobsScope is not an employer or a recruitment agency. Job information is
-        aggregated from company career pages. Please verify details on the employer's official
-        website before applying. All jobs and companies shown in this build are sample data.
+        JobsScope is not an employer or a recruitment agency. Please confirm details on the
+        employer&apos;s official website before applying. Read our{" "}
+        <Link to="/disclaimer" className="underline">
+          disclaimer
+        </Link>
+        ,{" "}
+        <Link to="/privacy" className="underline">
+          privacy policy
+        </Link>{" "}
+        and{" "}
+        <Link to="/terms" className="underline">
+          terms of use
+        </Link>
+        .
       </p>
 
       <div className="mt-10">

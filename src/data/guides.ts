@@ -19,7 +19,8 @@ export interface Guide {
   description: string;
   /** One short line for cards */
   summary: string;
-  category: "Resume" | "Job search" | "Internships" | "Safety" | "For colleges";
+  category:
+    "Resume" | "Job search" | "Internships" | "Safety" | "For colleges" | "Interview" | "Careers";
   updated: string; // YYYY-MM-DD
   readMinutes: number;
   intro: string;
@@ -31,9 +32,11 @@ export interface Guide {
   related: { label: string; to: string }[];
 }
 
+import { MORE_GUIDES } from "./guides-more";
+
 const UPDATED = "2026-12-23";
 
-export const GUIDES: Guide[] = [
+const BASE_GUIDES: Guide[] = [
   {
     slug: "fresher-resume",
     title: "How to write a fresher resume that gets shortlisted",
@@ -620,5 +623,7 @@ export const GUIDES: Guide[] = [
     ],
   },
 ];
+
+export const GUIDES: Guide[] = [...BASE_GUIDES, ...MORE_GUIDES];
 
 export const findGuide = (slug: string) => GUIDES.find((g) => g.slug === slug.toLowerCase());

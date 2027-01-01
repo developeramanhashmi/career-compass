@@ -14,14 +14,18 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as CampusAmbassadorRouteImport } from './routes/campus-ambassador'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ForCollegesRouteImport } from './routes/for-colleges'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CollegesIndexRouteImport } from './routes/colleges.index'
 import { Route as CollegesCollegeRouteImport } from './routes/colleges.$college'
 import { Route as CompaniesIndexRouteImport } from './routes/companies.index'
@@ -61,6 +65,16 @@ const CampusAmbassadorRoute = CampusAmbassadorRouteImport.update({
   path: '/campus-ambassador',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisclaimerRoute = DisclaimerRouteImport.update({
+  id: '/disclaimer',
+  path: '/disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForCollegesRoute = ForCollegesRouteImport.update({
   id: '/for-colleges',
   path: '/for-colleges',
@@ -81,6 +95,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -99,6 +118,11 @@ const SavedJobsRoute = SavedJobsRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollegesIndexRoute = CollegesIndexRouteImport.update({
@@ -173,14 +197,18 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/campus-ambassador': typeof CampusAmbassadorRoute
+  '/contact': typeof ContactRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/for-colleges': typeof ForCollegesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/colleges/$college': typeof CollegesCollegeRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/embed/jobs': typeof EmbedJobsRoute
@@ -201,14 +229,18 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/campus-ambassador': typeof CampusAmbassadorRoute
+  '/contact': typeof ContactRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/for-colleges': typeof ForCollegesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/colleges/$college': typeof CollegesCollegeRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/embed/jobs': typeof EmbedJobsRoute
@@ -230,14 +262,18 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/campus-ambassador': typeof CampusAmbassadorRoute
+  '/contact': typeof ContactRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/for-colleges': typeof ForCollegesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/colleges/$college': typeof CollegesCollegeRoute
   '/companies/$company': typeof CompaniesCompanyRoute
   '/embed/jobs': typeof EmbedJobsRoute
@@ -260,14 +296,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/campus-ambassador'
+    | '/contact'
+    | '/disclaimer'
     | '/for-colleges'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
+    | '/terms'
     | '/colleges/$college'
     | '/companies/$company'
     | '/embed/jobs'
@@ -288,14 +328,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/campus-ambassador'
+    | '/contact'
+    | '/disclaimer'
     | '/for-colleges'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
+    | '/terms'
     | '/colleges/$college'
     | '/companies/$company'
     | '/embed/jobs'
@@ -316,14 +360,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/campus-ambassador'
+    | '/contact'
+    | '/disclaimer'
     | '/for-colleges'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/saved-jobs'
     | '/sitemap.xml'
+    | '/terms'
     | '/colleges/$college'
     | '/companies/$company'
     | '/embed/jobs'
@@ -345,14 +393,18 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AdvertiseRoute: typeof AdvertiseRoute
   CampusAmbassadorRoute: typeof CampusAmbassadorRoute
+  ContactRoute: typeof ContactRoute
+  DisclaimerRoute: typeof DisclaimerRoute
   ForCollegesRoute: typeof ForCollegesRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedJobsRoute: typeof SavedJobsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   CollegesCollegeRoute: typeof CollegesCollegeRoute
   CompaniesCompanyRoute: typeof CompaniesCompanyRoute
   EmbedJobsRoute: typeof EmbedJobsRoute
@@ -405,6 +457,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampusAmbassadorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/disclaimer': {
+      id: '/disclaimer'
+      path: '/disclaimer'
+      fullPath: '/disclaimer'
+      preLoaderRoute: typeof DisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/for-colleges': {
       id: '/for-colleges'
       path: '/for-colleges'
@@ -433,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -459,6 +532,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/colleges/': {
@@ -561,14 +641,18 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AdvertiseRoute: AdvertiseRoute,
   CampusAmbassadorRoute: CampusAmbassadorRoute,
+  ContactRoute: ContactRoute,
+  DisclaimerRoute: DisclaimerRoute,
   ForCollegesRoute: ForCollegesRoute,
   HowItWorksRoute: HowItWorksRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedJobsRoute: SavedJobsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   CollegesCollegeRoute: CollegesCollegeRoute,
   CompaniesCompanyRoute: CompaniesCompanyRoute,
   EmbedJobsRoute: EmbedJobsRoute,

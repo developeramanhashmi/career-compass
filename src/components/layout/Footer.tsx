@@ -1,13 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Facebook,
-  Instagram,
-  Linkedin,
-  Mail,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, ShieldCheck } from "lucide-react";
 import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { CONTACT } from "@/config/contact";
@@ -37,9 +29,9 @@ const columns: Column[] = [
   {
     title: "Legal",
     items: [
-      { label: "Privacy", to: "/about" },
-      { label: "Terms", to: "/about" },
-      { label: "Disclaimer", to: "/about" },
+      { label: "Privacy Policy", to: "/privacy" },
+      { label: "Terms of Use", to: "/terms" },
+      { label: "Disclaimer", to: "/disclaimer" },
     ],
   },
   {
@@ -49,8 +41,7 @@ const columns: Column[] = [
       { label: "Campus Ambassador", to: "/campus-ambassador" },
       { label: "For Colleges", to: "/for-colleges" },
       { label: "College Pages", to: "/colleges" },
-      { label: "Contact", to: "/about" },
-      { label: "About", to: "/about" },
+      { label: "Contact", to: "/contact" },
       { label: "Profile", to: "/profile" },
     ],
   },
@@ -70,19 +61,6 @@ const socialLinks = [
     icon: TelegramIcon,
     placeholder: true,
   },
-  { label: "LinkedIn", href: CONTACT.socials.linkedin, icon: Linkedin, placeholder: true },
-  { label: "Instagram", href: CONTACT.socials.instagram, icon: Instagram, placeholder: true },
-  { label: "Facebook", href: CONTACT.socials.facebook, icon: Facebook, placeholder: true },
-  {
-    label: "X / Twitter",
-    href: CONTACT.socials.x,
-    icon: ({ className }: { className?: string }) => (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
-        <path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.24l-4.89-6.39L6.48 22H3.36l7.25-8.29L2.96 2H9.36l4.42 5.85L18.9 2Zm-1.1 17.84h1.72L8.42 4.05H6.58L17.8 19.84Z" />
-      </svg>
-    ),
-    placeholder: true,
-  },
 ] as const;
 
 export function Footer() {
@@ -100,7 +78,7 @@ export function Footer() {
               Your next job is one search away.
             </h2>
             <p className="mt-2 text-sm text-white/70">
-              Fresh openings from verified employers, updated every day.
+              Fresh openings from company career pages, updated every day.
             </p>
           </div>
           <Link
@@ -117,7 +95,7 @@ export function Footer() {
           <div className="col-span-2 max-w-xs lg:col-span-1">
             <JobScopeLogo tone="light" />
             <p className="mt-4 text-sm leading-relaxed text-white/65">
-              Jobs that match you, from verified companies that actually reply.
+              Jobs from companies&apos; official career pages, in one free search.
             </p>
           </div>
           {columns.map((col) => (
@@ -175,12 +153,12 @@ export function Footer() {
             className="mt-0.5 h-4 w-4 shrink-0 text-[oklch(0.82_0.12_188)]"
             aria-hidden="true"
           />
-          Jobs on JobsScope are posted directly by verified employers. JobsScope never charges job
-          seekers, and no genuine employer will ask you to pay for a job offer.
+          Jobs on JobsScope come from companies&apos; official career pages. JobsScope never charges
+          job seekers, and no genuine employer will ask you to pay for a job offer.
         </p>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 JobsScope. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} JobsScope. All rights reserved.</p>
           <p>Made in India for job seekers everywhere.</p>
         </div>
       </div>
