@@ -28,6 +28,7 @@ import {
   Star,
   Link2,
   TrendingUp,
+  Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,10 @@ const AmbassadorsPanel = lazyWithRetry(() =>
 
 const JobFlowPanel = lazyWithRetry(() =>
   import("@/components/admin/JobFlowPanel").then((m) => ({ default: m.JobFlowPanel })),
+);
+
+const SiteSettingsPanel = lazyWithRetry(() =>
+  import("@/components/admin/SiteSettingsPanel").then((m) => ({ default: m.SiteSettingsPanel })),
 );
 
 const CollegesPanel = lazyWithRetry(() =>
@@ -395,6 +400,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               { v: "instagram", label: "Instagram", icon: Instagram },
               { v: "ambassadors", label: "Ambassadors", icon: GraduationCap },
               { v: "colleges", label: "Colleges", icon: School },
+              { v: "settings", label: "Settings", icon: Settings },
             ].map(({ v, label, icon: Icon }) => (
               <TabsTrigger
                 key={v}
@@ -473,6 +479,14 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         <TabsContent value="colleges" className="mt-4">
           <PanelBoundary>
             <CollegesPanel />
+          </PanelBoundary>
+        </TabsContent>
+
+        <TabsContent value="settings" className="mt-4">
+          <PanelBoundary>
+            <div className="mx-auto max-w-2xl">
+              <SiteSettingsPanel />
+            </div>
           </PanelBoundary>
         </TabsContent>
       </Tabs>

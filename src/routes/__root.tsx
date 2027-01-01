@@ -24,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { SITE_URL } from "@/lib/job-seo";
 import { CONTACT } from "@/config/contact";
+import { getSocialLinks, SOCIAL_KEYS } from "@/services/siteSettings";
+import fontLatin from "@/assets/fonts/plus-jakarta-sans-latin.woff2?url";
 
 const JOBS_DB_ORIGIN = (() => {
   try {
@@ -166,7 +168,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
-  head: () => ({
+  // Social profile links set in Admin → Settings. Read once per full page load
+  // (cached 10 min on the server, 1.5 s timeout), never again on in-app clicks.
+  loader: async () => ({ socials: await getSocialLinks() }),
+  staleTime: Infinity,
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -203,7 +209,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               url: `${SITE_URL}/`,
               logo: `${SITE_URL}/logo-512.png`,
               email: CONTACT.email,
-              sameAs: [CONTACT.whatsappChannel, CONTACT.telegramChannel],
+              sameAs: [
+                CONTACT.whatsappChannel,
+                CONTACT.telegramChannel,
+                ...SOCIAL_KEYS.map((k) => loaderData?.socials?.[k]).filter((u): u is string =>
+                  Boolean(u),
+                ),
+              ],
               description:
                 "JobsScope is a free job search site for India that lists openings taken directly from companies' official career pages.",
             },
@@ -235,11 +247,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ...(JOBS_DB_ORIGIN
         ? [{ rel: "preconnect", href: JOBS_DB_ORIGIN, crossOrigin: "anonymous" as const }]
         : []),
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      // The font is served from jobsscope.in itself (no Google Fonts round trips).
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+        rel: "preload",
+        href: fontLatin,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous" as const,
       },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },

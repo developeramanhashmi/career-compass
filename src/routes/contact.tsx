@@ -1,8 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { Building2, GraduationCap, Mail, Megaphone, Send } from "lucide-react";
 import { LegalPage, legalHead, type LegalSection } from "@/components/legal/LegalPage";
 import { CONTACT } from "@/config/contact";
 import { TelegramIcon, WhatsAppIcon } from "@/components/common/WhatsAppJoin";
+import { SOCIAL_ICONS } from "@/components/common/SocialIcons";
+import { SOCIAL_KEYS, SOCIAL_LABELS } from "@/services/siteSettings";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
@@ -54,6 +56,7 @@ const TOPICS = [
 ] as const;
 
 function ContactPage() {
+  const socials = useLoaderData({ from: "__root__" })?.socials ?? {};
   return (
     <LegalPage
       eyebrow="Contact"
@@ -110,6 +113,22 @@ function ContactPage() {
         >
           <TelegramIcon className="h-4 w-4" /> Telegram channel
         </a>
+        {SOCIAL_KEYS.map((key) => {
+          const href = socials[key];
+          if (!href) return null;
+          const Icon = SOCIAL_ICONS[key];
+          return (
+            <a
+              key={key}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer me"
+              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:border-primary/40"
+            >
+              <Icon className="h-4 w-4" /> {SOCIAL_LABELS[key]}
+            </a>
+          );
+        })}
       </div>
     </LegalPage>
   );

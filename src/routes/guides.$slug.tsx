@@ -1,17 +1,20 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Clock } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
-import { findGuide, GUIDES } from "@/data/guides";
+import type { Guide } from "@/data/guides";
 import { SITE_URL } from "@/lib/job-seo";
 import { CollegeWidgetPromo } from "@/components/colleges/CollegeWidgetPromo";
 
 export const Route = createFileRoute("/guides/$slug")({
   // Listed in sitemap.xml by src/routes/sitemap[.]xml.ts
   staticData: { sitemap: false },
-  loader: ({ params }) => {
-    const guide = findGuide(params.slug);
+  // Guide text loads only on guide pages, not with every page of the site.
+  loader: async ({ params }) => {
+    const { findGuide, GUIDES } = await import("@/data/guides");
+    const guide: Guide | undefined = findGuide(params.slug);
     if (!guide) throw notFound();
-    return { guide };
+    const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
+    return { guide, others };
   },
   head: ({ loaderData }) => {
     const guide = loaderData?.guide;
@@ -84,8 +87,7 @@ const fmtDate = (iso: string) =>
   });
 
 function GuidePage() {
-  const { guide } = Route.useLoaderData();
-  const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
+  const { guide, others } = Route.useLoaderData();
 
   return (
     <>

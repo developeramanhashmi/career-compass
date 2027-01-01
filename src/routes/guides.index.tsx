@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Clock, FileSearch } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
-import { GUIDES } from "@/data/guides";
 import { SITE_URL } from "@/lib/job-seo";
 
 const TITLE = "Career guides for freshers and students — JobsScope";
@@ -10,7 +9,12 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/guides/")({
   staticData: { sitemap: true },
-  head: () => ({
+  // Guide text loads only on guide pages, not with every page of the site.
+  loader: async () => {
+    const { GUIDES } = await import("@/data/guides");
+    return { guides: GUIDES };
+  },
+  head: ({ loaderData }) => ({
     meta: [
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
@@ -24,7 +28,7 @@ export const Route = createFileRoute("/guides/")({
           name: "JobsScope career guides",
           url: `${SITE_URL}/guides`,
           description: DESCRIPTION,
-          hasPart: GUIDES.map((g) => ({
+          hasPart: (loaderData?.guides ?? []).map((g) => ({
             "@type": "Article",
             headline: g.title,
             url: `${SITE_URL}/guides/${g.slug}`,
@@ -48,6 +52,7 @@ export const Route = createFileRoute("/guides/")({
 });
 
 function GuidesIndex() {
+  const { guides: GUIDES } = Route.useLoaderData();
   return (
     <>
       <PageHero

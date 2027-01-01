@@ -1,9 +1,11 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Mail, ShieldCheck } from "lucide-react";
 import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
 import { CONTACT } from "@/config/contact";
 import { TelegramIcon, WhatsAppIcon } from "@/components/common/WhatsAppJoin";
+import { SOCIAL_ICONS } from "@/components/common/SocialIcons";
+import { SOCIAL_KEYS, SOCIAL_LABELS } from "@/services/siteSettings";
 
 type Column = { title: string; items: { label: string; to: string }[] };
 
@@ -64,6 +66,12 @@ const socialLinks = [
 ] as const;
 
 export function Footer() {
+  // Instagram, Facebook, LinkedIn, X, YouTube: set in Admin → Settings. A link shows only once it's saved there.
+  const socials = useLoaderData({ from: "__root__" })?.socials ?? {};
+  const profileLinks = SOCIAL_KEYS.flatMap((key) => {
+    const href = socials[key];
+    return href ? [{ label: SOCIAL_LABELS[key], href, Icon: SOCIAL_ICONS[key] }] : [];
+  });
   return (
     <footer
       className="relative mt-12 overflow-hidden sm:mt-16 text-white"
@@ -139,6 +147,18 @@ export function Footer() {
                   target={placeholder ? "_blank" : undefined}
                   rel={placeholder ? "noopener noreferrer" : undefined}
                   aria-label={label}
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[oklch(0.25_0.11_270)] motion-reduce:transform-none"
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+              {profileLinks.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  aria-label={`JobsScope on ${label}`}
                   className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[oklch(0.25_0.11_270)] motion-reduce:transform-none"
                 >
                   <Icon className="h-4 w-4" />

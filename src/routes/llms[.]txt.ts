@@ -12,12 +12,13 @@ import {
 
 // /llms.txt — a plain-text guide to the site for AI assistants (ChatGPT, Perplexity, Gemini, Claude).
 // Built from live data, so the counts match what visitors see.
-import { GUIDES } from "@/data/guides";
 export const Route = createFileRoute("/llms.txt")({
   staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async () => {
+        // Loaded here (server only) so guide text never ships in the browser bundle.
+        const { GUIDES } = await import("@/data/guides");
         const [jobs, companies] = await Promise.all([
           listVisibleJobs().catch(() => []),
           listCompanies().catch(() => []),

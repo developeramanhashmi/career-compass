@@ -14,12 +14,13 @@ import {
 
 const BASE_URL = "https://jobsscope.in";
 
-import { GUIDES } from "@/data/guides";
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async () => {
+        // Loaded here (server only) so guide text never ships in the browser bundle.
+        const { GUIDES } = await import("@/data/guides");
         const router = await getRouterInstance();
         const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
         const companyRoute = router.routesById["/companies/$company"];
