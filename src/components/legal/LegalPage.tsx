@@ -23,6 +23,8 @@ const LEGAL_LINKS = [
   { to: "/privacy", label: "Privacy Policy" },
   { to: "/terms", label: "Terms of Use" },
   { to: "/disclaimer", label: "Disclaimer" },
+  { to: "/refund-policy", label: "Refund Policy" },
+  { to: "/service-delivery", label: "Service Delivery" },
 ] as const;
 
 /** Shared, lightweight layout for About, Contact, Privacy, Terms and Disclaimer. */

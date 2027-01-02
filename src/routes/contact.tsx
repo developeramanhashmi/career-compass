@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
-import { Building2, GraduationCap, Mail, Megaphone, Send } from "lucide-react";
+import { Building2, GraduationCap, Mail, MapPin, Megaphone, Phone, Send } from "lucide-react";
 import { LegalPage, legalHead, type LegalSection } from "@/components/legal/LegalPage";
-import { CONTACT } from "@/config/contact";
+import { BUSINESS, CONTACT } from "@/config/contact";
 import { TelegramIcon, WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 import { SOCIAL_ICONS } from "@/components/common/SocialIcons";
 import { SOCIAL_KEYS, SOCIAL_LABELS } from "@/services/siteSettings";
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/contact")({
     legalHead(
       "/contact",
       "Contact JobsScope",
-      "Contact the JobsScope team by email for listing corrections, employer and college partnerships, Campus Ambassador questions or privacy requests.",
+      "Contact JobsScope, a product of DevgronixTech, Hyderabad, for listing corrections, payments, employer and college partnerships or privacy requests.",
     ),
   component: ContactPage,
 });
@@ -81,6 +81,58 @@ function ContactPage() {
         </span>
         <Send className="ml-auto h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       </a>
+
+      <section
+        aria-labelledby="business-details"
+        className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
+      >
+        <h2 id="business-details" className="text-sm font-bold text-foreground">
+          Business details
+        </h2>
+        <p className="mt-1 text-xs text-muted-foreground">{BUSINESS.product}</p>
+        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+          <div className="flex gap-2.5">
+            <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">Registered name</dt>
+              <dd className="font-semibold text-foreground">{BUSINESS.legalName}</dd>
+            </div>
+          </div>
+          <div className="flex gap-2.5">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">Address</dt>
+              <dd className="text-foreground">{BUSINESS.address}</dd>
+            </div>
+          </div>
+          <div className="flex gap-2.5">
+            <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">Payments &amp; billing</dt>
+              <dd>
+                <a
+                  href={`mailto:${BUSINESS.supportEmail}`}
+                  className="break-all font-semibold text-primary hover:underline"
+                >
+                  {BUSINESS.supportEmail}
+                </a>
+              </dd>
+            </div>
+          </div>
+          <div className="flex gap-2.5">
+            <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">Phone</dt>
+              <dd>
+                <a href={BUSINESS.phoneHref} className="font-semibold text-primary hover:underline">
+                  {BUSINESS.phone}
+                </a>
+                <span className="block text-xs text-muted-foreground">{BUSINESS.supportHours}</span>
+              </dd>
+            </div>
+          </div>
+        </dl>
+      </section>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {TOPICS.map(({ icon: Icon, title, body, to }) => (

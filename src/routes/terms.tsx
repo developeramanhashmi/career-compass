@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead, type LegalSection } from "@/components/legal/LegalPage";
-import { CONTACT } from "@/config/contact";
+import { BUSINESS, CONTACT } from "@/config/contact";
 
 export const Route = createFileRoute("/terms")({
   staticData: { sitemap: true },
@@ -13,9 +13,18 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
 });
 
-const UPDATED = "2027-01-01";
+const UPDATED = "2027-01-02";
 
 const SECTIONS: LegalSection[] = [
+  {
+    heading: "Who runs JobsScope",
+    paragraphs: [
+      <>
+        JobsScope is a product of {BUSINESS.legalName}, {BUSINESS.address}. In these terms,
+        &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {BUSINESS.legalName}.
+      </>,
+    ],
+  },
   {
     heading: "Using JobsScope",
     paragraphs: [
@@ -58,6 +67,19 @@ const SECTIONS: LegalSection[] = [
     heading: "Programmes and paid listings",
     paragraphs: [
       "Campus Ambassador rewards, featured job listings and other programmes follow the rules shown on their own pages at the time you join or pay. We may change or end a programme with notice on that page; rewards already earned under the earlier rules will be honoured.",
+      <>
+        Paid services are only for employers and partners, are priced in Indian rupees and are paid
+        online through our payment partner. Payments are received by {BUSINESS.legalName}. Refunds
+        and cancellations follow our{" "}
+        <Link to="/refund-policy" className="font-semibold text-primary">
+          Refund &amp; Cancellation Policy
+        </Link>
+        , and delivery times are in our{" "}
+        <Link to="/service-delivery" className="font-semibold text-primary">
+          Service Delivery Policy
+        </Link>
+        .
+      </>,
     ],
   },
   {
@@ -76,11 +98,16 @@ const SECTIONS: LegalSection[] = [
     heading: "Governing law and contact",
     paragraphs: [
       <>
-        These terms are governed by the laws of India. Questions? Email{" "}
+        These terms are governed by the laws of India, and courts in Hyderabad, Telangana have
+        jurisdiction. Questions? Email{" "}
         <a className="font-semibold text-primary" href={`mailto:${CONTACT.email}`}>
           {CONTACT.email}
         </a>
-        .
+        . For payments, email{" "}
+        <a className="font-semibold text-primary" href={`mailto:${BUSINESS.supportEmail}`}>
+          {BUSINESS.supportEmail}
+        </a>{" "}
+        or call {BUSINESS.phone}.
       </>,
     ],
   },

@@ -2,7 +2,7 @@ import { Link, useLoaderData } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Mail, ShieldCheck } from "lucide-react";
 import { GradientGlow, HERO_GRADIENT } from "@/components/layout/PageHero";
 import { JobScopeLogo } from "@/components/brand/JobScopeLogo";
-import { CONTACT } from "@/config/contact";
+import { BUSINESS, CONTACT } from "@/config/contact";
 import { TelegramIcon, WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 import { SOCIAL_ICONS } from "@/components/common/SocialIcons";
 import { SOCIAL_KEYS, SOCIAL_LABELS } from "@/services/siteSettings";
@@ -34,6 +34,8 @@ const columns: Column[] = [
       { label: "Privacy Policy", to: "/privacy" },
       { label: "Terms of Use", to: "/terms" },
       { label: "Disclaimer", to: "/disclaimer" },
+      { label: "Refund Policy", to: "/refund-policy" },
+      { label: "Service Delivery", to: "/service-delivery" },
     ],
   },
   {
@@ -178,7 +180,9 @@ export function Footer() {
         </p>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} JobsScope. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} JobsScope. All rights reserved. {BUSINESS.product}
+          </p>
           <p>Made in India for job seekers everywhere.</p>
         </div>
       </div>

@@ -12,14 +12,14 @@ import {
 import { PageHero } from "@/components/layout/PageHero";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/common/WhatsAppJoin";
-import { CONTACT } from "@/config/contact";
+import { BUSINESS, CONTACT } from "@/config/contact";
 import { ADVERTISE_WHATSAPP, FEATURED_PLANS, SPONSORED_POST } from "@/config/monetization";
 import { cn } from "@/lib/utils";
 
 const PAGE_URL = "https://jobsscope.in/advertise";
 const TITLE = "Feature your job on JobsScope — reach job seekers in India";
 const DESCRIPTION =
-  "Pin your job at the top of JobsScope search, get a Featured label and channel posts. Plans from ₹499. Job seekers always apply free on your own careers page.";
+  "Pin your job at the top of JobsScope search, get a Featured label and channel posts. Plans from ₹99. Job seekers always apply free on your own careers page.";
 
 const FAQ = [
   {
@@ -37,6 +37,10 @@ const FAQ = [
   {
     q: "What happens when the plan ends?",
     a: "The job simply goes back to the normal list. If the job closes earlier, tell us and we move the featured days to another job.",
+  },
+  {
+    q: "Can I get a refund?",
+    a: "Yes. If we can't publish your job, or you cancel before it goes live, you get a full refund. Refunds reach your original payment method in 5–7 working days. Full details are on our Refund & Cancellation Policy page.",
   },
 ];
 
@@ -137,9 +141,10 @@ function AdvertisePage() {
           Featured job plans
         </h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          One-time payment, no subscription. Prices include setup.
+          One-time payment, no subscription. The price shown is the full price you pay. See our
+          refund policy before you pay.
         </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mx-auto mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
           {FEATURED_PLANS.map((plan) => (
             <article
               key={plan.id}
@@ -181,6 +186,18 @@ function AdvertisePage() {
             </article>
           ))}
         </div>
+
+        <p className="mx-auto mt-4 max-w-3xl text-center text-xs text-muted-foreground">
+          Payments are received by {BUSINESS.legalName}, the business behind JobsScope. Read our{" "}
+          <Link to="/refund-policy" className="font-semibold text-primary hover:underline">
+            Refund &amp; Cancellation Policy
+          </Link>{" "}
+          and{" "}
+          <Link to="/service-delivery" className="font-semibold text-primary hover:underline">
+            Service Delivery Policy
+          </Link>
+          .
+        </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-[1.2fr_1fr]">
           <article className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">

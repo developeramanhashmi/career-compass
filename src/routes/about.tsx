@@ -43,7 +43,7 @@ const SECTIONS = [
   },
   {
     title: "Who we are",
-    body: "JobsScope is an independent, India-based project built for job seekers. We work with college students through our Campus Ambassador programme and with colleges through a free jobs widget and college pages.",
+    body: "JobsScope is an India-based job search website built for job seekers, and a product of DevgronixTech, Hyderabad. We work with college students through our Campus Ambassador programme and with colleges through a free jobs widget and college pages.",
   },
 ];
 

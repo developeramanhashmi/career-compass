@@ -18,10 +18,10 @@ export interface FeaturedPlan {
 
 export const FEATURED_PLANS: FeaturedPlan[] = [
   {
-    id: "boost",
-    name: "Boost",
-    price: "₹499",
-    period: "15 days",
+    id: "starter",
+    name: "Starter",
+    price: "₹99",
+    period: "7 days",
     points: [
       "1 job pinned at the top of search",
       "“Featured” label on the job card",
@@ -31,31 +31,20 @@ export const FEATURED_PLANS: FeaturedPlan[] = [
   {
     id: "standard",
     name: "Standard",
-    price: "₹999",
+    price: "₹199",
     period: "30 days",
     highlight: true,
     points: [
       "1 job pinned at the top for 30 days",
-      "Shown in the homepage job section",
+      "“Featured” label and top spot on your company page",
       "1 post on our WhatsApp and Telegram channels",
-    ],
-  },
-  {
-    id: "hiring-pack",
-    name: "Hiring pack",
-    price: "₹1,999",
-    period: "30 days",
-    points: [
-      "Up to 3 jobs featured for 30 days",
-      "1 LinkedIn post from JobsScope",
-      "WhatsApp and Telegram channel posts",
     ],
   },
 ];
 
 /** Sponsored posts on the WhatsApp/Telegram channels (colleges, ed-tech, events). */
 export const SPONSORED_POST = {
-  price: "Price on request",
+  price: "₹99 per post",
   points: [
     "One clearly labelled “Sponsored” post on WhatsApp and Telegram",
     "Good for colleges, courses, hiring drives and career events",

@@ -20,9 +20,9 @@ const SECTIONS: LegalSection[] = [
     heading: "Who we are",
     paragraphs: [
       <>
-        JobsScope (jobsscope.in) is a free job search website for India. It lists openings published
-        on companies' official career pages and sends you to the employer's own site to apply. For
-        any privacy question, write to{" "}
+        JobsScope (jobsscope.in) is a free job search website for India, run by DevgronixTech,
+        Hyderabad. It lists openings published on companies' official career pages and sends you to
+        the employer's own site to apply. For any privacy question, write to{" "}
         <a className="font-semibold text-primary" href={`mailto:${CONTACT.email}`}>
           {CONTACT.email}
         </a>

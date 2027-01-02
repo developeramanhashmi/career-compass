@@ -22,8 +22,10 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedJobsRouteImport } from './routes/saved-jobs'
+import { Route as ServiceDeliveryRouteImport } from './routes/service-delivery'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CollegesIndexRouteImport } from './routes/colleges.index'
@@ -105,6 +107,11 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -113,6 +120,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SavedJobsRoute = SavedJobsRouteImport.update({
   id: '/saved-jobs',
   path: '/saved-jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiceDeliveryRoute = ServiceDeliveryRouteImport.update({
+  id: '/service-delivery',
+  path: '/service-delivery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -205,8 +217,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
+  '/service-delivery': typeof ServiceDeliveryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/colleges/$college': typeof CollegesCollegeRoute
@@ -237,8 +251,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
+  '/service-delivery': typeof ServiceDeliveryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/colleges/$college': typeof CollegesCollegeRoute
@@ -270,8 +286,10 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved-jobs': typeof SavedJobsRoute
+  '/service-delivery': typeof ServiceDeliveryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/colleges/$college': typeof CollegesCollegeRoute
@@ -304,8 +322,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/profile'
+    | '/refund-policy'
     | '/reset-password'
     | '/saved-jobs'
+    | '/service-delivery'
     | '/sitemap.xml'
     | '/terms'
     | '/colleges/$college'
@@ -336,8 +356,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/profile'
+    | '/refund-policy'
     | '/reset-password'
     | '/saved-jobs'
+    | '/service-delivery'
     | '/sitemap.xml'
     | '/terms'
     | '/colleges/$college'
@@ -368,8 +390,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/profile'
+    | '/refund-policy'
     | '/reset-password'
     | '/saved-jobs'
+    | '/service-delivery'
     | '/sitemap.xml'
     | '/terms'
     | '/colleges/$college'
@@ -401,8 +425,10 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedJobsRoute: typeof SavedJobsRoute
+  ServiceDeliveryRoute: typeof ServiceDeliveryRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   CollegesCollegeRoute: typeof CollegesCollegeRoute
@@ -513,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -525,6 +558,13 @@ declare module '@tanstack/react-router' {
       path: '/saved-jobs'
       fullPath: '/saved-jobs'
       preLoaderRoute: typeof SavedJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/service-delivery': {
+      id: '/service-delivery'
+      path: '/service-delivery'
+      fullPath: '/service-delivery'
+      preLoaderRoute: typeof ServiceDeliveryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -649,8 +689,10 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedJobsRoute: SavedJobsRoute,
+  ServiceDeliveryRoute: ServiceDeliveryRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   CollegesCollegeRoute: CollegesCollegeRoute,
