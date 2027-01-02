@@ -1,3 +1,4 @@
+import { Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -13,8 +14,21 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/common/WhatsAppJoin";
 import { BUSINESS, CONTACT } from "@/config/contact";
-import { ADVERTISE_WHATSAPP, FEATURED_PLANS, SPONSORED_POST } from "@/config/monetization";
+import {
+  ADVERTISE_WHATSAPP,
+  FEATURED_PLANS,
+  ONLINE_PAYMENTS_ENABLED,
+  SPONSORED_POST,
+} from "@/config/monetization";
+import { lazyWithRetry } from "@/lib/lazy-retry";
+import type { CheckoutPlan } from "@/components/payments/CheckoutDialog";
+import type { PlanId } from "@/services/payments";
 import { cn } from "@/lib/utils";
+
+// The payment form loads only when someone clicks a plan, so the page stays fast.
+const CheckoutDialog = lazyWithRetry(() =>
+  import("@/components/payments/CheckoutDialog").then((m) => ({ default: m.CheckoutDialog })),
+);
 
 const PAGE_URL = "https://jobsscope.in/advertise";
 const TITLE = "Feature your job on JobsScope — reach job seekers in India";
@@ -28,7 +42,7 @@ const FAQ = [
   },
   {
     q: "How fast does it go live?",
-    a: "Usually the same day. Send us the job link, we check it, you pay, and the job is pinned at the top with a Featured label.",
+    a: "Pick a plan, add your job link and pay online by UPI, card or net banking. We check the job and pin it at the top with a Featured label within one working day.",
   },
   {
     q: "Do candidates pay anything?",
@@ -120,8 +134,15 @@ function ContactButtons({ plan, tone = "light" }: { plan?: string; tone?: "light
 }
 
 function AdvertisePage() {
+  const [checkout, setCheckout] = useState<CheckoutPlan | null>(null);
+  const openCheckout = (plan: CheckoutPlan) => setCheckout(plan);
   return (
     <div>
+      {checkout && (
+        <Suspense fallback={null}>
+          <CheckoutDialog plan={checkout} onOpenChange={(o) => !o && setCheckout(null)} />
+        </Suspense>
+      )}
       <PageHero
         eyebrow={
           <>
@@ -141,8 +162,8 @@ function AdvertisePage() {
           Featured job plans
         </h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          One-time payment, no subscription. The price shown is the full price you pay. See our
-          refund policy before you pay.
+          One-time payment, no subscription. Pay securely by UPI, card or net banking. The price
+          shown is the full price you pay. See our refund policy before you pay.
         </p>
         <div className="mx-auto mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
           {FEATURED_PLANS.map((plan) => (
@@ -173,16 +194,35 @@ function AdvertisePage() {
                   </li>
                 ))}
               </ul>
-              <Button
-                asChild
-                variant={plan.highlight ? "default" : "outline"}
-                className="mt-5 w-full rounded-full"
-              >
-                <a href={contactLinks(plan.name).whatsapp ?? contactLinks(plan.name).mail}>
-                  Choose {plan.name}
+              {ONLINE_PAYMENTS_ENABLED ? (
+                <Button
+                  type="button"
+                  variant={plan.highlight ? "default" : "outline"}
+                  className="mt-5 w-full rounded-full"
+                  onClick={() =>
+                    openCheckout({
+                      id: plan.id as PlanId,
+                      name: plan.name,
+                      price: plan.price,
+                      period: plan.period,
+                    })
+                  }
+                >
+                  Pay {plan.price} · {plan.name}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </Button>
+                </Button>
+              ) : (
+                <Button
+                  asChild
+                  variant={plan.highlight ? "default" : "outline"}
+                  className="mt-5 w-full rounded-full"
+                >
+                  <a href={contactLinks(plan.name).whatsapp ?? contactLinks(plan.name).mail}>
+                    Choose {plan.name}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </Button>
+              )}
             </article>
           ))}
         </div>
@@ -216,6 +256,24 @@ function AdvertisePage() {
                 </li>
               ))}
             </ul>
+            {ONLINE_PAYMENTS_ENABLED && (
+              <Button
+                type="button"
+                size="sm"
+                className="mt-4 rounded-full"
+                onClick={() =>
+                  openCheckout({
+                    id: "sponsored",
+                    name: SPONSORED_POST.name,
+                    price: `₹${SPONSORED_POST.amountInr}`,
+                    period: "post",
+                  })
+                }
+              >
+                Pay ₹{SPONSORED_POST.amountInr} · Book a post
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            )}
             <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold">
               <a
                 href={CONTACT.whatsappChannel}

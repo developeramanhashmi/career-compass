@@ -11,6 +11,8 @@ export interface FeaturedPlan {
   id: string;
   name: string;
   price: string;
+  /** Rupees charged online. Must match PLANS in supabase/functions/cashfree-payments. */
+  amountInr: number;
   period: string;
   highlight?: boolean;
   points: string[];
@@ -21,6 +23,7 @@ export const FEATURED_PLANS: FeaturedPlan[] = [
     id: "starter",
     name: "Starter",
     price: "₹99",
+    amountInr: 99,
     period: "7 days",
     points: [
       "1 job pinned at the top of search",
@@ -32,6 +35,7 @@ export const FEATURED_PLANS: FeaturedPlan[] = [
     id: "standard",
     name: "Standard",
     price: "₹199",
+    amountInr: 199,
     period: "30 days",
     highlight: true,
     points: [
@@ -44,6 +48,9 @@ export const FEATURED_PLANS: FeaturedPlan[] = [
 
 /** Sponsored posts on the WhatsApp/Telegram channels (colleges, ed-tech, events). */
 export const SPONSORED_POST = {
+  id: "sponsored",
+  name: "Sponsored post",
+  amountInr: 99,
   price: "₹99 per post",
   points: [
     "One clearly labelled “Sponsored” post on WhatsApp and Telegram",
@@ -57,6 +64,13 @@ export const SPONSORED_POST = {
  * A link stays hidden until you paste your affiliate URL into `url`.
  * `domains` limits it to matching job domains (empty = every job).
  */
+/**
+ * Online payments (Cashfree, received by DevgronixTech).
+ * false = plan buttons open email/WhatsApp like before.
+ * The function itself also decides test vs real money (CASHFREE_ENV secret).
+ */
+export const ONLINE_PAYMENTS_ENABLED = true;
+
 export interface PartnerLink {
   id: string;
   title: string;

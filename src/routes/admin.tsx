@@ -28,6 +28,7 @@ import {
   Star,
   Link2,
   TrendingUp,
+  IndianRupee,
   Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -83,6 +84,10 @@ const JobFlowPanel = lazyWithRetry(() =>
 
 const SiteSettingsPanel = lazyWithRetry(() =>
   import("@/components/admin/SiteSettingsPanel").then((m) => ({ default: m.SiteSettingsPanel })),
+);
+
+const OrdersPanel = lazyWithRetry(() =>
+  import("@/components/admin/OrdersPanel").then((m) => ({ default: m.OrdersPanel })),
 );
 
 const CollegesPanel = lazyWithRetry(() =>
@@ -392,6 +397,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           <TabsList className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl border border-border bg-muted/60 p-1 sm:w-auto sm:inline-flex">
             {[
               { v: "jobs", label: "Jobs", icon: Briefcase },
+              { v: "orders", label: "Orders", icon: IndianRupee },
               { v: "flow", label: "Job flow", icon: TrendingUp },
               { v: "analytics", label: "Analytics", icon: BarChart3 },
               { v: "companies", label: "Companies", icon: Building2 },
@@ -426,6 +432,12 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             onDelete={(job) => setToDelete({ kind: "job", item: job })}
             onChanged={refresh}
           />
+        </TabsContent>
+
+        <TabsContent value="orders" className="mt-4">
+          <PanelBoundary>
+            <OrdersPanel />
+          </PanelBoundary>
         </TabsContent>
 
         <TabsContent value="flow" className="mt-4">

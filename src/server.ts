@@ -47,7 +47,8 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // Pages that depend on who is signed in, or that change on every action, are never
 // cached. Everything else (home, jobs, companies, city/role pages, sitemap, llms.txt)
 // is the same for every visitor, so Vercel's CDN may keep a copy for a few minutes.
-const PRIVATE_PATHS = /^\/(admin|profile|saved-jobs|login|reset-password|_serverFn|api)(\/|$)/;
+const PRIVATE_PATHS =
+  /^\/(admin|profile|saved-jobs|login|reset-password|payment-status|_serverFn|api)(\/|$)/;
 const CACHEABLE_TYPES = /text\/html|application\/xml|text\/xml|text\/plain/;
 
 function withEdgeCache(request: Request, response: Response): Response {
