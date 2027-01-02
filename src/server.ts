@@ -73,6 +73,18 @@ function withEdgeCache(request: Request, response: Response): Response {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const requestUrl = new URL(request.url);
+    const hostname = requestUrl.hostname.toLowerCase();
+    if (hostname === "jobsscope.dev" || hostname === "www.jobsscope.dev") {
+      requestUrl.protocol = "https:";
+      requestUrl.hostname = "jobsscope.in";
+      requestUrl.port = "";
+      return new Response(null, {
+        status: 301,
+        headers: { Location: requestUrl.toString() },
+      });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
